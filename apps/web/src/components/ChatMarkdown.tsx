@@ -224,6 +224,7 @@ import { resolveLinkTarget } from "../browser/browserLinkTarget";
 import { PullRequestLinkPreview } from "./pullRequest/PullRequestLinkPreview";
 import { IssueLinkPreview, IssueLinkPreviewFallback } from "./issue/IssueLinkPreview";
 import { MarkdownCodeBlock, SuspenseShikiCodeBlock } from "./chat/MarkdownCodeBlock";
+import { StudioFence } from "./studio/StudioFence";
 import { MarkdownFindContext } from "./chat/markdownFindContext";
 import {
   authoredMarkdownLinkSource,
@@ -2363,7 +2364,7 @@ const CHAT_MARKDOWN_COMPONENTS = {
         </PreviewableMarkdownFence>
       );
     }
-    return (
+    const block = (
       <MarkdownCodeBlock
         code={codeBlock.code}
         language={language}
@@ -2379,6 +2380,17 @@ const CHAT_MARKDOWN_COMPONENTS = {
         {highlightedCode}
       </MarkdownCodeBlock>
     );
+    if (language === "stagerow-plan" || language === "stagerow-report") {
+      return (
+        <StudioFence
+          kind={language === "stagerow-plan" ? "plan" : "report"}
+          writing={isStreaming && !isClosedCodeFence(node, text, codeBlock.code)}
+        >
+          {block}
+        </StudioFence>
+      );
+    }
+    return block;
   },
 } satisfies MarkdownComponents;
 

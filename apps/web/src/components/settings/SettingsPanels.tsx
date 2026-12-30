@@ -2602,7 +2602,7 @@ const AGENT_FEEDBACK_MODE_DESCRIPTIONS: Record<AgentFeedbackMode, string> = {
     "When you ask, agents show you a short report about T3 Code and send it to the T3 team if you approve.",
   ),
   auto: msg(
-    "Agents also report T3 Code problems they hit on their own, such as a T3 tool that failed.",
+    "Agents also report Stagerow problems they hit on their own, such as a Stagerow tool that failed.",
   ),
 };
 
@@ -2871,7 +2871,7 @@ export function AboutSettingsPanel() {
           {...setting("privacy-policy")}
           description={
             telemetryOff === undefined
-              ? gt`How we handle your data, including the pseudonymous product usage data T3 Code collects.`
+              ? gt`How we handle your data, including the pseudonymous product usage data Stagerow collects.`
               : gt`How we handle your data. ${{ telemetryOff }}`
           }
           control={
@@ -2886,7 +2886,7 @@ export function AboutSettingsPanel() {
         />
         <SettingsRow
           {...setting("open-source-licenses")}
-          description={gt`Notices for dependencies, assets, and optional tools used by T3 Code.`}
+          description={gt`Notices for dependencies, assets, and optional tools used by Stagerow.`}
           control={
             <Button
               render={<Link to="/settings/open-source-licenses" />}

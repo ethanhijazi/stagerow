@@ -1,6 +1,6 @@
 /* One scene description, two renderers: inline SVG on screen and a 2D canvas for the PNG. */
 
-import { T3_WORDMARK_PATH } from "../t3WordmarkPath";
+import { STAGEROW_MARK_PATH } from "../stagerowMarkPath";
 
 /** A one-colour logo and the box its ink sits in. */
 export interface Mark {
@@ -14,13 +14,12 @@ export interface Mark {
   }>;
 }
 
-/* The T sits on y=93 and is 56 tall; the 3 overshoots that box slightly, as a round glyph should. */
-export const T3_MARK: Mark = {
-  x: 15.5309,
-  y: 37,
-  w: 94.3941,
-  h: 56,
-  paths: [{ d: T3_WORDMARK_PATH }],
+export const STAGEROW_MARK: Mark = {
+  x: 2,
+  y: 3,
+  w: 20,
+  h: 18,
+  paths: [{ d: STAGEROW_MARK_PATH }],
 };
 
 export const SANS =

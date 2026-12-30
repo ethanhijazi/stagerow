@@ -296,7 +296,8 @@ export function environmentUpdateView(
       ? problemNote
       : {
           ...problemNote,
-          title: problemNote?.title ?? "T3 Code",
+          // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
+          title: problemNote?.title ?? "Stagerow",
           text: [version, problemNote?.text].filter(Boolean).join("\n\n"),
         };
 
@@ -333,7 +334,7 @@ export function environmentUpdateView(
           ? resolve(msg("Checking for updates…"))
           : upToDate
             ? resolve(msg("No newer version is available yet."))
-            : resolve(msg("This app needs a newer T3 Code there.")),
+            : resolve(msg("This app needs a newer Stagerow there.")),
         problem: input.checkError,
       };
     }
@@ -359,7 +360,7 @@ export function environmentUpdateView(
         ? null
         : capabilities?.serverSelfUpdate === "desktop-managed"
           ? resolve(msg("Update the desktop app on this machine."))
-          : resolve(msg`Update and restart ${{ product: "T3 Code" }} on this machine.`));
+          : resolve(msg`Update and restart ${{ product: "Stagerow" }} on this machine.`));
     if (blocked !== null) {
       return {
         ...base,
@@ -378,7 +379,7 @@ export function environmentUpdateView(
       footer:
         capabilities?.serverSelfUpdate === "desktop-managed" && !outdated
           ? resolve(msg("The desktop app on this machine closes and relaunches to update."))
-          : resolve(msg("Restarts T3 Code. Running threads may be interrupted.")),
+          : resolve(msg("Restarts Stagerow. Running threads may be interrupted.")),
       problem: failure,
     };
   })();

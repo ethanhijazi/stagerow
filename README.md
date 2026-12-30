@@ -1,88 +1,70 @@
 <p align="center">
-  <a href="https://t3.codes">
-    <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="T3 Code logo" />
-  </a>
+  <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="Stagerow logo" />
 </p>
 
-<h1 align="center">T3 Code</h1>
+<h1 align="center">Stagerow</h1>
 
-<p align="center">The open-source control plane for coding agents.</p>
+<p align="center">Plan a project with one model, staff it with the rest, and watch them build it side by side.</p>
 
-<p align="center">
-  <a href="https://t3.codes/download"><strong>Download</strong></a> ·
-  <a href="https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824">iOS</a> ·
-  <a href="https://play.google.com/store/apps/details?id=com.t3tools.t3code">Android</a> ·
-  <a href="https://app.t3.codes">Web</a> ·
-  <a href="./docs/user/README.md">Docs</a> ·
-  <a href="https://discord.gg/jn4EGJjrvv">Discord</a>
-</p>
+Stagerow runs a team of coding agents on your own machine, using the subscriptions and API keys you already have.
 
-<p align="center">
-  <a href="https://t3.codes">
-    <img src="./.github/readme/hero.webp" width="100%" alt="T3 Code on desktop with a finished Claude thread, next to the phone app asking to approve a command from Codex" />
-  </a>
-</p>
+1. **Plan.** Pick one connected model as the orchestrator and describe the project. It hands back a set of tasks and what depends on what.
+2. **Staff.** The tasks land on a board. Drag a model onto each card, and switch on an approval gate wherever you want to check the work first.
+3. **Run.** Press Start. Tasks with nothing in front of them run at the same time, each in its own thread. The rest start when what they need is done.
 
-T3 Code runs the coding agents on your machine and gives them one fast interface. Start a thread at your desk, then approve the next step from your phone.
+Every agent reads and adds to `.stagerow/manifest.json` in your project: files, asset names, interface contracts and key decisions.
 
-Use your existing agent subscription or API key. T3 Code is free and open source.
+## Run it
 
-## Install
+You need macOS, Linux or Windows, plus at least one agent installed and signed in, such as Claude Code or Codex.
 
-### Desktop app
-
-[Download T3 Code](https://t3.codes/download) for macOS, Windows, or Linux. See [package managers, WSL and AppImage](./docs/user/install.md#desktop-app).
-
-### Command line
-
-This installs the `t3` command. Run `t3` to start the server and open the web app.
+Install [Vite+](https://vite.plus), the toolchain this repository uses:
 
 ```bash
-curl -fsSL https://t3.codes/install.sh | sh
+curl -fsSL https://vite.plus | bash
 ```
 
-On Windows, in PowerShell:
+Get the code and install its dependencies:
 
-```powershell
-irm https://t3.codes/install.ps1 | iex
+```bash
+git clone https://github.com/ethanhijazi/stagerow.git && cd stagerow && vp i
 ```
 
-To try it once without an install, run `npx t3@latest`.
+Start the desktop app:
 
-### Phone
+```bash
+vp run dev:desktop
+```
 
-Get the app from the [App Store](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=com.t3tools.t3code). Then follow [remote access](./docs/user/remote-access.md) to connect it to your computer.
+Or run it in a browser and open the `pairingUrl` it prints:
 
-### Sign in to an agent
+```bash
+vp run dev
+```
 
-On the machine with your code, choose **Set up** on the Welcome page or open [Settings → Providers](./docs/user/install.md#providers). Sign in to one agent, open a folder and start a [new thread](./docs/user/thread-sidebar.md).
+Then choose **Studio** at the bottom of the sidebar. The chats, diffs, terminals and settings from the app underneath all still work.
 
-## Documentation
+## How a run behaves
 
-[All user guides](./docs/user/README.md#documentation-index) · [Permissions](./docs/user/permission-modes.md) · [Source control](./docs/user/source-control.md) · [Outside agents](./docs/user/outside-agents.md) · [FAQ](./docs/user/faq.md) · [Contributor docs](./docs/README.md#working-on-t3-code)
+- **Gate:** a gated task's finished work waits for you. Approve it, or ask that agent for changes. Nothing after it starts until you approve.
+- **Failed task:** retry it (with another model if you like), accept it as is, or ask for changes. Only the tasks that depend on it wait.
+- **Pause:** agents already working finish, and nothing new starts.
+- **Closing the app:** the app starts each next task. If you close every window, running agents carry on, and the next tasks start when you open the app again.
+- **Access:** agents get full access to the project folder unless you change it in the Studio header.
 
-## Contributing
+## Where things are
 
-We have limited review capacity. Small, focused fixes are the most likely to be merged. Features need an approved discussion first.
+| Part                                       | Path                                   |
+| ------------------------------------------ | -------------------------------------- |
+| Plan and manifest schemas                  | `packages/contracts/src/stagerow.ts`   |
+| Engine, prompts, plan parser               | `packages/client-runtime/src/stagerow` |
+| Board, model dock, usage panel, run drawer | `apps/web/src/components/studio`       |
+| Icons                                      | `scripts/export-stagerow-icons.ts`     |
 
-- Read [CONTRIBUTING.md](./CONTRIBUTING.md) before you report a bug or open a pull request.
-- Put feature requests in [Ideas](https://github.com/pingdotgg/t3code/discussions/categories/ideas).
-- Build from source with the [development runbook](./docs/operations/00_development.md#first-checkout). The [architecture overview](./docs/internals/01_architecture.md) explains how it works.
-- Get help in [Discord](https://discord.gg/jn4EGJjrvv).
+Package names, storage keys, the `t3` command and the `~/.t3` data folder keep their original names so that upstream changes still merge.
 
-## License
+## Credits and license
 
-The source code in this repository is licensed under the [MIT License](./LICENSE).
+Stagerow is an unofficial fork based on the T3 Code source code. It is not affiliated with or endorsed by T3 Tools, Inc.
 
-## Trademarks and forks
-
-The MIT license applies **only to the source code**. It does not grant any rights to T3 Tools, Inc.'s trademarks, branding, or trade dress, including the **T3 Code** name, wordmark, logos, and application icons.
-
-If you fork, redistribute, or build on T3 Code's source code:
-
-- **Use your own branding.** Replace the T3 Code name, wordmark, logos, and application icons in any public fork, redistributed build, website, package, or app store listing.
-- **Be explicitly clear that your project is unofficial.** Do not use the T3 Code name, wordmark, logo, or branding in your own projects without making it unmistakably clear that your project is unofficial and not affiliated with or endorsed by T3 Tools, Inc.
-
-Using our name, wordmark, logo, or branding in a way that suggests official status or affiliation is trademark infringement and unlawful. **Any project indicating or implying that it is an official version of T3 Code when it is not will be pursued to the full extent of the law.**
-
-See [TRADEMARK.md](./TRADEMARK.md) for the full trademark and branding policy.
+The source code is under the [MIT License](./LICENSE). See [TRADEMARK.md](./TRADEMARK.md) for T3 Tools' trademark policy.

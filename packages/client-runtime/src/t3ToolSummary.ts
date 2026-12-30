@@ -1226,8 +1226,8 @@ export function summarizeT3ToolCalls(
             msg`${plural(
               { count },
               {
-                one: part`Searched T3 tools ${{ count }} time`,
-                other: part`Searched T3 tools ${{ count }} times`,
+                one: part`Searched Stagerow tools ${{ count }} time`,
+                other: part`Searched Stagerow tools ${{ count }} times`,
               },
             )}`,
           )
@@ -1235,8 +1235,8 @@ export function summarizeT3ToolCalls(
             msg`${plural(
               { count },
               {
-                one: part`Tried to search T3 tools ${{ count }} time`,
-                other: part`Tried to search T3 tools ${{ count }} times`,
+                one: part`Tried to search Stagerow tools ${{ count }} time`,
+                other: part`Tried to search Stagerow tools ${{ count }} times`,
               },
             )}`,
           );

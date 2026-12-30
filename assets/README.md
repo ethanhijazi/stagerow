@@ -1,12 +1,14 @@
 # Brand icons
 
-The three Icon Composer projects are the source of truth for full application icons:
+Stagerow icons are drawn by `vp run icons:export:stagerow`, which works on any OS and writes every PNG, ICO and Icon Composer `text.svg`, including the copies in `apps/web/public`. To change the mark, edit that script and `apps/web/src/components/stagerowMarkPath.ts`. The rest of this page describes the original Icon Composer flow, kept for macOS-native exports; `icons:export` overwrites the drawn icons.
+
+The three Icon Composer projects:
 
 - `dev/app-icon.icon`
 - `nightly/app-icon.icon`
 - `prod/app-icon.icon`
 
-Each project uses `text.svg` for the T3 mark and `background.svg` when the background is a vector layer. Additional layers use semantic names that describe their role and placement.
+Each project uses `text.svg` for the mark and `background.svg` when the background is a vector layer. Additional layers use semantic names that describe their role and placement.
 
 Run `vp run icons:export` from the repository root to regenerate the tracked iOS, Linux, Windows, and web assets. The development web exports are also copied to `apps/web/public` for the browser favicon, web app manifest icons, and splash screen. Run `vp run icons:check` to verify that the generated assets and public copies match their sources without changing files.
 
@@ -48,15 +50,6 @@ Verify every result is 1024×1024 and has the classic macOS safe area: an 824×8
 ```
 
 Do not edit the generated PNG or ICO files directly.
-
-The desktop app also ships `nightly/Assets.car` or `prod/Assets.car`, which macOS 26 and newer use instead of the `.icns`. After changing an Icon Composer project, recompile its catalog with Xcode 26 or newer (shown for `nightly`):
-
-```sh
-xcrun actool assets/nightly/app-icon.icon --compile assets/nightly --app-icon app-icon \
-  --output-partial-info-plist /dev/null --target-device mac --platform macosx \
-  --minimum-deployment-target 26.0
-rm assets/nightly/app-icon.icns
-```
 
 ## Android launcher artwork
 

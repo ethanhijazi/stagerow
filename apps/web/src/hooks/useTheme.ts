@@ -168,6 +168,13 @@ export function readAppearanceModePreference(
     try {
       const raw = window.localStorage.getItem(THEME_APPEARANCE_MODE_STORAGE_KEY);
       if (isThemePreferenceMode(raw)) return raw;
+      // Stagerow opens dark until someone picks an appearance or theme. index.html mirrors this.
+      if (
+        window.localStorage.getItem(STORAGE_KEY) === null &&
+        window.localStorage.getItem(THEME_FOLLOW_SYSTEM_STORAGE_KEY) === null
+      ) {
+        return "dark";
+      }
     } catch {
       onReadFailure?.();
     }

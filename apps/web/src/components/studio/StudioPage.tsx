@@ -1,0 +1,479 @@
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  pointerWithin,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import {
+  assignModel,
+  closeRun,
+  isRunOpen,
+  isTaskActive,
+  setPaused,
+  setRuntimeMode,
+  unassignedTasks,
+} from "@t3tools/client-runtime/stagerow/engine";
+import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
+import type { ModelSelection } from "@t3tools/contracts/modelSelection";
+import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
+import { STAGEROW_BOARD_PATH } from "@t3tools/contracts/stagerow";
+import { useNavigate, useSearch } from "@tanstack/react-router";
+import { T, useGT, useMessages, Var } from "gt-react";
+import { PauseIcon, PlayIcon, SquareIcon } from "lucide-react";
+import { type KeyboardEvent, useEffect, useState } from "react";
+import { createPortal } from "react-dom";
+
+import { openCommandPalette } from "../../commandPaletteBus";
+import { isElectron } from "../../env";
+import { workspaceAreaProps } from "../../lib/workspaceFocus";
+import { isProviderInstancePickerReady, providerInstanceEntriesFor } from "../../providerInstances";
+import { useProjects } from "../../state/entities";
+import {
+  useEnvironment,
+  useEnvironmentProvidersIgnoringCheckedAt,
+  useEnvironments,
+} from "../../state/environments";
+import { runtimeModeOptions, resolveRuntimeModeOption } from "../chat/runtimeModeConfig";
+import { Button } from "../ui/button";
+import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "../ui/empty";
+import { usePortalContainer } from "../ui/portal-container";
+import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
+import { SidebarInset, useSidebar } from "../ui/sidebar";
+import { toastManager } from "../ui/toast";
+import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "../WorkspaceBreadcrumb";
+import { WorkspacePageHeader } from "../WorkspacePageHeader";
+import { DraggedModel, ModelDock } from "./ModelDock";
+import { PlanBrief, PlanChat } from "./PlanPane";
+import { RunPanel } from "./RunPanel";
+import { StudioBoard } from "./StudioBoard";
+import { applyChange, studioFor, studioKey, useStudioState } from "./studios";
+import { TaskDrawer } from "./TaskDrawer";
+import { UsagePanel } from "./UsagePanel";
+
+export type StudioView = "plan" | "staff" | "run";
+
+export interface StudioSearch {
+  readonly env?: string | undefined;
+  readonly project?: string | undefined;
+  readonly view?: StudioView | undefined;
+  readonly task?: string | undefined;
+}
+
+const LAST_PROJECT_KEY = "stagerow:last-project:v1";
+
+export function StudioPage() {
+  const gt = useGT();
+  const search = useSearch({ from: "/_chat/studio" });
+  const navigate = useNavigate();
+  const projects = useProjects().filter((project) => project.isScratch !== true);
+  const { environments } = useEnvironments();
+  const sidebar = useSidebar();
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- collapses the app sidebar while the studio is open and restores it after
+  useEffect(() => {
+    const wasOpen = sidebar.open && !sidebar.isMobile;
+    if (wasOpen) sidebar.setOpen(false);
+    return () => {
+      if (wasOpen) sidebar.setOpen(true);
+    };
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- once per visit to the studio
+  }, []);
+  const wanted =
+    search.project === undefined
+      ? localStorage.getItem(LAST_PROJECT_KEY)
+      : `${search.env}:${search.project}`;
+  const project = projects.find((candidate) => studioKey(candidate) === wanted) ?? projects[0];
+  const many = environments.length > 1;
+
+  const picker = project ? (
+    <Select
+      value={studioKey(project)}
+      onValueChange={(key) => {
+        const next = projects.find((candidate) => studioKey(candidate) === key);
+        if (next === undefined) return;
+        localStorage.setItem(LAST_PROJECT_KEY, studioKey(next));
+        void navigate({ to: "/studio", search: { env: next.environmentId, project: next.id } });
+      }}
+    >
+      <SelectTrigger size="sm" className="w-auto max-w-56" aria-label={gt`Project`}>
+        <SelectValue>{project.title}</SelectValue>
+      </SelectTrigger>
+      <SelectPopup>
+        {projects.map((candidate) => (
+          <SelectItem key={studioKey(candidate)} value={studioKey(candidate)}>
+            {candidate.title}
+            {many ? (
+              <span className="ms-2 text-muted-foreground">
+                {
+                  environments.find(
+                    (environment) => environment.environmentId === candidate.environmentId,
+                  )?.label
+                }
+              </span>
+            ) : null}
+          </SelectItem>
+        ))}
+      </SelectPopup>
+    </Select>
+  ) : null;
+
+  return (
+    <SidebarInset
+      {...workspaceAreaProps("studio", 1)}
+      className="h-dvh min-h-0 overflow-hidden overscroll-y-none"
+    >
+      {project ? (
+        <Studio
+          key={`${studioKey(project)}:${project.workspaceRoot}`}
+          project={project}
+          picker={picker}
+          search={search}
+        />
+      ) : (
+        <>
+          <StudioHeader />
+          <Empty>
+            <EmptyHeader>
+              <EmptyTitle>
+                <T>Open a project to start</T>
+              </EmptyTitle>
+              <EmptyDescription>
+                <T>Agents work in a project folder. Pick the one your team should build in.</T>
+              </EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button onClick={() => openCommandPalette({ open: "add-project" })}>
+                <T>Add a project</T>
+              </Button>
+            </EmptyContent>
+          </Empty>
+        </>
+      )}
+    </SidebarInset>
+  );
+}
+
+function StudioHeader({ children }: { readonly children?: React.ReactNode }) {
+  const gt = useGT();
+  return (
+    <WorkspacePageHeader electron={isElectron} className="border-b">
+      <WorkspaceBreadcrumb ariaLabel={gt`Studio breadcrumb`}>
+        <WorkspaceBreadcrumbItem current>
+          <h1 className="truncate">
+            <T context="the page where agents are planned and run">Studio</T>
+          </h1>
+        </WorkspaceBreadcrumbItem>
+      </WorkspaceBreadcrumb>
+      {children}
+    </WorkspacePageHeader>
+  );
+}
+
+function Studio({
+  project,
+  picker,
+  search,
+}: {
+  readonly project: EnvironmentProject;
+  readonly picker: React.ReactNode;
+  readonly search: StudioSearch;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const navigate = useNavigate();
+  const portalContainer = usePortalContainer();
+  const [controller] = useState(() => studioFor(project));
+  const state = useStudioState(controller);
+  const [composing, setComposing] = useState(false);
+  const [dragged, setDragged] = useState<ModelSelection | null>(null);
+  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
+  const config = useEnvironment(project.environmentId)?.serverConfig ?? null;
+  const providers = useEnvironmentProvidersIgnoringCheckedAt().get(project.environmentId);
+  const entries =
+    config === null || providers === undefined
+      ? []
+      : providerInstanceEntriesFor(providers, config.settings, project.id)
+          .filter(isProviderInstancePickerReady)
+          .map((entry) => ({
+            ...entry,
+            models: entry.models.filter((model) => model.isLegacy !== true),
+          }));
+  const { board } = state;
+  const { plan, run } = board;
+  const view = plan === null ? "plan" : (search.view ?? (run === null ? "staff" : "run"));
+  const openTask = plan?.tasks.find((task) => task.id === search.task) ?? null;
+  const missing = unassignedTasks(board).length;
+  const busy = run !== null && Object.values(run.tasks).some(isTaskActive);
+  const go = (next: Pick<StudioSearch, "view" | "task">) =>
+    void navigate({
+      to: "/studio",
+      search: { env: project.environmentId, project: project.id, ...next },
+      replace: true,
+    });
+  const openTaskById = (taskId: string) =>
+    go({ view, task: taskId === search.task ? undefined : taskId });
+  const start = async () => {
+    try {
+      await controller.start();
+      go({ view: "run" });
+    } catch (error) {
+      toastManager.add({
+        type: "error",
+        title: gt`Could not start the run`,
+        description: error instanceof Error ? error.message : String(error),
+      });
+    }
+  };
+  const closeTask = () => {
+    const card = document.querySelector<HTMLElement>(`[data-task="${openTask?.id}"] h3 button`);
+    go({ view });
+    card?.focus({ preventScroll: true });
+  };
+  const closeOnEscape = (event: KeyboardEvent) => {
+    // Menus and the composer handle their own Escape first.
+    if (event.key === "Escape" && !event.defaultPrevented && openTask) closeTask();
+  };
+
+  const header = (
+    <StudioHeader>
+      <div className="flex min-w-0 flex-1">{picker}</div>
+      <div className="flex shrink-0 justify-center">
+        {plan ? (
+          <ToggleGroup
+            aria-label={gt`Studio phase`}
+            value={[view]}
+            onValueChange={([next]) => {
+              if (next !== undefined) go({ view: next as StudioView, task: search.task });
+            }}
+          >
+            <Toggle value="plan">
+              <T context="studio phase">Plan</T>
+            </Toggle>
+            <Toggle value="staff">
+              <T context="studio phase, assigning models to tasks">Staff</T>
+            </Toggle>
+            <Toggle value="run">
+              <T context="studio phase">Run</T>
+            </Toggle>
+          </ToggleGroup>
+        ) : null}
+      </div>
+      {plan ? (
+        <div className="flex flex-1 items-center justify-end gap-2">
+          <Select
+            value={board.runtimeMode}
+            onValueChange={(mode) => {
+              if (mode !== null) applyChange(controller, setRuntimeMode(mode as RuntimeMode));
+            }}
+          >
+            <SelectTrigger
+              size="sm"
+              className="w-auto max-md:hidden"
+              aria-label={gt`What agents may do without asking`}
+            >
+              <SelectValue>{resolveRuntimeModeOption(board.runtimeMode, m).label}</SelectValue>
+            </SelectTrigger>
+            <SelectPopup>
+              {runtimeModeOptions.map((mode) => {
+                const option = resolveRuntimeModeOption(mode, m);
+                return (
+                  <SelectItem key={mode} value={mode}>
+                    <span className="flex flex-col py-0.5">
+                      {option.label}
+                      <span className="text-xs text-muted-foreground">{option.description}</span>
+                    </span>
+                  </SelectItem>
+                );
+              })}
+            </SelectPopup>
+          </Select>
+          {run !== null && isRunOpen(board) ? (
+            <>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy}
+                title={busy ? gt`Agents are still at work.` : undefined}
+                onClick={() => applyChange(controller, closeRun)}
+              >
+                <SquareIcon />
+                <T>End run</T>
+              </Button>
+              <Button
+                size="sm"
+                variant={run.status === "paused" ? "default" : "outline"}
+                onClick={() => applyChange(controller, setPaused(run.status !== "paused"))}
+              >
+                {run.status === "paused" ? <PlayIcon /> : <PauseIcon />}
+                {run.status === "paused" ? <T>Resume</T> : <T>Pause</T>}
+              </Button>
+            </>
+          ) : (
+            <>
+              {missing > 0 ? (
+                <span className="text-xs text-muted-foreground max-lg:hidden">
+                  {gt`Tasks without a model: ${missing}`}
+                </span>
+              ) : null}
+              <Button size="sm" disabled={missing > 0} onClick={() => void start()}>
+                <PlayIcon />
+                {run === null ? <T>Start</T> : <T>Run again</T>}
+              </Button>
+            </>
+          )}
+        </div>
+      ) : (
+        <div className="flex-1" />
+      )}
+    </StudioHeader>
+  );
+
+  if (state.phase === "loading")
+    return (
+      <>
+        {header}
+        <p role="status" className="p-6 text-sm text-muted-foreground">
+          {state.error ?? <T>Opening the studio…</T>}
+        </p>
+      </>
+    );
+  if (state.phase === "unreadable")
+    return (
+      <>
+        {header}
+        <Empty>
+          <EmptyHeader>
+            <EmptyTitle>
+              <T>This project's board can't be read</T>
+            </EmptyTitle>
+            <EmptyDescription>
+              <T>
+                <Var>{STAGEROW_BOARD_PATH}</Var> is damaged or comes from a newer version. Fix or
+                delete the file, then try again.
+              </T>
+            </EmptyDescription>
+          </EmptyHeader>
+          <EmptyContent>
+            <Button variant="outline" onClick={() => void controller.refresh()}>
+              <T>Try again</T>
+            </Button>
+          </EmptyContent>
+        </Empty>
+      </>
+    );
+
+  const planning = board.orchestrator === null || composing;
+  const brief = planning ? (
+    <PlanBrief
+      studioId={studioKey(project)}
+      projectTitle={project.title}
+      controller={controller}
+      entries={entries}
+      preferred={board.orchestrator?.modelSelection ?? null}
+      onCancel={board.orchestrator === null ? null : () => setComposing(false)}
+      onStarted={() => setComposing(false)}
+    />
+  ) : (
+    <PlanChat
+      environmentId={project.environmentId}
+      state={state}
+      controller={controller}
+      onStartOver={() => setComposing(true)}
+    />
+  );
+
+  return (
+    <div className="flex min-h-0 flex-1 flex-col bg-background" onKeyDown={closeOnEscape}>
+      {header}
+      {state.error ? (
+        <p role="alert" className="border-b px-4 py-2 text-xs text-destructive-foreground">
+          {state.error}
+        </p>
+      ) : null}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={pointerWithin}
+        onDragStart={({ active }) => setDragged(active.data.current?.selection ?? null)}
+        onDragCancel={() => setDragged(null)}
+        onDragEnd={({ over }) => {
+          if (over !== null && dragged !== null)
+            applyChange(controller, assignModel([String(over.id)], dragged));
+          setDragged(null);
+        }}
+      >
+        <div className="relative flex min-h-0 flex-1 overflow-hidden max-md:flex-col">
+          {view === "plan" ? (
+            <div
+              className={
+                plan
+                  ? "flex min-h-0 w-[26rem] shrink-0 flex-col overflow-y-auto border-e max-md:h-1/2 max-md:w-full max-md:border-e-0 max-md:border-b"
+                  : "mx-auto flex min-h-0 w-full max-w-4xl flex-1 flex-col overflow-y-auto"
+              }
+            >
+              {brief}
+            </div>
+          ) : null}
+          {plan ? (
+            <StudioBoard
+              plan={plan}
+              board={board}
+              controller={controller}
+              environmentId={project.environmentId}
+              entries={entries}
+              openTaskId={openTask?.id ?? null}
+              dragging={dragged !== null}
+              onOpenTask={openTaskById}
+            />
+          ) : null}
+          {plan && view !== "plan" ? (
+            <aside
+              aria-label={view === "staff" ? gt`Models and usage` : gt`Run and usage`}
+              className="flex w-72 shrink-0 flex-col border-s max-md:h-2/5 max-md:w-full max-md:overflow-y-auto max-md:border-s-0 max-md:border-t"
+            >
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4 max-md:flex-none max-md:overflow-visible">
+                {view === "staff" ? (
+                  <ModelDock entries={entries} board={board} controller={controller} />
+                ) : run === null ? (
+                  <p className="text-sm text-muted-foreground">
+                    <T>Nothing has run yet. Give every task a model, then press Start.</T>
+                  </p>
+                ) : (
+                  <RunPanel
+                    plan={plan}
+                    board={board}
+                    controller={controller}
+                    environmentId={project.environmentId}
+                    onOpenTask={(taskId) => go({ view, task: taskId })}
+                  />
+                )}
+              </div>
+              <div className="max-h-1/2 shrink-0 overflow-y-auto overscroll-contain border-t p-4 max-md:max-h-none max-md:overflow-visible">
+                <UsagePanel entries={entries} board={board} />
+              </div>
+            </aside>
+          ) : null}
+          {openTask ? (
+            <TaskDrawer
+              key={openTask.id}
+              task={openTask}
+              state={state}
+              controller={controller}
+              environmentId={project.environmentId}
+              workspaceRoot={project.workspaceRoot}
+              entries={entries}
+              onClose={closeTask}
+            />
+          ) : null}
+        </div>
+        {createPortal(
+          <DragOverlay dropAnimation={null}>
+            {dragged ? <DraggedModel entries={entries} selection={dragged} /> : null}
+          </DragOverlay>,
+          portalContainer ?? document.body,
+        )}
+      </DndContext>
+    </div>
+  );
+}

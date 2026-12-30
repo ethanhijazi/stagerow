@@ -1,0 +1,82 @@
+import {
+  createStagerowController,
+  type StagerowController,
+  type StagerowState,
+} from "@t3tools/client-runtime/stagerow/controller";
+import { type BoardChange, isRunOpen } from "@t3tools/client-runtime/stagerow/engine";
+import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
+import { useSyncExternalStore } from "react";
+
+import { createStudioPorts } from "./studioPorts";
+
+const OPEN_RUNS_KEY = "stagerow:open-runs:v1";
+
+type StudioProject = Pick<EnvironmentProject, "environmentId" | "id" | "title" | "workspaceRoot">;
+
+export const studioKey = (project: Pick<StudioProject, "environmentId" | "id">) =>
+  `${project.environmentId}:${project.id}`;
+
+function readOpenRuns(): ReadonlyArray<string> {
+  try {
+    const keys: unknown = JSON.parse(localStorage.getItem(OPEN_RUNS_KEY) ?? "[]");
+    return Array.isArray(keys) ? keys.filter((key) => typeof key === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Remembered so a reload on any page carries on with the run. */
+function rememberOpenRun(key: string, open: boolean) {
+  const keys = readOpenRuns();
+  if (keys.includes(key) === open) return;
+  try {
+    localStorage.setItem(
+      OPEN_RUNS_KEY,
+      JSON.stringify(open ? [...keys, key] : keys.filter((other) => other !== key)),
+    );
+  } catch {
+    // The run still goes on in this window, and the next visit to the studio finds it.
+  }
+}
+
+// Kept for the life of the page: a run goes on while the user is elsewhere in the app.
+const studios = new Map<string, { controller: StagerowController; workspaceRoot: string }>();
+
+export function studioFor(project: StudioProject): StagerowController {
+  const key = studioKey(project);
+  const known = studios.get(key);
+  if (known?.workspaceRoot === project.workspaceRoot) return known.controller;
+  // The project moved to another folder, which has its own board.
+  known?.controller.dispose();
+  const controller = createStagerowController(createStudioPorts(project));
+  controller.subscribe(() => {
+    const { board, phase } = controller.getState();
+    if (phase === "ready")
+      rememberOpenRun(
+        key,
+        isRunOpen(board) || (board.orchestrator !== null && board.plan === null),
+      );
+  });
+  studios.set(key, { controller, workspaceRoot: project.workspaceRoot });
+  void controller.refresh();
+  return controller;
+}
+
+/** Picks up runs that were open when the page last closed. */
+export function resumeOpenRuns(projects: ReadonlyArray<StudioProject>) {
+  const open = new Set(readOpenRuns());
+  if (open.size === 0) return;
+  for (const project of projects) if (open.has(studioKey(project))) studioFor(project);
+}
+
+/** Another window or device may have changed the files meanwhile. */
+export function refreshStudios() {
+  for (const { controller } of studios.values()) void controller.refresh();
+}
+
+export const useStudioState = (controller: StagerowController): StagerowState =>
+  useSyncExternalStore(controller.subscribe, controller.getState);
+
+/** A failed save shows as the studio's error, so callers have nothing to handle. */
+export const applyChange = (controller: StagerowController, change: BoardChange) =>
+  void controller.change(change).catch(() => undefined);
