@@ -42,7 +42,7 @@ Or run it in a browser and open the `pairingUrl` it prints:
 vp run dev
 ```
 
-Then choose **Studio** at the bottom of the sidebar. The chats, diffs, terminals and settings from the app underneath all still work.
+Then open **Studio**, the first icon at the bottom of the sidebar (also in the command palette). The chats, diffs, terminals and settings from the app underneath all still work.
 
 ## How a run behaves
 

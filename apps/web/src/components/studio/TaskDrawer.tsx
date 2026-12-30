@@ -23,6 +23,7 @@ import { toastManager } from "../ui/toast";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { describeSelection } from "./studio.logic";
 import { StudioThread } from "./StudioThread";
+import { useNeedsAnswer } from "./TaskCard";
 import { TASK_STATUS } from "./taskStatus";
 
 type DrawerTab = "output" | "files" | "brief";
@@ -63,6 +64,7 @@ export function TaskDrawer({
   const { board } = state;
   const run = taskRunOf(board, task.id);
   const status = taskStatus(board, task);
+  const needsAnswer = useNeedsAnswer(environmentId, board, task.id);
   const [picked, setPicked] = useState<DrawerTab | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -107,9 +109,14 @@ export function TaskDrawer({
               {task.title}
             </h2>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
-              <span className={cn("flex items-center gap-1.5", className)}>
+              <span
+                className={cn(
+                  "flex items-center gap-1.5",
+                  needsAnswer ? "text-warning-foreground" : className,
+                )}
+              >
                 <StatusIcon aria-hidden className="size-3.5" />
-                {m(label)}
+                {needsAnswer ? gt`Needs your answer` : m(label)}
               </span>
               <span dir="auto">{task.department}</span>
               {model ? <span>{model.name}</span> : null}

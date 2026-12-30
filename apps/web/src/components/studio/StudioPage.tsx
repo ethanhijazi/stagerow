@@ -189,7 +189,13 @@ function Studio({
   const [composing, setComposing] = useState(false);
   const [dragged, setDragged] = useState<ModelSelection | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
-  const config = useEnvironment(project.environmentId)?.serverConfig ?? null;
+  const environment = useEnvironment(project.environmentId);
+  const connection = environment?.connection.phase;
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- rereads the board when the server connects, which this component does not cause
+  useEffect(() => {
+    if (connection === "connected") void controller.refresh();
+  }, [connection, controller]);
+  const config = environment?.serverConfig ?? null;
   const providers = useEnvironmentProvidersIgnoringCheckedAt().get(project.environmentId);
   const entries =
     config === null || providers === undefined
@@ -236,98 +242,100 @@ function Studio({
     if (event.key === "Escape" && !event.defaultPrevented && openTask) closeTask();
   };
 
+  const phases = plan ? (
+    <ToggleGroup
+      aria-label={gt`Studio phase`}
+      value={[view]}
+      onValueChange={([next]) => {
+        if (next !== undefined) go({ view: next as StudioView, task: search.task });
+      }}
+    >
+      <Toggle value="plan">
+        <T context="studio phase">Plan</T>
+      </Toggle>
+      <Toggle value="staff">
+        <T context="studio phase, assigning models to tasks">Staff</T>
+      </Toggle>
+      <Toggle value="run">
+        <T context="studio phase">Run</T>
+      </Toggle>
+    </ToggleGroup>
+  ) : null;
   const header = (
-    <StudioHeader>
-      <div className="flex min-w-0 flex-1">{picker}</div>
-      <div className="flex shrink-0 justify-center">
+    <>
+      <StudioHeader>
+        <div className="flex min-w-0 flex-1">{picker}</div>
+        <div className="flex shrink-0 justify-center max-md:hidden">{phases}</div>
         {plan ? (
-          <ToggleGroup
-            aria-label={gt`Studio phase`}
-            value={[view]}
-            onValueChange={([next]) => {
-              if (next !== undefined) go({ view: next as StudioView, task: search.task });
-            }}
-          >
-            <Toggle value="plan">
-              <T context="studio phase">Plan</T>
-            </Toggle>
-            <Toggle value="staff">
-              <T context="studio phase, assigning models to tasks">Staff</T>
-            </Toggle>
-            <Toggle value="run">
-              <T context="studio phase">Run</T>
-            </Toggle>
-          </ToggleGroup>
-        ) : null}
-      </div>
-      {plan ? (
-        <div className="flex flex-1 items-center justify-end gap-2">
-          <Select
-            value={board.runtimeMode}
-            onValueChange={(mode) => {
-              if (mode !== null) applyChange(controller, setRuntimeMode(mode as RuntimeMode));
-            }}
-          >
-            <SelectTrigger
-              size="sm"
-              className="w-auto max-md:hidden"
-              aria-label={gt`What agents may do without asking`}
+          <div className="flex flex-1 items-center justify-end gap-2">
+            <Select
+              value={board.runtimeMode}
+              onValueChange={(mode) => {
+                if (mode !== null) applyChange(controller, setRuntimeMode(mode as RuntimeMode));
+              }}
             >
-              <SelectValue>{resolveRuntimeModeOption(board.runtimeMode, m).label}</SelectValue>
-            </SelectTrigger>
-            <SelectPopup>
-              {runtimeModeOptions.map((mode) => {
-                const option = resolveRuntimeModeOption(mode, m);
-                return (
-                  <SelectItem key={mode} value={mode}>
-                    <span className="flex flex-col py-0.5">
-                      {option.label}
-                      <span className="text-xs text-muted-foreground">{option.description}</span>
-                    </span>
-                  </SelectItem>
-                );
-              })}
-            </SelectPopup>
-          </Select>
-          {run !== null && isRunOpen(board) ? (
-            <>
-              <Button
+              <SelectTrigger
                 size="sm"
-                variant="ghost"
-                disabled={busy}
-                title={busy ? gt`Agents are still at work.` : undefined}
-                onClick={() => applyChange(controller, closeRun)}
+                className="w-auto max-md:hidden"
+                aria-label={gt`What agents may do without asking`}
               >
-                <SquareIcon />
-                <T>End run</T>
-              </Button>
-              <Button
-                size="sm"
-                variant={run.status === "paused" ? "default" : "outline"}
-                onClick={() => applyChange(controller, setPaused(run.status !== "paused"))}
-              >
-                {run.status === "paused" ? <PlayIcon /> : <PauseIcon />}
-                {run.status === "paused" ? <T>Resume</T> : <T>Pause</T>}
-              </Button>
-            </>
-          ) : (
-            <>
-              {missing > 0 ? (
-                <span className="text-xs text-muted-foreground max-lg:hidden">
-                  {gt`Tasks without a model: ${missing}`}
-                </span>
-              ) : null}
-              <Button size="sm" disabled={missing > 0} onClick={() => void start()}>
-                <PlayIcon />
-                {run === null ? <T>Start</T> : <T>Run again</T>}
-              </Button>
-            </>
-          )}
-        </div>
-      ) : (
-        <div className="flex-1" />
-      )}
-    </StudioHeader>
+                <SelectValue>{resolveRuntimeModeOption(board.runtimeMode, m).label}</SelectValue>
+              </SelectTrigger>
+              <SelectPopup>
+                {runtimeModeOptions.map((mode) => {
+                  const option = resolveRuntimeModeOption(mode, m);
+                  return (
+                    <SelectItem key={mode} value={mode}>
+                      <span className="flex flex-col py-0.5">
+                        {option.label}
+                        <span className="text-xs text-muted-foreground">{option.description}</span>
+                      </span>
+                    </SelectItem>
+                  );
+                })}
+              </SelectPopup>
+            </Select>
+            {run !== null && isRunOpen(board) ? (
+              <>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  disabled={busy}
+                  title={busy ? gt`Agents are still at work.` : undefined}
+                  onClick={() => applyChange(controller, closeRun)}
+                >
+                  <SquareIcon />
+                  <T>End run</T>
+                </Button>
+                <Button
+                  size="sm"
+                  variant={run.status === "paused" ? "default" : "outline"}
+                  onClick={() => applyChange(controller, setPaused(run.status !== "paused"))}
+                >
+                  {run.status === "paused" ? <PlayIcon /> : <PauseIcon />}
+                  {run.status === "paused" ? <T>Resume</T> : <T>Pause</T>}
+                </Button>
+              </>
+            ) : (
+              <>
+                {missing > 0 ? (
+                  <span className="text-xs text-muted-foreground max-lg:hidden">
+                    {gt`Tasks without a model: ${missing}`}
+                  </span>
+                ) : null}
+                <Button size="sm" disabled={missing > 0} onClick={() => void start()}>
+                  <PlayIcon />
+                  {run === null ? <T>Start</T> : <T>Run again</T>}
+                </Button>
+              </>
+            )}
+          </div>
+        ) : (
+          <div className="flex-1" />
+        )}
+      </StudioHeader>
+      {phases ? <div className="flex justify-center border-b py-2 md:hidden">{phases}</div> : null}
+    </>
   );
 
   if (state.phase === "loading")
@@ -335,7 +343,11 @@ function Studio({
       <>
         {header}
         <p role="status" className="p-6 text-sm text-muted-foreground">
-          {state.error ?? <T>Opening the studio…</T>}
+          {state.error === null || connection === "connecting" || connection === "connected" ? (
+            <T>Opening the studio…</T>
+          ) : (
+            state.error
+          )}
         </p>
       </>
     );

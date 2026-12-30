@@ -15,6 +15,7 @@ const realMatchMedia = window.matchMedia;
 
 async function loadThemeModuleWithSystemDark(systemDark: boolean) {
   localStorage.clear();
+  localStorage.setItem("t3code:theme-appearance-mode", "system");
   document.documentElement.classList.remove("dark");
   const mq = new FakeMediaQueryList(systemDark);
   window.matchMedia = ((query: string) =>
@@ -65,4 +66,12 @@ describe("system appearance before the first subscriber", () => {
     expect(listener).toHaveBeenCalled();
     unsubscribe();
   });
+});
+
+it("opens dark until an appearance is chosen", async () => {
+  const { readAppearanceModePreference } = await import("./useTheme");
+  localStorage.clear();
+  expect(readAppearanceModePreference("system")).toBe("dark");
+  localStorage.setItem("t3code:theme", "system");
+  expect(readAppearanceModePreference("system")).toBe("system");
 });
