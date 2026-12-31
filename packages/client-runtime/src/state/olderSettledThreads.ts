@@ -9,6 +9,7 @@ import {
   type OrchestrationV2ThreadFamily,
   type OrchestrationV2ThreadShell,
 } from "@t3tools/contracts/orchestrationV2";
+import { isStagerowAgentThreadId } from "@t3tools/contracts/stagerow";
 import * as DateTime from "effect/DateTime";
 import * as Effect from "effect/Effect";
 import * as Option from "effect/Option";
@@ -199,6 +200,8 @@ export function unloadedOlderSettledCount(input: {
       if (
         thread.environmentId === scope.environmentId &&
         (scope.projectIds === null || scope.projectIds.includes(thread.source.projectId)) &&
+        // The server leaves these out of its counts.
+        !isStagerowAgentThreadId(thread.source.id) &&
         isOlderSettledThreadShell(thread.source, older.beforeMs)
       ) {
         unloaded -= 1;

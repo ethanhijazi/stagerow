@@ -3,6 +3,7 @@ import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   STAGEROW_BOARD_PATH,
   STAGEROW_MANIFEST_PATH,
+  isStagerowAgentThreadId,
   type StagerowManifest,
 } from "@t3tools/contracts/stagerow";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -10,6 +11,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { type StagerowPorts, createStagerowController } from "./controller.ts";
 import { assignModel, planStages, setGate, setPaused, taskStatus } from "./engine.ts";
 import { parseTaskReport, workspacePath } from "./manifest.ts";
+import { unmarkedBoardThreads } from "./agentThreads.ts";
 import { parsePlan } from "./plan.ts";
 import type { ThreadResultSource } from "./threadResult.ts";
 
@@ -296,6 +298,9 @@ describe("a run", () => {
     await next.refresh();
     await vi.waitFor(() => expect(next.getState().board.run?.tasks.models?.state).toBe("running"));
     expect(next.getState().board.run?.tasks.models?.threadId).toBe(saved);
+    // Thread lists leave out every id the studio marked, so a board never has to name them.
+    expect(saved && isStagerowAgentThreadId(saved)).toBe(true);
+    expect(unmarkedBoardThreads(world.files.get(STAGEROW_BOARD_PATH)!)).toEqual([]);
   });
 
   it("starts nothing new while paused", async () => {

@@ -20,6 +20,22 @@ export const STAGEROW_BOARD_PATH = ".stagerow/board.json";
 
 export const STAGEROW_MAX_TASKS = 40;
 
+/**
+ * Marks the threads the studio starts, in their ids: set at creation, never changed, the same on
+ * every device, and not passed on to a fork. Thread lists leave these out; the board opens them.
+ */
+export const STAGEROW_AGENT_THREAD_PREFIX = "stagerow-";
+const ORCHESTRATOR_THREAD_PREFIX = `${STAGEROW_AGENT_THREAD_PREFIX}orchestrator-`;
+
+export const stagerowTaskThreadId = (id: string) =>
+  ThreadId.make(`${STAGEROW_AGENT_THREAD_PREFIX}${id}`);
+export const stagerowOrchestratorThreadId = (id: string) =>
+  ThreadId.make(`${ORCHESTRATOR_THREAD_PREFIX}${id}`);
+
+export const isStagerowAgentThreadId = (id: string) => id.startsWith(STAGEROW_AGENT_THREAD_PREFIX);
+export const isStagerowOrchestratorThreadId = (id: string) =>
+  id.startsWith(ORCHESTRATOR_THREAD_PREFIX);
+
 const Strings = Schema.Array(TrimmedNonEmptyString).pipe(
   Schema.withDecodingDefault(Effect.succeed([])),
 );

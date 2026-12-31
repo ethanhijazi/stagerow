@@ -81,6 +81,7 @@ import {
 } from "@t3tools/contracts/orchestrationV2";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import { ProviderRequestKind } from "@t3tools/contracts/providerPolicy";
+import { STAGEROW_AGENT_THREAD_PREFIX } from "@t3tools/contracts/stagerow";
 import { applyThreadPullRequestLinkUpdate } from "../sourceControl/threadPullRequests.ts";
 import { projectTurnItemForWire } from "./WireProjection.ts";
 import * as Digest from "effect/crypto/Digest";
@@ -15432,6 +15433,7 @@ export const layer: Layer.Layer<ProjectionStoreV2, never, ProjectionStoreService
               WITH older AS (${older})
               SELECT older.project_id, COUNT(*) AS count FROM older
               WHERE ${listed}
+                AND older.thread_id NOT LIKE ${`${STAGEROW_AGENT_THREAD_PREFIX}%`}
               GROUP BY older.project_id
             `;
       return {

@@ -35,6 +35,7 @@ import {
   isListedThreadLineage,
 } from "@t3tools/contracts/orchestrationV2";
 import { ProviderDriverKind, ProviderInstanceId } from "@t3tools/contracts/providerInstance";
+import { stagerowTaskThreadId } from "@t3tools/contracts/stagerow";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import * as DateTime from "effect/DateTime";
@@ -3758,6 +3759,17 @@ it.effect("SQL list older settled threads below a cursor", () =>
       delegatedFrom: { environmentId: EnvironmentId.make("remote"), threadId: id("b"), title: "b" },
     });
     yield* createThread({ name: "archived", settledDay: 1, archived: true });
+    const agentId = stagerowTaskThreadId("older");
+    yield* store.apply(
+      threadCreatedEvent(
+        "event:older:agent",
+        makeThread(agentId, now, {
+          projectId: ProjectId.make("project:a"),
+          settledOverride: "settled",
+          settledAt: at(1),
+        }),
+      ),
+    );
 
     const list = (
       before: { readonly settledAt: string; readonly threadId?: ThreadId },
@@ -3798,7 +3810,8 @@ it.effect("SQL list older settled threads below a cursor", () =>
     );
     // The cursor is the last row: the tie on day 4 continues by id.
     const next = yield* list({ settledAt: DateTime.formatIso(at(4)), threadId: id("b") }, 10);
-    assert.deepEqual(next.threadIds, [id("c"), id("d"), id("snoozed")]);
+    // Studio threads page like any other, but no list shows them, so none is counted.
+    assert.deepEqual(next.threadIds, [id("c"), id("d"), id("snoozed"), agentId]);
     assert.deepEqual(yield* list(before, 25, []), { threadIds: [], counts: [] });
     yield* assertShellIndexCoversShells();
     const scoped = yield* list(before, 0, [ProjectId.make("project:b")]);

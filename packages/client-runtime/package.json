@@ -81,6 +81,7 @@
     "./workflows": "./src/workflows.ts",
     "./locales": "./src/locales.ts",
     "./model-search": "./src/modelSearch.ts",
+    "./stagerow/agent-threads": "./src/stagerow/agentThreads.ts",
     "./stagerow/controller": "./src/stagerow/controller.ts",
     "./stagerow/engine": "./src/stagerow/engine.ts",
     "./stagerow/manifest": "./src/stagerow/manifest.ts",

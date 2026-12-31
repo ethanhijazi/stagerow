@@ -26,6 +26,7 @@ import {
   threadFollowsConnection,
   threadRuntimeIsActive,
 } from "./models.ts";
+import { isAgentThread, type UnmarkedAgentThreads } from "../stagerow/agentThreads.ts";
 import { createListedThreadGroupsCache } from "./threadGroups.ts";
 import { hasUnseenPermissionDenial } from "./threadSettled.ts";
 import { hiddenThreadKeys, NO_HIDDEN_THREADS } from "./threadTagFilter.ts";
@@ -42,6 +43,7 @@ import {
 } from "./entities.ts";
 
 const EMPTY_THREADS: ReadonlyArray<OrchestrationV2ThreadShell> = Object.freeze([]);
+const NO_UNMARKED_AGENT_THREADS_ATOM = Atom.make((): UnmarkedAgentThreads => new Map());
 const EMPTY_SCOPED_THREAD_REFS: ReadonlyArray<ScopedThreadRef> = Object.freeze([]);
 const EMPTY_THREAD_INDEX: ReadonlyMap<ThreadId, OrchestrationV2ThreadShell> = new Map();
 const EMPTY_SUBAGENT_REQUESTS: ReadonlyMap<ThreadId, never> = new Map<ThreadId, never>();
@@ -528,7 +530,10 @@ export function createEnvironmentThreadShellAtoms(input: {
   ) => Atom.Atom<ReadonlyArray<string> | null>;
   /** The environment's Thread groups setting. While off, its threads read as having no group. */
   readonly threadGroupsEnabledAtom: (environmentId: EnvironmentId) => Atom.Atom<boolean>;
+  /** Studio threads from before their ids were marked. Lists leave out every studio thread. */
+  readonly unmarkedAgentThreadsAtom?: Atom.Atom<UnmarkedAgentThreads>;
 }) {
+  const unmarkedAgentThreadsAtom = input.unmarkedAgentThreadsAtom ?? NO_UNMARKED_AGENT_THREADS_ATOM;
   // Point reads and aggregate lists share values without keeping an atom alive
   // for every listed thread. Replaced source objects can be collected.
   const scopedThreads = new WeakMap<
@@ -1281,14 +1286,16 @@ export function createEnvironmentThreadShellAtoms(input: {
 
   /**
    * threadShellsAtom without the threads the tag filter hides or moved copies whose continuation
-   * was archived or deleted, for pickers and palettes.
+   * was archived or deleted, or that a studio started, for pickers and palettes.
    */
-  const visibleThreadShellsAtom = Atom.make((get) => {
+  const visibleThreadShellsAtom = Atom.make((get): ReadonlyArray<EnvironmentThreadShell> => {
     const threads = get(threadShellsAtom);
     const hidden = get(hiddenThreadKeysAtom);
     const movedCopies = get(movedCopyKeysAtom);
-    if (hidden.size === 0 && movedCopies.size === 0) return threads;
+    const unmarked = get(unmarkedAgentThreadsAtom);
     return threads.filter((thread) => {
+      if (isAgentThread(thread.environmentId, thread.source, unmarked)) return false;
+      if (hidden.size === 0 && movedCopies.size === 0) return true;
       const key = shellKey(thread);
       return !hidden.has(key) && !movedCopies.has(key);
     });
@@ -1302,6 +1309,20 @@ export function createEnvironmentThreadShellAtoms(input: {
     shellKey,
     sameQuietThreadShell,
   ).pipe(Atom.withLabel("environment-quiet-thread-shell-list"));
+
+  /** Unarchived threads that studios started. Their boards list them, and no thread list does. */
+  const agentThreadShellsAtom = quietRows(
+    Atom.make((get) => {
+      const unmarked = get(unmarkedAgentThreadsAtom);
+      return get(threadShellsAtom).filter(
+        (thread) =>
+          thread.archivedAt === null &&
+          isAgentThread(thread.environmentId, thread.source, unmarked),
+      );
+    }).pipe(Atom.withEquality(arrayElementsEqual<EnvironmentThreadShell>)),
+    shellKey,
+    sameQuietThreadShell,
+  ).pipe(Atom.withLabel("environment-agent-thread-shells"));
 
   let previousDelegatedUnderParent: ReadonlySet<string> = new Set();
   const delegatedUnderParentAtom = Atom.make((get) => {
@@ -1338,6 +1359,7 @@ export function createEnvironmentThreadShellAtoms(input: {
     const underParent = get(delegatedUnderParentAtom);
     const hidden = get(hiddenThreadKeysAtom);
     const liveDestinationCopies = get(movedCopyKeysAtom);
+    const unmarked = get(unmarkedAgentThreadsAtom);
     const remote = get(remoteWorkAtom);
     for (const environmentId of enabledEnvironmentIds(get(input.catalogValueAtom))) {
       const subagentRequests = get(pendingSubagentRequestsAtom(environmentId));
@@ -1345,6 +1367,7 @@ export function createEnvironmentThreadShellAtoms(input: {
       for (const thread of get(environmentThreadsAtom(environmentId))) {
         if (
           thread.archivedAt !== null ||
+          isAgentThread(environmentId, thread, unmarked) ||
           isShownUnderParent({ environmentId, threadId: thread.id }, thread.lineage, underParent) ||
           (hidden.size > 0 && hidden.has(threadKey({ environmentId, threadId: thread.id }))) ||
           (liveDestinationCopies.size > 0 &&
@@ -1447,6 +1470,7 @@ export function createEnvironmentThreadShellAtoms(input: {
     hiddenThreadKeysAtom,
     anyEnvironmentHidingAtom,
     quietThreadShellsAtom,
+    agentThreadShellsAtom,
     liveNavigationThreadShellsAtom,
     navigationThreadShellsAtom,
     listedThreadGroupsAtom,

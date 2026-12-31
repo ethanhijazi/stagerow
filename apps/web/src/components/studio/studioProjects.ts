@@ -1,10 +1,17 @@
+import { useAtomValue } from "@effect/atom-react";
+import { unmarkedBoardThreads } from "@t3tools/client-runtime/stagerow/agent-threads";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import { STAGEROW_BOARD_PATH } from "@t3tools/contracts/stagerow";
 import { useLocation } from "@tanstack/react-router";
 
-import { useProjects, useQuietThreadShells } from "../../state/entities";
-import { isKnownStudio, rememberKnownStudio, useKnownStudios } from "./knownStudios";
-import { createStudioPorts, STUDIO_THREAD_GROUP } from "./studioPorts";
+import { useAgentThreadShells, useProjects } from "../../state/entities";
+import {
+  isStudioRead,
+  knownStudiosAtom,
+  rememberKnownStudio,
+  rememberUnmarkedAgentThreads,
+} from "./knownStudios";
+import { createStudioPorts } from "./studioPorts";
 import { shownStudioProject, studioKey } from "./studios";
 
 /** The projects the team works in, and the one whose studio is on screen. */
@@ -13,12 +20,12 @@ export function useStudioProjects(): {
   readonly currentKey: string | null;
 } {
   const projects = useProjects();
-  const known = useKnownStudios();
+  const known = useAtomValue(knownStudiosAtom);
   // Another device may have started a team since this browser looked for boards.
   const teamKeys = new Set(
-    useQuietThreadShells()
-      .filter((thread) => thread.group?.id === STUDIO_THREAD_GROUP.id)
-      .map((thread) => studioKey({ environmentId: thread.environmentId, id: thread.projectId })),
+    useAgentThreadShells().map((thread) =>
+      studioKey({ environmentId: thread.environmentId, id: thread.projectId }),
+    ),
   );
   const search = useLocation({
     select: (location): { env?: string | undefined; project?: string | undefined } | null =>
@@ -54,7 +61,7 @@ export function findStudioProjects(projects: ReadonlyArray<EnvironmentProject>) 
   for (const project of projects) {
     const key = studioKey(project);
     if (project.isScratch === true || project.archivedAt != null) continue;
-    if (looked.has(key) || isKnownStudio(key)) continue;
+    if (looked.has(key) || isStudioRead(key)) continue;
     looked.add(key);
     const queue = byEnvironment.get(project.environmentId);
     if (queue) queue.push(project);
@@ -69,7 +76,10 @@ async function findBoards(projects: ReadonlyArray<EnvironmentProject>) {
     const key = studioKey(project);
     try {
       const board = await createStudioPorts(project).readFile(STAGEROW_BOARD_PATH);
-      if (board !== null) rememberKnownStudio(key);
+      if (board === null) continue;
+      rememberKnownStudio(key);
+      const unmarked = unmarkedBoardThreads(board);
+      if (unmarked !== null) rememberUnmarkedAgentThreads(key, unmarked);
     } catch {
       // Out of reach for now. The next change to the project list tries again.
       looked.delete(key);

@@ -34,6 +34,7 @@ vi.mock("../../../../packages/client-runtime/src/connection/driver.ts", async (i
   return { ...actual, layer: Layer.succeed(actual.ConnectionDriver, fakeDriver) };
 });
 
+const encodeBoard = Schema.encodeSync(StagerowBoard);
 const first = threadWithHistory("search-first", 1);
 const second = threadWithHistory("search-second", 1);
 const storageKey = "t3code:thread-search-history:v1";
@@ -204,7 +205,7 @@ it("widens the header icon buttons' touch targets without covering each other", 
 
 const GAME = ProjectId.make("game");
 const board = JSON.stringify(
-  Schema.encodeSync(StagerowBoard)({
+  encodeBoard({
     ...EMPTY_BOARD,
     plan: Schema.decodeSync(StagerowBoard.fields.plan)({
       title: "Space Game",
@@ -295,4 +296,86 @@ it("lists projects that have a board, opens one beside the sidebar and saves an 
     faviconPath: written[0]!.relativePath,
     projectIcon: null,
   });
+});
+
+it("keeps the team's chats out of the sidebar and surfaces the one that waits", async () => {
+  await page.viewport(1280, 800);
+  using stack = new DisposableStack();
+  stack.defer(() => localStorage.clear());
+  const projectId = ProjectId.make("team");
+  const planner = {
+    ...threadWithHistory("stagerow-orchestrator-new", 1),
+    projectId,
+    unseen: true as const,
+  };
+  const mine = { ...threadWithHistory("mine", 1), projectId, title: "My own chat" };
+  // From before studio threads had marked ids, so only the board tells it apart.
+  const older = { ...threadWithHistory("older", 1), projectId, title: "Draw the old ships" };
+  stack.use(
+    installFakeEnvironment([planner, mine, older], {
+      extraProjects: [{ id: projectId, title: "Team" }],
+    }),
+  );
+  const contents = JSON.stringify(
+    encodeBoard({
+      ...EMPTY_BOARD,
+      orchestrator: {
+        threadId: older.id,
+        modelSelection: older.modelSelection!,
+        appliedMessageId: null,
+      },
+    }),
+  );
+  stack.use(
+    answerRpc(WS_METHODS.projectsReadFile, (input: ProjectReadFileInput) =>
+      Effect.succeed({
+        relativePath: input.relativePath,
+        contents,
+        byteLength: contents.length,
+        truncated: false,
+        exists: true,
+      }),
+    ),
+  );
+  stack.use(
+    vi
+      .spyOn(primaryAuth, "resolveInitialServerAuthGateState")
+      .mockResolvedValue({ status: "authenticated" }),
+  );
+  await using app = await openApp(`/${ENVIRONMENT_ID}/${mine.id}`);
+  await expect.element(app.getByText("My own chat")).toBeVisible();
+  await expect.element(app.getByText("Draw the old ships")).not.toBeInTheDocument();
+  await expect.element(app.getByText(planner.title)).not.toBeInTheDocument();
+  await expect.element(app.getByText("Chats", { exact: true })).toBeVisible();
+
+  const section = app.getByTestId("sidebar-studio-projects");
+  const waiting = section.getByRole("button", { name: "The orchestrator replied" });
+  await section.getByRole("button", { name: "Project", exact: true }).click();
+  // Closing the section does not hide a project that waits.
+  await expect.element(waiting).toBeVisible();
+  await userEvent.click(waiting);
+  await vi.waitFor(() =>
+    expect(app.router.state.location).toMatchObject({
+      pathname: "/studio",
+      search: { project: projectId, view: "plan" },
+    }),
+  );
+});
+
+it("drops the Chats heading when the user has no chat of their own", async () => {
+  await page.viewport(1280, 800);
+  using stack = new DisposableStack();
+  stack.defer(() => localStorage.clear());
+  const agent = threadWithHistory("stagerow-task", 1);
+  stack.use(installFakeEnvironment([agent]));
+  stack.use(
+    vi
+      .spyOn(primaryAuth, "resolveInitialServerAuthGateState")
+      .mockResolvedValue({ status: "authenticated" }),
+  );
+  await using app = await openApp(`/${ENVIRONMENT_ID}/${agent.id}`);
+  const section = app.getByTestId("sidebar-studio-projects");
+  await expect.element(section.getByRole("button", { name: /^Options for/ })).toBeInTheDocument();
+  await expect.element(app.getByText("Chats", { exact: true })).not.toBeInTheDocument();
+  await expect.element(app.getByText(agent.title)).not.toBeInTheDocument();
 });

@@ -2596,6 +2596,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             composerDraftHasUserContent(store.draftsByThreadKey[draftKey])),
       ),
   );
+  // With no chat and no filter to explain, the section would only be a heading over "nothing".
+  const hasNoChats =
+    showEmptyState && scopedProjectGroups.length === 0 && excludedEnvironmentIds.size === 0;
   const sidebarListItemsFresh = ((): readonly SidebarListItem[] => {
     const rowsOf = (
       list: readonly EnvironmentThreadShell[],
@@ -3976,7 +3979,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           <SidebarStudioProjects onOpenSettings={openStudioProjectSettings} />
         ) : null}
         <SidebarGroup className="flex-1" role="presentation">
-          {showThreadList ? (
+          {showThreadList && !hasNoChats ? (
             <CollapsibleSectionHeader>
               <T context="sidebar section that lists chats with agents">Chats</T>
             </CollapsibleSectionHeader>
@@ -4059,7 +4062,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
             )
           ) : null}
           {/* A scope can hide every active thread; say so even when its project still has settled ones. */}
-          {showEmptyState ? (
+          {showEmptyState && !hasNoChats ? (
             <div className="flex flex-col items-center gap-2 px-2 py-6 text-center text-xs text-muted-foreground/60">
               {scopedProjectGroups.length > 0 ? (
                 <>
@@ -4080,7 +4083,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     <T>Show all projects</T>
                   </button>
                 </>
-              ) : hasEnvironmentFilter ? (
+              ) : (
                 <>
                   <span>
                     <T>No threads in the selected environments</T>
@@ -4093,8 +4096,6 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                     <T>Show all environments</T>
                   </button>
                 </>
-              ) : (
-                <T>No threads yet</T>
               )}
             </div>
           ) : null}

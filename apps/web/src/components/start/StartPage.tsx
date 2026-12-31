@@ -12,7 +12,7 @@ import { useNewThreadHandler } from "../../hooks/useHandleNewThread";
 import { useRelativeTimeState } from "../../hooks/useRelativeTimeState";
 import { readNewThreadProjectRef } from "../../lib/newThreadProject";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
-import { useProjects, useVisibleThreadShells } from "../../state/entities";
+import { useAgentThreadShells, useProjects, useVisibleThreadShells } from "../../state/entities";
 import {
   useEnvironmentProvidersIgnoringCheckedAt,
   useEnvironments,
@@ -37,7 +37,9 @@ export function StartPage() {
   const gt = useGT();
   const navigate = useNavigate();
   const { environments } = useEnvironments();
-  const recents = recentProjects(useProjects(), useVisibleThreadShells(), RECENT_PROJECTS);
+  // The team's work counts as use of its project, though its chats are listed nowhere.
+  const threads = [...useVisibleThreadShells(), ...useAgentThreadShells()];
+  const recents = recentProjects(useProjects(), threads, RECENT_PROJECTS);
   const { hideWhileShown } = useSidebar();
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hides the app sidebar while the start screen is open and brings it back after
   useEffect(() => hideWhileShown(), [hideWhileShown]);

@@ -5,6 +5,7 @@ import {
 } from "@t3tools/client-runtime/stagerow/controller";
 import { type BoardChange, isRunOpen } from "@t3tools/client-runtime/stagerow/engine";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
+import type { StagerowBoard } from "@t3tools/contracts/stagerow";
 import { useSyncExternalStore } from "react";
 
 import { rememberKnownStudio } from "./knownStudios";
@@ -57,6 +58,7 @@ function rememberOpenRun(key: string, open: boolean) {
 
 // Kept for the life of the page: a run goes on while the user is elsewhere in the app.
 const studios = new Map<string, { controller: StagerowController; workspaceRoot: string }>();
+const boardListeners = new Set<() => void>();
 
 export function studioFor(project: StudioProject): StagerowController {
   const key = studioKey(project);
@@ -66,6 +68,7 @@ export function studioFor(project: StudioProject): StagerowController {
   known?.controller.dispose();
   const controller = createStagerowController(createStudioPorts(project));
   controller.subscribe(() => {
+    for (const listener of boardListeners) listener();
     const { board, phase } = controller.getState();
     if (phase !== "ready") return;
     if (board.orchestrator !== null || board.plan !== null) rememberKnownStudio(key);
@@ -75,6 +78,11 @@ export function studioFor(project: StudioProject): StagerowController {
   void controller.refresh();
   return controller;
 }
+
+const subscribeBoards = (listener: () => void) => {
+  boardListeners.add(listener);
+  return () => void boardListeners.delete(listener);
+};
 
 /** Whether this browser is keeping a run or a plan of the project going. */
 export const isStudioBusy = (key: string) => readOpenRuns().includes(key);
@@ -90,6 +98,13 @@ export function resumeOpenRuns(projects: ReadonlyArray<StudioProject>) {
 export function refreshStudios() {
   for (const { controller } of studios.values()) void controller.refresh();
 }
+
+/** The project's board if this window has it open or keeps its run going. Never opens it. */
+export const useOpenedBoard = (key: string): StagerowBoard | null =>
+  useSyncExternalStore(subscribeBoards, () => {
+    const state = studios.get(key)?.controller.getState();
+    return state?.phase === "ready" ? state.board : null;
+  });
 
 export const useStudioState = (controller: StagerowController): StagerowState =>
   useSyncExternalStore(controller.subscribe, controller.getState);

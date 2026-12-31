@@ -10,6 +10,7 @@ import type {
   OrchestrationV2ThreadFamily,
   OrchestrationV2ThreadShell,
 } from "@t3tools/contracts/orchestrationV2";
+import { stagerowTaskThreadId } from "@t3tools/contracts/stagerow";
 import * as DateTime from "effect/DateTime";
 import * as Option from "effect/Option";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -19,6 +20,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import { PrimaryConnectionTarget } from "../connection/model.ts";
 import type { EnvironmentConnectionPhase } from "../connection/presentation.ts";
+import type { UnmarkedAgentThreads } from "../stagerow/agentThreads.ts";
 import type { EnvironmentShellState } from "./shell.ts";
 import { v2Now, v2ShellSnapshot, v2ThreadShell } from "./orchestrationV2TestFixtures.ts";
 import { presentThreadShell } from "./models.ts";
@@ -56,6 +58,7 @@ function makeHarness(environmentIds: ReadonlyArray<EnvironmentId> = [environment
   const threadFamilyAtom = (familyEnvironmentId: EnvironmentId, threadId: ThreadId) =>
     familyAtom(JSON.stringify([familyEnvironmentId, threadId]));
   const threadGroupsEnabledAtom = Atom.family((_environmentId: EnvironmentId) => Atom.make(true));
+  const unmarkedAgentThreadsAtom = Atom.make<UnmarkedAgentThreads>(new Map());
   const catalogValueAtom = Atom.make({
     isReady: true,
     entries: new Map(
@@ -82,6 +85,7 @@ function makeHarness(environmentIds: ReadonlyArray<EnvironmentId> = [environment
     shellStateAtom,
     threadFamilyAtom,
     threadGroupsEnabledAtom,
+    unmarkedAgentThreadsAtom,
     threads: createEnvironmentThreadShellAtoms({
       catalogValueAtom,
       snapshotAtom,
@@ -90,6 +94,7 @@ function makeHarness(environmentIds: ReadonlyArray<EnvironmentId> = [environment
       threadFamilyAtom,
       hiddenThreadTagsAtom: () => Atom.make(null),
       threadGroupsEnabledAtom,
+      unmarkedAgentThreadsAtom,
     }),
   };
 }
@@ -117,6 +122,43 @@ describe("v2 thread shell lists", () => {
 
     registry.set(threadGroupsEnabledAtom(remoteEnvironmentId), true);
     expect(groups()).toEqual([group, group]);
+  });
+
+  it("lists studio threads apart, by their id or their board, and never a chat the user started", () => {
+    const { registry, threads, snapshotAtom, unmarkedAgentThreadsAtom } = makeHarness();
+    const mine = { ...v2ThreadShell, id: ThreadId.make("mine"), title: "Fix the login" };
+    const marked = { ...mine, id: stagerowTaskThreadId("1"), title: "Draw the ships" };
+    const onBoard = { ...mine, id: ThreadId.make("on-board"), title: "Build the game" };
+    const replaced = { ...mine, id: ThreadId.make("replaced"), title: "Orchestrator" };
+    const forked: OrchestrationV2ThreadShell = {
+      ...replaced,
+      id: ThreadId.make("forked"),
+      forkedFrom: { type: "run", threadId: replaced.id, runId: RunId.make("run") },
+    };
+    const later = {
+      ...replaced,
+      id: ThreadId.make("later"),
+      createdAt: DateTime.makeUnsafe("2027-06-01T00:00:00Z"),
+    };
+    registry.set(snapshotAtom(environmentId), {
+      ...v2ShellSnapshot,
+      threads: [mine, marked, onBoard, replaced, forked, later],
+    });
+    const ids = (atom: Atom.Atom<ReadonlyArray<{ readonly id: ThreadId }>>) =>
+      registry.get(atom).map((thread) => thread.id);
+    expect(ids(threads.quietThreadShellsAtom)).toHaveLength(5);
+
+    registry.set(
+      unmarkedAgentThreadsAtom,
+      new Map([[`${environmentId}:${mine.projectId}`, new Set([onBoard.id])]]),
+    );
+    const chats = [mine.id, forked.id, later.id];
+    expect(ids(threads.visibleThreadShellsAtom)).toEqual(chats);
+    expect(ids(threads.liveNavigationThreadShellsAtom)).toEqual(chats);
+    expect(ids(threads.agentThreadShellsAtom)).toEqual([marked.id, onBoard.id, replaced.id]);
+    // The board still opens them.
+    const ref = { environmentId, threadId: marked.id };
+    expect(registry.get(threads.threadShellAtom(ref))?.id).toBe(marked.id);
   });
 
   it("hides a moved thread's copy only once its continuation is known to be archived or deleted", () => {

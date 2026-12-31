@@ -181,6 +181,11 @@ export function useVisibleThreadShells(enabled = true): ReadonlyArray<Environmen
   );
 }
 
+/** Threads that studios started, which every other list leaves out. */
+export function useAgentThreadShells(): ReadonlyArray<EnvironmentThreadShell> {
+  return useAtomValue(environmentThreadShells.agentThreadShellsAtom);
+}
+
 // Only the scheduled task destination picker reads this, so it reseeds from live rows on each open.
 const destinationThreadShellsAtom = quietThreadShellList(
   environmentThreadShells.visibleThreadShellsAtom,

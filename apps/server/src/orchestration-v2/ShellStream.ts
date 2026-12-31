@@ -18,6 +18,7 @@ import {
   isMovedThreadId,
   isOlderSettledThreadShell,
 } from "@t3tools/contracts/orchestrationV2";
+import { isStagerowAgentThreadId } from "@t3tools/contracts/stagerow";
 import { turnItemCanChangeUserWait } from "@t3tools/shared/agentAwareness";
 import * as NodeSqliteClient from "@t3tools/shared/nodeSqliteClient";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- a synchronous digest of a few project rows.
@@ -298,7 +299,9 @@ function shellTrimFacts(rows: ReadonlyArray<ShellTrimRow>): ShellTrimFacts {
   for (const row of rows) {
     if (
       olderSettledBeforeMs !== undefined &&
-      isOlderSettledThreadShell(row, olderSettledBeforeMs)
+      isOlderSettledThreadShell(row, olderSettledBeforeMs) &&
+      // No thread list shows these, so nothing offers to load them.
+      !isStagerowAgentThreadId(row.id)
     ) {
       counts.set(row.projectId, (counts.get(row.projectId) ?? 0) + 1);
     }

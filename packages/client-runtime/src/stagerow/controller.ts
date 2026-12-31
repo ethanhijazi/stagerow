@@ -1,4 +1,4 @@
-import { CommandId, MessageId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { CommandId, MessageId, type ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
   STAGEROW_BOARD_PATH,
@@ -8,6 +8,8 @@ import {
   type StagerowPlan,
   type StagerowTask,
   type StagerowTaskRun,
+  stagerowOrchestratorThreadId,
+  stagerowTaskThreadId,
 } from "@t3tools/contracts/stagerow";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -425,7 +427,7 @@ export function createStagerowController(ports: StagerowPorts) {
         beginLaunch(task.id, {
           runId: board.run.id,
           now: ports.now(),
-          threadId: ThreadId.make(ports.newId()),
+          threadId: stagerowTaskThreadId(ports.newId()),
           commandId: CommandId.make(ports.newId()),
           messageId: MessageId.make(ports.newId()),
           prompt: taskPrompt(board.plan, task, context),
@@ -500,7 +502,7 @@ export function createStagerowController(ports: StagerowPorts) {
     change,
     /** Opens a planning thread on the brief. */
     startPlanning: async (brief: string, modelSelection: ModelSelection): Promise<SendResult> => {
-      const threadId = ThreadId.make(ports.newId());
+      const threadId = stagerowOrchestratorThreadId(ports.newId());
       const sent = await ports.launch({
         threadId,
         commandId: CommandId.make(ports.newId()),
@@ -533,7 +535,7 @@ export function createStagerowController(ports: StagerowPorts) {
       const modelSelection =
         (last && assignmentOf(board, last.id)) ?? board.orchestrator?.modelSelection;
       if (!modelSelection) throw new Error("Give a task a model first.");
-      const threadId = ThreadId.make(ports.newId());
+      const threadId = stagerowTaskThreadId(ports.newId());
       const sent = await ports.launch({
         threadId,
         commandId: CommandId.make(ports.newId()),
@@ -591,7 +593,7 @@ export function createStagerowController(ports: StagerowPorts) {
       const context = await currentManifest(found.plan);
       await change(
         retryTask(taskId, found.run.messageId, {
-          threadId: ThreadId.make(ports.newId()),
+          threadId: stagerowTaskThreadId(ports.newId()),
           commandId: CommandId.make(ports.newId()),
           messageId: MessageId.make(ports.newId()),
           prompt: taskPrompt(found.plan, found.task, context),
