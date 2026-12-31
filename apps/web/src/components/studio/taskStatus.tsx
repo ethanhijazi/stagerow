@@ -22,7 +22,7 @@ export const TASK_STATUS: Record<
     icon: CircleDashedIcon,
     className: "text-muted-foreground",
   },
-  running: { label: msg("Running"), icon: CircleDotIcon, className: "text-foreground" },
+  running: { label: msg("Running"), icon: CircleDotIcon, className: "text-info-foreground" },
   awaiting_approval: {
     label: msg("Awaiting Approval"),
     icon: CirclePauseIcon,

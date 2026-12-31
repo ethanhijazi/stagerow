@@ -6,42 +6,49 @@ import * as NodePath from "node:path";
 import * as NodeURL from "node:url";
 import sharp from "sharp";
 
+import {
+  STAGEROW_BRAND,
+  STAGEROW_MARK_PARTS,
+  STAGEROW_MARK_PATH,
+  STAGEROW_MARK_VIEWBOX,
+} from "../apps/web/src/components/stagerowMarkPath.ts";
 import { BRAND_ASSET_PATHS } from "./lib/brand-assets.ts";
 import { encodePngIco, WINDOWS_ICON_SIZES } from "./lib/icon-export.ts";
+import { STAGEROW_WORDMARK } from "./lib/stagerow-wordmark.ts";
 
 const root = NodePath.resolve(NodePath.dirname(NodeURL.fileURLToPath(import.meta.url)), "..");
 const assets = BRAND_ASSET_PATHS;
 
-/** Three stages, each starting after the last. Same geometry as StagerowMark.tsx, on a 24 grid. */
-const bars = (active: string, rest: string) =>
-  [
-    [2, 3, rest],
-    [6.5, 9.6, active],
-    [11, 16.2, rest],
-  ]
-    .map(
-      ([x, y, fill]) => `<rect x="${x}" y="${y}" width="11" height="4.8" rx="1.5" fill="${fill}"/>`,
-    )
-    .join("");
+const MARK_BOX = STAGEROW_MARK_VIEWBOX;
 
+/** The logo in its own colours, or in one colour where the tile already carries the brand. */
+const mark = (color: string | null) =>
+  color === null
+    ? STAGEROW_MARK_PARTS.map(({ d, fill }) => `<path d="${d}" fill="${fill}"/>`).join("")
+    : `<path d="${STAGEROW_MARK_PATH}" fill="${color}"/>`;
+
+/** Only a release wears the full-colour logo, so the three apps stay easy to tell apart. */
 const CHANNELS = {
-  dev: { top: "#1f4f8f", bottom: "#12315c", active: "#ffc46b", rest: "#ffffff" },
-  nightly: { top: "#3b2f7a", bottom: "#1c1642", active: "#ffc46b", rest: "#ffffff" },
-  prod: { top: "#2a2b30", bottom: "#141519", active: "#ffb84d", rest: "#f4f4f6" },
+  dev: { top: "#0891B2", bottom: "#0E5A75", mark: STAGEROW_BRAND.white },
+  nightly: { top: STAGEROW_BRAND.violet, bottom: "#4C1D95", mark: STAGEROW_BRAND.white },
+  prod: { top: "#131A29", bottom: STAGEROW_BRAND.base, mark: null },
 } as const;
 type Channel = keyof typeof CHANNELS;
 
-/** `inset` leaves the classic macOS safe area; everything else fills the canvas. */
-function iconSvg(channel: Channel, inset = 0): string {
-  const { top, bottom, active, rest } = CHANNELS[channel];
+/**
+ * `inset` leaves the classic macOS safe area; everything else fills the canvas. `fill` is how much
+ * of the tile the 24 grid covers.
+ */
+function iconSvg(channel: Channel, inset = 0, fill = 0.76): string {
+  const { top, bottom, mark: color } = CHANNELS[channel];
   const body = 1024 - inset * 2;
-  const mark = body * 0.68;
-  const scale = mark / 24;
-  const at = (1024 - mark) / 2;
+  const size = body * fill;
+  const scale = size / 24;
+  const at = (1024 - size) / 2;
   const shadow = inset
     ? `<filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="10" stdDeviation="12" flood-opacity=".3"/></filter>`
     : "";
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>${shadow}</defs><rect x="${inset}" y="${inset}" width="${body}" height="${body}" rx="${body * 0.2256}" fill="url(#g)"${inset ? ' filter="url(#s)"' : ""}/><g transform="translate(${at} ${at}) scale(${scale})">${bars(active, rest)}</g></svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs><linearGradient id="g" x2="0" y2="1"><stop stop-color="${top}"/><stop offset="1" stop-color="${bottom}"/></linearGradient>${shadow}</defs><rect x="${inset}" y="${inset}" width="${body}" height="${body}" rx="${body * 0.2256}" fill="url(#g)"${inset ? ' filter="url(#s)"' : ""}/><g transform="translate(${at} ${at}) scale(${scale})">${mark(color)}</g></svg>`;
 }
 
 const png = (svg: string, size: number) =>
@@ -70,16 +77,18 @@ async function exportChannel(
   },
 ) {
   const full = iconSvg(channel);
+  const small = iconSvg(channel, 0, 0.98);
   await write(paths.ios, await png(full, 1024));
   await write(paths.universal, await png(full, 1024));
   await write(paths.mac, await png(iconSvg(channel, 100), 1024));
   await write(paths.windowsIco, await ico(full, WINDOWS_ICON_SIZES));
-  await write(paths.faviconIco, await ico(full, [16, 32, 48]));
-  for (const [path, size] of paths.web) await write(path, await png(full, size));
+  await write(paths.faviconIco, await ico(small, [16, 32, 48]));
+  for (const [path, size] of paths.web)
+    await write(path, await png(size <= 48 ? small : full, size));
   // Icon Composer scales this 128-unit layer 8.5 times to fill the icon.
   await write(
     `${paths.project}/Assets/text.svg`,
-    `<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg"><g transform="translate(28 28) scale(3)">${bars(CHANNELS[channel].active, CHANNELS[channel].rest)}</g></svg>\n`,
+    `<svg width="128" height="128" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg"><g transform="translate(28 28) scale(3)">${mark(CHANNELS[channel].mark)}</g></svg>\n`,
   );
 }
 
@@ -129,6 +138,27 @@ await exportChannel("prod", {
   ],
 });
 await write("assets/prod/logo.svg", `${iconSvg("prod")}\n`);
+
+// Loose logos for READMEs, slides and social images.
+const markSvg = (color: string | null) =>
+  `<svg xmlns="http://www.w3.org/2000/svg" width="${MARK_BOX.width * 16}" height="${MARK_BOX.height * 16}" viewBox="${MARK_BOX.x} ${MARK_BOX.y} ${MARK_BOX.width} ${MARK_BOX.height}">${mark(color)}</svg>\n`;
+await write("assets/brand/mark.svg", markSvg(null));
+await write("assets/brand/mark-white.svg", markSvg(STAGEROW_BRAND.white));
+await write("assets/brand/mark-dark.svg", markSvg(STAGEROW_BRAND.base));
+
+// The mark stands as tall as the wordmark's t, and the g drops below it.
+const wordScale = 0.2;
+const wordX = 182;
+const logoWidth = Math.ceil(wordX + STAGEROW_WORDMARK.width * wordScale + 4);
+for (const [name, ink] of [
+  ["logo-on-dark", STAGEROW_BRAND.white],
+  ["logo-on-light", STAGEROW_BRAND.base],
+] as const) {
+  await write(
+    `assets/brand/${name}.svg`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${logoWidth}" height="200" viewBox="0 0 ${logoWidth} 200"><g transform="translate(4 18) scale(7.6) translate(-${MARK_BOX.x} -${MARK_BOX.y})">${mark(null)}</g><path transform="translate(${wordX} 151) scale(${wordScale})" d="${STAGEROW_WORDMARK.path}" fill="${ink}"/></svg>\n`,
+  );
+}
 
 const publicIcons = [
   [assets.developmentWebFaviconIco, "favicon.ico"],

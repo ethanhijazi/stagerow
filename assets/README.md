@@ -1,6 +1,6 @@
 # Brand icons
 
-Stagerow icons are drawn by `vp run icons:export:stagerow`, which works on any OS and writes every PNG, ICO and Icon Composer `text.svg`, including the copies in `apps/web/public`. To change the mark, edit that script and `apps/web/src/components/stagerowMarkPath.ts`. The rest of this page describes the original Icon Composer flow, kept for macOS-native exports; `icons:export` overwrites the drawn icons.
+Stagerow icons are drawn by `vp run icons:export:stagerow`, which works on any OS and writes every PNG, ICO and Icon Composer `text.svg`, including the copies in `apps/web/public`. It also writes the loose logos in [`brand/`](brand/README.md). To change the mark or a brand color, edit `apps/web/src/components/stagerowMarkPath.ts`, run the script, and paste the new path into `apps/desktop/resources/dmg/*.svg`. The rest of this page describes the original Icon Composer flow, kept for macOS-native exports; `icons:export` overwrites the drawn icons.
 
 The three Icon Composer projects:
 

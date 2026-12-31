@@ -261,7 +261,7 @@ export const listen: Effect.Effect<
           show: false,
           title: m(msg("Stagerow could not start")),
           autoHideMenuBar: true,
-          backgroundColor: shouldUseDarkColors ? "#000000" : "#ffffff",
+          backgroundColor: shouldUseDarkColors ? "#0a0e17" : "#ffffff",
           webPreferences: {
             contextIsolation: true,
             nodeIntegration: false,

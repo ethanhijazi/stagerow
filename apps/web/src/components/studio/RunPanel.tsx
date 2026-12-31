@@ -65,7 +65,7 @@ export function RunPanel({
                     : status === "awaiting_approval"
                       ? "h-1.5 flex-1 rounded-xs bg-warning"
                       : status === "running"
-                        ? "h-1.5 flex-1 rounded-xs bg-foreground/60"
+                        ? "h-1.5 flex-1 rounded-xs bg-info"
                         : "h-1.5 flex-1 rounded-xs bg-foreground/10"
               }
             />

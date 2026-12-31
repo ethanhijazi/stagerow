@@ -208,7 +208,8 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
     <span className="inline-flex min-w-0 items-center gap-1.5 text-sm font-semibold tracking-tight">
       <StagerowMark
         aria-hidden
-        className={cn("h-3 w-auto shrink-0", onBackdrop ? "text-white/80" : "text-foreground")}
+        brand={!onBackdrop}
+        className={cn("h-3.5 w-auto shrink-0", onBackdrop && "text-white/80")}
       />
       <span className="truncate">{"Stagerow"}</span>
     </span>
