@@ -26,7 +26,7 @@ import { describeSelection } from "./studio.logic";
 import { useStudioOutputs } from "./studioOutputs";
 import { StudioThread } from "./StudioThread";
 import { useNeedsAnswer } from "./TaskCard";
-import { TASK_STATUS } from "./taskStatus";
+import { taskStatusStyle } from "./taskStatus";
 
 type DrawerTab = "output" | "files" | "brief";
 
@@ -53,16 +53,20 @@ export function TaskDrawer({
   entries,
   onClose,
   onOpenPage,
+  movedOn = false,
 }: {
   readonly task: StagerowTask;
-  readonly state: StagerowState;
-  readonly controller: StagerowController;
+  readonly state: Pick<StagerowState, "board" | "manifest">;
+  /** Null for a finished version, which nothing can change. */
+  readonly controller: StagerowController | null;
   readonly environmentId: EnvironmentId;
   readonly workspaceRoot: string;
   readonly entries: ReadonlyArray<ProviderInstanceEntry>;
   readonly onClose: () => void;
   /** Shows a web page in the Test view. */
   readonly onOpenPage: (path: string) => void;
+  /** The project has had later work, so its files may no longer be what this task left. */
+  readonly movedOn?: boolean;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -98,7 +102,7 @@ export function TaskDrawer({
       onOpenPage={onOpenPage}
     />
   );
-  const { icon: StatusIcon, label, className } = TASK_STATUS[status];
+  const { icon: StatusIcon, label, className } = taskStatusStyle(status, controller === null);
   const model = run && describeSelection(entries, run.modelSelection);
 
   const act = async (work: () => Promise<unknown>) => {
@@ -143,7 +147,7 @@ export function TaskDrawer({
               {run && run.attempt > 1 ? <span>{gt`Attempt ${run.attempt}`}</span> : null}
             </p>
           </div>
-          {threadRef ? (
+          {threadRef && controller ? (
             <Button
               size="xs"
               variant="ghost-muted"
@@ -164,7 +168,7 @@ export function TaskDrawer({
             {run.error}
           </p>
         ) : null}
-        {run && (run.state === "awaiting_approval" || run.state === "failed") ? (
+        {run && controller && (run.state === "awaiting_approval" || run.state === "failed") ? (
           feedback === null ? (
             <div className="flex flex-wrap gap-2">
               {run.state === "failed" ? (
@@ -238,12 +242,20 @@ export function TaskDrawer({
         </ToggleGroup>
       </header>
       {tab === "output" && threadRef ? (
-        <StudioThread threadRef={threadRef} />
+        <StudioThread threadRef={threadRef} closed={controller === null} />
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
           {tab === "files" ? (
             <div className="flex flex-col gap-6">
               {result?.summary ? <Prose>{result.summary}</Prose> : null}
+              {movedOn && files.length + assets.length > 0 ? (
+                <p className="max-w-prose text-sm text-pretty text-muted-foreground">
+                  <T>
+                    Files open as they are in the project now, with the work of later versions in
+                    them.
+                  </T>
+                </p>
+              ) : null}
               <Section title={gt`Modified files`}>
                 {files.length === 0 ? (
                   <p className="text-sm text-muted-foreground">

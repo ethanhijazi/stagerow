@@ -9,7 +9,9 @@ import type {
   StagerowTaskId,
   StagerowTaskRun,
   StagerowTokenUsage,
+  StagerowVersion,
 } from "@t3tools/contracts/stagerow";
+import { STAGEROW_FIRST_VERSION } from "@t3tools/contracts/stagerow";
 import { DEFAULT_RUNTIME_MODE } from "@t3tools/contracts/providerPolicy";
 
 /**
@@ -39,7 +41,20 @@ export const EMPTY_BOARD: StagerowBoard = {
   runtimeMode: DEFAULT_RUNTIME_MODE,
   run: null,
   activity: [],
+  versions: [STAGEROW_FIRST_VERSION],
 };
+
+/** The version being worked on. The ones before it are finished and never change. */
+export const currentVersion = (board: StagerowBoard): StagerowVersion =>
+  board.versions.at(-1) ?? STAGEROW_FIRST_VERSION;
+
+const withCurrentVersion = (
+  board: StagerowBoard,
+  change: Partial<StagerowVersion>,
+): ReadonlyArray<StagerowVersion> => [
+  ...board.versions.slice(0, -1),
+  { ...currentVersion(board), ...change },
+];
 
 /** Task ids come from a model, so one can name something on `Object.prototype`. */
 const own = <A>(record: Readonly<Record<string, A>>, key: string): A | null =>
@@ -133,18 +148,88 @@ const withTaskRun = (
 };
 
 export const setOrchestrator =
-  (threadId: ThreadId, modelSelection: ModelSelection): BoardChange =>
-  (board) => ({ ...board, orchestrator: { threadId, modelSelection, appliedMessageId: null } });
+  (threadId: ThreadId, modelSelection: ModelSelection, request: string): BoardChange =>
+  (board) => ({
+    ...board,
+    orchestrator: { threadId, modelSelection, appliedMessageId: null },
+    versions: withCurrentVersion(board, { request: storedRequest(request) }),
+  });
+
+/** The rest is in the orchestrator's own chat. */
+const MAX_REQUEST = 4_000;
+const storedRequest = (request: string) => request.trim().slice(0, MAX_REQUEST);
+
+/** What this version's own agents finished, without the work of the versions before it. */
+export const versionActivity = (board: StagerowBoard): ReadonlyArray<StagerowActivity> => {
+  const { startedAt } = currentVersion(board);
+  return startedAt === null
+    ? board.activity
+    : board.activity.filter((entry) => entry.endedAt > startedAt);
+};
+
+/** A version can be left once some of it has run and no agent is still at work. */
+export const canStartVersion = (board: StagerowBoard): boolean =>
+  board.plan !== null &&
+  !Object.values(board.run?.tasks ?? {}).some(isTaskActive) &&
+  (board.run !== null || versionActivity(board).length > 0);
+
+/** Leaves version `from` as it is and clears the board for the next one's plan. */
+export const startVersion =
+  (input: {
+    readonly from: number;
+    readonly request: string;
+    readonly threadId: ThreadId;
+    readonly modelSelection: ModelSelection;
+    readonly snapshot: StagerowVersion["snapshot"];
+    readonly now: string;
+  }): BoardChange =>
+  (board) =>
+    currentVersion(board).number !== input.from || !canStartVersion(board)
+      ? board
+      : {
+          ...board,
+          orchestrator: {
+            threadId: input.threadId,
+            modelSelection: input.modelSelection,
+            appliedMessageId: null,
+          },
+          plan: null,
+          assignments: {},
+          gates: {},
+          run: null,
+          versions: [
+            ...withCurrentVersion(board, {
+              finishedAt: board.run?.endedAt ?? input.now,
+              snapshot: input.snapshot,
+            }),
+            {
+              ...STAGEROW_FIRST_VERSION,
+              number: input.from + 1,
+              request: storedRequest(input.request),
+              startedAt: input.now,
+            },
+          ],
+        };
+
+/** An empty name goes back to the number. */
+export const renameVersion =
+  (number: number, name: string): BoardChange =>
+  (board) => ({
+    ...board,
+    versions: board.versions.map((version) =>
+      version.number === number ? { ...version, name: name.trim() || null } : version,
+    ),
+  });
 
 /**
- * Puts a plan on the board. Models and gates stay with the tasks whose ids stay. Refused while a
- * run is open, which would lose track of its agents.
+ * Puts a plan on the board. Models and gates stay with the tasks whose ids stay. Refused once there
+ * is a run: while it is open its agents would be lost, and when it is done the version is finished.
  */
 export const applyPlan =
   (plan: StagerowPlan, source: { threadId: ThreadId; messageId: MessageId }): BoardChange =>
   (board) => {
     if (
-      isRunOpen(board) ||
+      board.run !== null ||
       board.orchestrator?.threadId !== source.threadId ||
       board.orchestrator.appliedMessageId === source.messageId
     )
@@ -159,7 +244,6 @@ export const applyPlan =
       plan,
       assignments: keep(board.assignments),
       gates: keep(board.gates),
-      run: null,
     };
   };
 

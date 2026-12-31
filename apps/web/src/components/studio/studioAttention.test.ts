@@ -9,6 +9,7 @@ import {
 import { CommandId, MessageId, RunId } from "@t3tools/contracts/baseSchemas";
 import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
+  STAGEROW_FIRST_VERSION,
   type StagerowBoard,
   StagerowTaskId,
   stagerowOrchestratorThreadId,
@@ -93,4 +94,9 @@ it("surfaces a gate and a failure only the board knows, and opens the task", () 
   expect(studioAttention([], approveTask(art, messageId, LATER)(board(null)))).toBeNull();
   const asking = { ...makeThreadFixture({ id: artThread }), hasPendingApprovals: true };
   expect(studioAttention([asking], board(null))).toMatchObject({ kind: "answer", open });
+  // The next version leaves an earlier one's failures behind.
+  const failed = makeThreadFixture({ id: artThread, createdAt: NOW, latestRun: run("failed") });
+  const next = { ...STAGEROW_FIRST_VERSION, number: 2, startedAt: LATER };
+  expect(studioAttention([failed], EMPTY_BOARD)?.kind).toBe("failed");
+  expect(studioAttention([failed], { ...EMPTY_BOARD, versions: [next] })).toBeNull();
 });

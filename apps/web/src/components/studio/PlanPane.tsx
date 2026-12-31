@@ -23,6 +23,8 @@ import { StudioThread } from "./StudioThread";
 export function PlanBrief({
   studioId,
   projectTitle,
+  version,
+  leavesVersion,
   controller,
   entries,
   preferred,
@@ -31,6 +33,10 @@ export function PlanBrief({
 }: {
   readonly studioId: string;
   readonly projectTitle: string;
+  /** The version the plan is for. */
+  readonly version: number;
+  /** Sending it finishes the version on the board and starts this one. */
+  readonly leavesVersion: boolean;
   readonly controller: StagerowController;
   readonly entries: ReadonlyArray<ProviderInstanceEntry>;
   readonly preferred: ModelSelection | null;
@@ -38,7 +44,8 @@ export function PlanBrief({
   readonly onStarted: () => void;
 }) {
   const gt = useGT();
-  const [brief, setBrief] = useState(() => studioBriefs.get(studioId) ?? "");
+  const briefKey = version === 1 ? studioId : `${studioId}:${version}`;
+  const [brief, setBrief] = useState(() => studioBriefs.get(briefKey) ?? "");
   const [picked, setPicked] = useState<ModelSelection | null>(preferred);
   const [sending, setSending] = useState(false);
   const first = entries.find((entry) => entry.models.length > 0);
@@ -52,12 +59,14 @@ export function PlanBrief({
   const submit = async () => {
     if (!ready || selection === null) return;
     setSending(true);
-    const sent = await controller
-      .startPlanning(brief.trim(), selection)
-      .catch((error: unknown) => ({
-        ok: false as const,
-        error: error instanceof Error ? error.message : String(error),
-      }));
+    const sent = await (
+      leavesVersion
+        ? controller.startNextVersion(brief.trim(), selection)
+        : controller.startPlanning(brief.trim(), selection)
+    ).catch((error: unknown) => ({
+      ok: false as const,
+      error: error instanceof Error ? error.message : String(error),
+    }));
     setSending(false);
     if (!sent.ok) {
       toastManager.add({
@@ -67,7 +76,7 @@ export function PlanBrief({
       });
       return;
     }
-    studioBriefs.delete(studioId);
+    studioBriefs.delete(briefKey);
     onStarted();
   };
 
@@ -81,13 +90,23 @@ export function PlanBrief({
     >
       <div>
         <h2 className="text-2xl font-semibold tracking-tight text-balance">
-          {gt`What should the team build in ${projectTitle}?`}
+          {version === 1
+            ? gt`What should the team build in ${projectTitle}?`
+            : gt`What should change in Version ${{ number: version }}?`}
         </h2>
         <p className="mt-2 text-sm text-muted-foreground text-pretty">
-          <T>
-            One model acts as the orchestrator. It talks the project through with you, then lays it
-            out as tasks you can staff with any model you have connected.
-          </T>
+          {version === 1 ? (
+            <T>
+              One model acts as the orchestrator. It talks the project through with you, then lays
+              it out as tasks you can staff with any model you have connected.
+            </T>
+          ) : (
+            <T>
+              A new orchestrator takes over with everything it needs: what was built, which files it
+              is in, what was decided and what is unfinished. It looks at the project first, then
+              plans only what you ask for here.
+            </T>
+          )}
         </p>
       </div>
       <Textarea
@@ -96,10 +115,14 @@ export function PlanBrief({
         rows={7}
         value={brief}
         aria-label={gt`Project brief`}
-        placeholder={gt`A landing page for a trailer rental company: hero, pricing table, booking form that emails us, and a short launch video script.`}
+        placeholder={
+          version === 1
+            ? gt`A landing page for a trailer rental company: hero, pricing table, booking form that emails us, and a short launch video script.`
+            : gt`Ask for a phone number in the booking form, add a page with photos of every trailer, and fix the menu on phones.`
+        }
         onChange={(event) => {
           setBrief(event.target.value);
-          studioBriefs.set(studioId, event.target.value);
+          studioBriefs.set(briefKey, event.target.value);
         }}
         onKeyDown={(event) => {
           if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return;
@@ -140,13 +163,17 @@ export function PlanChat({
   environmentId,
   state,
   controller,
+  nextVersion,
   onStartOver,
 }: {
   readonly environmentId: EnvironmentId;
   readonly state: StagerowState;
   readonly controller: StagerowController;
+  /** The version a finished one leads to. Null while the plan can still change. */
+  readonly nextVersion: number | null;
   readonly onStartOver: () => void;
 }) {
+  const gt = useGT();
   const { orchestrator } = state.board;
   if (orchestrator === null) return null;
   return (
@@ -156,7 +183,7 @@ export function PlanChat({
           <T>Orchestrator</T>
         </h2>
         <Button size="xs" variant="ghost-muted" onClick={onStartOver}>
-          <T>New plan</T>
+          {nextVersion === null ? <T>New plan</T> : gt`Start Version ${{ number: nextVersion }}`}
         </Button>
       </header>
       {state.planIssues.length > 0 ? (
@@ -180,7 +207,11 @@ export function PlanChat({
       ) : null}
       {state.planHeld ? (
         <p role="status" className="border-b p-4 text-xs text-muted-foreground">
-          <T>A new plan is ready. It goes on the board when the current run ends.</T>
+          {nextVersion === null ? (
+            <T>A new plan is ready. End the run to put it on the board.</T>
+          ) : (
+            gt`This version is finished, so a new plan can't replace it. Start Version ${{ number: nextVersion }} and ask for it there.`
+          )}
         </p>
       ) : null}
       <StudioThread threadRef={scopeThreadRef(environmentId, orchestrator.threadId)} />

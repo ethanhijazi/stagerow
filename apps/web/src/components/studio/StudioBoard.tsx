@@ -23,7 +23,8 @@ export function StudioBoard({
 }: {
   readonly plan: StagerowPlan;
   readonly board: StagerowBoard;
-  readonly controller: StagerowController;
+  /** Null for a finished version, which nothing can change. */
+  readonly controller: StagerowController | null;
   readonly environmentId: EnvironmentId;
   readonly entries: ReadonlyArray<ProviderInstanceEntry>;
   readonly openTaskId: string | null;
@@ -94,16 +95,19 @@ export function StudioBoard({
             selected={openTaskId === placed.task.id}
             dimmed={related !== null && !related.has(placed.task.id)}
             dragging={dragging}
+            readOnly={controller === null}
             onOpen={() => onOpenTask(placed.task.id)}
             onHover={(on) =>
               setHovered((current) =>
                 on ? placed.task.id : current === placed.task.id ? null : current,
               )
             }
-            onAssign={(selection) =>
-              applyChange(controller, assignModel([placed.task.id], selection))
-            }
-            onGate={(gated) => applyChange(controller, setGate(placed.task.id, gated))}
+            onAssign={(selection) => {
+              if (controller) applyChange(controller, assignModel([placed.task.id], selection));
+            }}
+            onGate={(gated) => {
+              if (controller) applyChange(controller, setGate(placed.task.id, gated));
+            }}
           />
         ))}
       </div>

@@ -23,7 +23,7 @@ import { Menu, MenuTrigger } from "../ui/menu";
 import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { CARD_HEIGHT, CARD_WIDTH, describeSelection, type PlacedTask } from "./studio.logic";
 import { StudioModelIcon, StudioModelMenu } from "./StudioModelMenu";
-import { TASK_STATUS, TaskClock } from "./taskStatus";
+import { TaskClock, taskStatusStyle } from "./taskStatus";
 
 /** Whether a running agent has stopped to ask the user something. */
 export function useNeedsAnswer(environmentId: EnvironmentId, board: StagerowBoard, taskId: string) {
@@ -43,6 +43,7 @@ export function TaskCard({
   selected,
   dimmed,
   dragging,
+  readOnly,
   onOpen,
   onHover,
   onAssign,
@@ -57,6 +58,8 @@ export function TaskCard({
   readonly dimmed: boolean;
   /** A model is being dragged somewhere over the studio. */
   readonly dragging: boolean;
+  /** The card is part of a finished version. */
+  readonly readOnly: boolean;
   readonly onOpen: () => void;
   readonly onHover: (hovered: boolean) => void;
   readonly onAssign: (selection: ModelSelection | null) => void;
@@ -67,11 +70,11 @@ export function TaskCard({
   const status = taskStatus(board, task);
   const run = taskRunOf(board, task.id);
   const assignment = assignmentOf(board, task.id);
-  const assignable = canAssign(board, task.id);
+  const assignable = !readOnly && canAssign(board, task.id);
   const gated = isGated(board, task);
   const needsAnswer = useNeedsAnswer(environmentId, board, task.id);
   const { setNodeRef, isOver } = useDroppable({ id: task.id, disabled: !assignable });
-  const { icon: StatusIcon, label, className: statusClassName } = TASK_STATUS[status];
+  const { icon: StatusIcon, label, className: statusClassName } = taskStatusStyle(status, readOnly);
   const assigned = assignment && describeSelection(entries, assignment);
   const running = status === "running";
   const GateIcon = gated ? LockIcon : LockOpenIcon;
@@ -140,45 +143,54 @@ export function TaskCard({
           <span className="truncate">{needsAnswer ? gt`Needs your answer` : m(label)}</span>
         </p>
         <div className="relative z-10 mt-auto min-w-0 pe-3">
-          <Menu>
-            <MenuTrigger
-              render={
-                <Button
-                  variant={assigned ? "ghost" : "outline"}
-                  size="xs"
-                  disabled={!assignable}
-                  aria-label={
-                    assigned
-                      ? gt`Model for ${task.title}: ${assigned.name}`
-                      : gt`Choose a model for ${task.title}`
-                  }
-                  className={cn("max-w-full", assigned && "-ms-1.5")}
-                />
-              }
-            >
-              {assigned ? (
-                <>
-                  {assigned.entry ? <StudioModelIcon entry={assigned.entry} /> : null}
-                  <span className="truncate">{assigned.name}</span>
-                  {assigned.entry ? null : (
-                    <span className="text-warning-foreground">
-                      <T>Not connected</T>
-                    </span>
-                  )}
-                </>
-              ) : (
-                <>
-                  <PlusIcon />
-                  {dragging ? <T>Drop here</T> : <T>Add a model</T>}
-                </>
-              )}
-            </MenuTrigger>
-            <StudioModelMenu
-              entries={entries}
-              onPick={onAssign}
-              onClear={assignment ? () => onAssign(null) : undefined}
-            />
-          </Menu>
+          {readOnly ? (
+            assigned ? (
+              <p className="flex h-6 items-center gap-1.5 text-xs">
+                {assigned.entry ? <StudioModelIcon entry={assigned.entry} /> : null}
+                <span className="truncate">{assigned.name}</span>
+              </p>
+            ) : null
+          ) : (
+            <Menu>
+              <MenuTrigger
+                render={
+                  <Button
+                    variant={assigned ? "ghost" : "outline"}
+                    size="xs"
+                    disabled={!assignable}
+                    aria-label={
+                      assigned
+                        ? gt`Model for ${task.title}: ${assigned.name}`
+                        : gt`Choose a model for ${task.title}`
+                    }
+                    className={cn("max-w-full", assigned && "-ms-1.5")}
+                  />
+                }
+              >
+                {assigned ? (
+                  <>
+                    {assigned.entry ? <StudioModelIcon entry={assigned.entry} /> : null}
+                    <span className="truncate">{assigned.name}</span>
+                    {assigned.entry ? null : (
+                      <span className="text-warning-foreground">
+                        <T>Not connected</T>
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <PlusIcon />
+                    {dragging ? <T>Drop here</T> : <T>Add a model</T>}
+                  </>
+                )}
+              </MenuTrigger>
+              <StudioModelMenu
+                entries={entries}
+                onPick={onAssign}
+                onClear={assignment ? () => onAssign(null) : undefined}
+              />
+            </Menu>
+          )}
         </div>
       </div>
       {/* On the edge the dependency lines leave from: the gate holds back what follows. */}
@@ -196,7 +208,7 @@ export function TaskCard({
             type="button"
             aria-pressed={gated}
             aria-label={gt`Approval gate after ${task.title}`}
-            disabled={!canSetGate(board, task.id)}
+            disabled={readOnly || !canSetGate(board, task.id)}
             onClick={() => onGate(!gated)}
             className={cn(
               "absolute top-1/2 -right-3 z-10 flex size-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border bg-card outline-none transition-colors focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring disabled:cursor-default pointer-coarse:after:absolute pointer-coarse:after:size-11",

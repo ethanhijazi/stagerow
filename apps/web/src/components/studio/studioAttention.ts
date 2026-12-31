@@ -1,4 +1,4 @@
-import { isRunOpen, taskRunOf } from "@t3tools/client-runtime/stagerow/engine";
+import { currentVersion, isRunOpen, taskRunOf } from "@t3tools/client-runtime/stagerow/engine";
 import {
   type EnvironmentThreadShell,
   threadRuntimeIsActive,
@@ -49,6 +49,8 @@ export function studioAttention(
     const task = board?.plan?.tasks.find(({ id }) => taskRunOf(board, id)?.threadId === threadId);
     return task === undefined ? { threadId } : { view: "run", task: task.id };
   };
+  // Starting a version leaves what went wrong before it behind.
+  const since = board === null ? null : currentVersion(board).startedAt;
   const found: StudioAttention[] = [];
   const add = (kind: StudioAttention["kind"], thread: EnvironmentThreadShell) =>
     found.push({ kind, title: thread.title, open: openThread(thread.id) });
@@ -56,7 +58,11 @@ export function studioAttention(
     const status = resolveThreadListRowStatus(thread);
     if (["input", "action", "request", "approval"].includes(status)) add("answer", thread);
     // Opening the chat or its task counts as having seen it.
-    else if (hasUnseenRunFailure(thread)) add("failed", thread);
+    else if (
+      hasUnseenRunFailure(thread) &&
+      (since === null || thread === orchestrator || thread.createdAt > since)
+    )
+      add("failed", thread);
     // Planning is a conversation: its reply is a plan to look at, or a question.
     else if (
       thread === orchestrator &&

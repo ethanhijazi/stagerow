@@ -13,6 +13,8 @@ export const Route = createFileRoute("/_chat/studio")({
     view: STUDIO_VIEWS.find((view) => view === raw.view),
     task: text(raw.task),
     page: text(raw.page),
+    version:
+      typeof raw.version === "number" && Number.isInteger(raw.version) ? raw.version : undefined,
   }),
   component: StudioPage,
 });

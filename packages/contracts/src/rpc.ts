@@ -402,6 +402,7 @@ import {
   DeviceShutdownInput,
 } from "./device.ts";
 import { AppTestError, AppTestInput, AppTestState } from "./appTest.ts";
+import { StagerowSnapshot, StagerowSnapshotInput } from "./stagerow.ts";
 import {
   ServerConfigStreamEvent,
   DesktopUpdateCommitInput,
@@ -653,6 +654,7 @@ export const WS_METHODS = {
   appTestCheck: "appTest.check",
   appTestStart: "appTest.start",
   appTestCancel: "appTest.cancel",
+  stagerowSaveSnapshot: "stagerow.saveSnapshot",
 
   serverProbe: "server.probe",
   serverGetConfig: "server.getConfig",
@@ -2406,6 +2408,12 @@ const WsAppTestCancelRpc = Rpc.make(WS_METHODS.appTestCancel, {
   error: Schema.Union([AppTestError, EnvironmentAuthorizationError]),
 });
 
+const WsStagerowSaveSnapshotRpc = Rpc.make(WS_METHODS.stagerowSaveSnapshot, {
+  payload: StagerowSnapshotInput,
+  success: StagerowSnapshot,
+  error: EnvironmentAuthorizationError,
+});
+
 const WsSubscribeAppTestRpc = Rpc.make(WS_METHODS.subscribeAppTest, {
   payload: AppTestInput,
   success: AppTestState,
@@ -3101,6 +3109,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsAppTestCheckRpc,
   WsAppTestStartRpc,
   WsAppTestCancelRpc,
+  WsStagerowSaveSnapshotRpc,
   WsSubscribeAppTestRpc,
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,

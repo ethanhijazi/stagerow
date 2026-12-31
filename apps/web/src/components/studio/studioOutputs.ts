@@ -97,7 +97,10 @@ export function useStudioOutputs(
 }
 
 /** Everything the team said it made, over all of the project's plans. */
-export function reportedPaths({ board, manifest }: StagerowState, workspaceRoot: string) {
+export function reportedPaths(
+  { board, manifest }: Pick<StagerowState, "board" | "manifest">,
+  workspaceRoot: string,
+) {
   return workspacePaths(
     [
       ...(manifest?.tasks ?? []).flatMap((entry) => [...entry.files, ...entry.assets]),

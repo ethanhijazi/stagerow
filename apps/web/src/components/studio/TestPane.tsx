@@ -50,7 +50,7 @@ export function TestPane({
 }: {
   readonly project: EnvironmentProject;
   readonly environmentLabel: string;
-  readonly state: StagerowState;
+  readonly state: Pick<StagerowState, "board" | "manifest">;
   readonly controller: StagerowController;
   /** The page to show, when one was asked for. */
   readonly page: string | undefined;
