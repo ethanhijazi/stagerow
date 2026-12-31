@@ -401,6 +401,16 @@ contextBridge.exposeInMainWorld("desktopBridge", {
       ipcRenderer.removeListener(IpcChannels.UPDATE_STATE_CHANNEL, wrappedListener);
     };
   },
+  sourceUpdate: {
+    getAvailable: () => ipcRenderer.invoke(IpcChannels.SOURCE_UPDATE_GET_AVAILABLE_CHANNEL),
+    onAvailable: (listener) => {
+      const wrappedListener = (_event: Electron.IpcRendererEvent, commit: string | null) =>
+        listener(commit);
+      ipcRenderer.on(IpcChannels.SOURCE_UPDATE_AVAILABLE_CHANNEL, wrappedListener);
+      return () => ipcRenderer.off(IpcChannels.SOURCE_UPDATE_AVAILABLE_CHANNEL, wrappedListener);
+    },
+    apply: () => ipcRenderer.invoke(IpcChannels.SOURCE_UPDATE_APPLY_CHANNEL),
+  },
   webLinks: {
     setReady: (ready) => ipcRenderer.invoke(IpcChannels.WEB_LINK_READY_CHANNEL, ready),
     onOpen: (listener) => {

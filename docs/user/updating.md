@@ -2,6 +2,8 @@
 
 Stagerow has no published releases yet, so in-app updates of Stagerow itself find nothing to install. To update, pull the latest code and [build again](./install.md). Your data in `~/.stagerow` stays.
 
+A Mac app opened with the [Desktop launcher](./install.md#run-the-mac-app-from-source-with-an-update-button) looks for new code every five minutes and shows **Update Stagerow** at the top of the window. Press it and the app closes, updates in its Terminal window for a few minutes, then reopens. If the build fails, Terminal shows the error and reopens the version you had.
+
 Use **Settings → Providers → Update** to update one agent. Running chats keep their CLI until the session ends.
 
 ## Continue threads after restarts

@@ -26,6 +26,16 @@ These builds are unsigned, so macOS may ask you to approve the app once under **
 
 To update, pull the latest code, run `vp i` and build again.
 
+### Run the Mac app from source with an Update button
+
+This keeps a checkout in `~/Stagerow-app` and puts a launcher on your Desktop. Clone and set it up as above, then run:
+
+```sh
+cd ~/Stagerow-app && git pull --ff-only && printf '%s\n' '#!/bin/zsh -l' 'exec "$HOME/Stagerow-app/scripts/stagerow-launcher.sh"' > ~/Desktop/Stagerow.command && chmod +x ~/Desktop/Stagerow.command
+```
+
+Double-click **Stagerow** on the Desktop. It updates, builds and opens the app. See [updating](./updating.md) for what the **Update Stagerow** button does.
+
 ## In the browser
 
 ```sh

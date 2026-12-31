@@ -1308,6 +1308,13 @@ export interface DesktopBridge {
   /** With a version, installs only that downloaded build. */
   installUpdate: (expectedVersion?: string) => Promise<DesktopUpdateActionResult>;
   onUpdateState: (listener: (state: DesktopUpdateState) => void) => () => void;
+  /** Updates a source checkout run by scripts/stagerow-launcher.sh. Other builds never have one. */
+  sourceUpdate?: {
+    getAvailable: () => Promise<string | null>;
+    onAvailable: (listener: (commit: string | null) => void) => () => void;
+    /** Quits so the launcher can update and reopen the app. False when the app stays open. */
+    apply: () => Promise<boolean>;
+  };
   cliCommand: {
     getState: () => Promise<DesktopCliCommandState>;
     install: () => Promise<DesktopCliCommandState>;

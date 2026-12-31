@@ -6564,6 +6564,7 @@
   "34534efadd0488e4": "Migawka nie powiodła się",
   "4e9261fd5a8a796f": ["Przechwycenie ", ["id"], ": ", ["error"]],
   "d1873219f29d35d7": "Spróbuj przechwycenia ponownie.",
+  "c0fce3fc4f0b7254": "Zaktualizować Stagerow teraz?",
   "be40f211fbbc30c2": "Monit weryfikacji SSH nie powiódł się.",
   "525b4957642458df": "Ten monit weryfikacji SSH wygasł. Spróbuj połączyć się ponownie.",
   "f76ea65218a25f9f": "Wymagana weryfikacja SSH",
@@ -12418,6 +12419,9 @@
     ]
   ],
   "e28909c9679de967": [["count", "plural", { "few": [["count"], " działające wątki zostaną przerwane."], "many": [["count"], " działających wątków zostanie przerwanych."], "one": [["count"], " działający wątek zostanie przerwany."], "other": [["count"], " działających wątków zostanie przerwanych."] }]],
+  "ed856d8e8981eda4": "Nie udało się zaktualizować Stagerow",
+  "d2d164062ea1641a": "Zamykanie w celu aktualizacji…",
+  "2b4b23582172d6a3": "Zaktualizuj Stagerow",
   "aca4c889e5db3cb9": [["count", "plural", { "few": [["count"], " będzie można wznowić po restarcie."], "many": [["count"], " będzie można wznowić po restarcie."], "one": [["count"], " będzie można wznowić po restarcie."], "other": [["count"], " będzie można wznowić po restarcie."] }]],
   "14eb31f3eb6dda11": "Aktualizuj",
   "c8bac68c57d8335f": ["Serwery do", " ", { "t": "span", "i": 1, "c": { "i": 2, "v": "v" } }],
