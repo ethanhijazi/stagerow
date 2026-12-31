@@ -6219,7 +6219,6 @@
   "fc03ea4f0b8998b7": "To samo co /side",
   "18617c48ad63b6fb": "Forkuj z ostatniej odpowiedzi",
   "cdba0f49a3696806": "Rozpocznij nową sesję; wcześniejsze wiadomości pozostają widoczne",
-  "465eef8ae6dcacfd": "Otwórz swoje Stagerow Wrapped 2026",
   "5b64e8bec77304dd": "Uruchom polecenie dostawcy",
   "e9be2b28ba668425": ["umiejętność ", ["scope"]],
   "574819fc38a37ad1": "Uruchom umiejętność dostawcy",
@@ -13607,7 +13606,6 @@
   "91a95e69a4d05127": "Zapisany klucz nie jest wysyłany na nowy adres URL. Wpisz go ponownie, jeśli jest tu potrzebny.",
   "2440f2872d96a896": "Ten generator tekstu już nie istnieje.",
   "9ec134e05179b9f0": "Nie udało się załadować rozmowy",
-  "f870e34a14ad3a3c": "Otwórz Wrapped 2026",
   "ee259f524d89c2a9": [["count", "plural", { "few": [["count"], " aktualizacje w ", ["environment"], "."], "many": [["count"], " aktualizacji w ", ["environment"], "."], "one": [["count"], " aktualizacja w ", ["environment"], "."], "other": [["count"], " aktualizacji w ", ["environment"], "."] }]],
   "a2dc6f9019170ad9": [
     [
@@ -13903,7 +13901,6 @@
   "f6457c64a3cc42bc": "agenci cli codex claude cursor grok fx kiro opencode github copilot antigravity google zaloguj się wyloguj się instalacja subskrypcja instancje uwierzytelnianie klucz api modele konfiguracja ścieżka binarna katalog konfiguracji codex_home shadow home punkt końcowy argumenty zmienne środowiskowe nazwa wyświetlana kolor akcentu własne ulubione ukryte auto compact natywne sesje import wznów",
   "6979c1e59fade2f9": "Źródła użycia",
   "a1a6a5996a7a0957": "użycie dostawcy CLIProxyAPI CLI proxy hub HTTP limit subskrypcja limity klucz zarządzania token bearer dodaj edytuj usuń",
-  "5afc832c2b411877": "Wrapped 2026",
   "2ed2c209d7d5f72d": "Nie ma jeszcze dostawców. Dodaj pierwszego, aby zacząć pracę z agentem.",
   "58f04cd10c2f65f4": "Nie zapisano",
   "ab4abf4e5a6f6057": "Nie zapisano",
