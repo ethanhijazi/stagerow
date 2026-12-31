@@ -1090,10 +1090,15 @@ it("reopens a sheet at the line it was left on in a file past the first batch", 
     );
   }
   useDiffPanelStore.getState().selectBranchBaseRef(context.threadRef, "main");
+  // A scroll's event follows a frame later. A sheet closed before it saves the line shown earlier.
+  let announcedScrollTop = 0;
   const panel = () => (
     <RegistryContext.Provider value={context.registry}>
       <RightPanelSheet open animationDurationMs={0} onClose={() => {}}>
-        <div style={{ height: 600, display: "flex", flexDirection: "column" }}>
+        <div
+          style={{ height: 600, display: "flex", flexDirection: "column" }}
+          onScrollCapture={() => (announcedScrollTop = scroller().scrollTop)}
+        >
           <DiffPanel
             threadRef={context.threadRef}
             composerDraftTarget={context.threadRef}
@@ -1125,6 +1130,7 @@ it("reopens a sheet at the line it was left on in a file past the first batch", 
       if (offset === null) scroller().scrollTop = scroller().scrollHeight;
       else if (offset !== -40) scroller().scrollTop += offset + 40;
       expect(offset).toBe(-40);
+      expect(announcedScrollTop).toBe(scroller().scrollTop);
     });
   }
   await using _reopened = await render(panel());
