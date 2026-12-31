@@ -14,7 +14,7 @@ Stagerow runs a team of coding agents on your own computer, using the AI subscri
 2. **Staff.** The tasks land on a board. Drag a model onto each card, and switch on an approval gate wherever you want to check the work first.
 3. **Run.** Press Start. Tasks with nothing in front of them run at the same time, each in its own chat. The rest start when what they need is done.
 
-It works with Claude Code, Codex, Grok, Cursor, OpenCode and [other agents](docs/user/install.md#providers). The board above uses made-up demo models.
+It works with Claude Code, Codex, Grok Build, Antigravity, OpenCode and [other agents](docs/user/install.md#providers). The board above uses made-up demo models.
 
 ## Install
 
