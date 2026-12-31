@@ -1,6 +1,6 @@
 /* One scene description, two renderers: inline SVG on screen and a 2D canvas for the PNG. */
 
-import { STAGEROW_MARK_PATH } from "../stagerowMarkPath";
+import { STAGEROW_MARK_PATH, STAGEROW_MARK_VIEWBOX } from "../stagerowMarkPath";
 
 /** A one-colour logo and the box its ink sits in. */
 export interface Mark {
@@ -15,10 +15,10 @@ export interface Mark {
 }
 
 export const STAGEROW_MARK: Mark = {
-  x: 2,
-  y: 3,
-  w: 20,
-  h: 18,
+  x: STAGEROW_MARK_VIEWBOX.x,
+  y: STAGEROW_MARK_VIEWBOX.y,
+  w: STAGEROW_MARK_VIEWBOX.width,
+  h: STAGEROW_MARK_VIEWBOX.height,
   paths: [{ d: STAGEROW_MARK_PATH }],
 };
 

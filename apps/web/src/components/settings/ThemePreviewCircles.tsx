@@ -48,10 +48,10 @@ const STANDARD_THEME_PREVIEW_COLORS: Record<
     ...SHARED_STANDARD_THEME_PREVIEW_COLORS.light,
   },
   dark: {
-    sidebar: "#0f0f10",
-    surface: "#121212",
-    accentSurface: "#27272a",
-    messageSurface: "#27272a",
+    sidebar: "#0a0e17",
+    surface: "#111723",
+    accentSurface: "#1a2130",
+    messageSurface: "#1a2130",
     ...SHARED_STANDARD_THEME_PREVIEW_COLORS.dark,
   },
 };

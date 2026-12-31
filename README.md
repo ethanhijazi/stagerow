@@ -1,8 +1,9 @@
-<p align="center">
-  <img src="./assets/prod/t3-black-web-icon-192x192.png" width="80" height="80" alt="Stagerow logo" />
-</p>
-
-<h1 align="center">Stagerow</h1>
+<h1 align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/brand/logo-on-dark.svg" />
+    <img src="./assets/brand/logo-on-light.svg" width="380" alt="Stagerow" />
+  </picture>
+</h1>
 
 <p align="center">Plan a project with one model, staff it with the rest, and watch them build it side by side.</p>
 

@@ -11,11 +11,11 @@ import {
 } from "@t3tools/contracts/settings";
 
 export const DEFAULT_SANS_FONT_STACK =
-  '-apple-system, BlinkMacSystemFont, "Inter Variable", "Segoe UI", system-ui, sans-serif';
+  '"Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif';
 
 // Some engines map `ui-monospace` to a proportional font, so prefer concrete names.
 export const DEFAULT_CODE_FONT_STACK =
-  '"SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace';
+  '"JetBrains Mono Variable", "SF Mono", "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace';
 
 export const TYPOGRAPHY_ADVANCED_STORAGE_KEY = "t3code:typography-advanced";
 
@@ -37,9 +37,15 @@ export function resolveTerminalFontSizePreference(input: {
   return input.code;
 }
 
+// Apple's own faces often have no family name CSS can find, so each needs its system alias.
+const APPLE_SANS_FAMILIES = '"SF Pro", -apple-system, BlinkMacSystemFont';
+const APPLE_MONO_FAMILIES = '"SF Mono", "SFMono-Regular", ui-monospace';
+
 function quoteFontFamilyName(name: string): string {
   const bare = name.trim();
   if (bare.length === 0) return "";
+  if (/^(['"]?)SF Pro\1$/i.test(bare)) return APPLE_SANS_FAMILIES;
+  if (/^(['"]?)SF Mono\1$/i.test(bare)) return APPLE_MONO_FAMILIES;
   if (/^(['"]).*\1$/.test(bare)) return bare;
   if (/^[a-zA-Z][a-zA-Z0-9-]*$/.test(bare)) return bare;
   return `"${bare.replaceAll('"', "")}"`;
