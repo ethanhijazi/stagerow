@@ -6,6 +6,7 @@ import * as Atom from "effect/reactivity/Atom";
 import { useGT } from "gt-react";
 import { useEffect, useState } from "react";
 
+import { CHAT_HOME_PATH } from "../../chatHome";
 import { environmentCatalog } from "../../connection/catalog";
 import {
   ensureClientSettingsHydrated,
@@ -123,10 +124,11 @@ export function FirstRunGate({
     (!enabled && !hostedStatic) ||
     (hostedStatic && hydrated) ||
     (hydrated && onboardingCompletedAt !== null);
-  // Setup opens by itself only from the home route. A direct link, such as
+  // Setup opens by itself only from the start screen or chat's home. A direct link, such as
   // Settings, opens as asked so setup can never lock a user out of the app.
   const wizardOwnsRoute = useLocation({
-    select: (location) => !settled && location.pathname === "/",
+    select: (location) =>
+      !settled && (location.pathname === "/" || location.pathname === CHAT_HOME_PATH),
   });
   const bootstrapped = useAtomValue(
     settled ? SETTLED_TRUE_ATOM : allEnvironmentShellsBootstrappedAtom,

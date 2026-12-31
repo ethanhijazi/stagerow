@@ -29,6 +29,7 @@ import { type M, getMessages, useMessages, msg, part, plural } from "gt-react";
 import { useRouter } from "@tanstack/react-router";
 
 import { getFallbackThreadIdAfterDelete, pinOrderKeyBetween } from "../components/Sidebar.logic";
+import { CHAT_HOME_PATH } from "../chatHome";
 import { useComposerDraftStore } from "../composerDraftStore";
 import { environmentSession, readEnvironmentScope } from "../state/session";
 import { appAtomRegistry } from "../rpc/atomRegistry";
@@ -839,7 +840,7 @@ export function useThreadActions() {
               ),
               replace: true,
             })
-          : router.navigate({ to: "/", replace: true }),
+          : router.navigate({ to: CHAT_HOME_PATH, replace: true }),
       );
     }
 

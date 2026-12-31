@@ -81,7 +81,7 @@ test(
           ? JSON.stringify(${JSON.stringify(mergeRequest)}) : "[]");
       `,
     });
-    await t3.open("/");
+    await t3.open("/chat");
     await browser
       .locator('[data-slot="combobox-trigger"][aria-label^="Branch:"]:visible')
       .first()

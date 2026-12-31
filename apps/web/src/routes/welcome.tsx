@@ -12,6 +12,7 @@ import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import * as Schema from "effect/Schema";
 import * as Option from "effect/Option";
 
+import { CHAT_HOME_PATH } from "../chatHome";
 import { NoProjectsHero } from "../components/NoProjectsHero";
 import { DesktopSignInStep } from "../components/onboarding/DesktopSignInStep";
 import { WelcomePage } from "../components/onboarding/WelcomePage";
@@ -32,9 +33,13 @@ export const Route = createFileRoute("/welcome")({
       throw redirect({ to: "/pair", replace: true });
     }
   },
-  // `setup` names an agent to start setting up, as a chat banner's Set up button asks.
-  validateSearch: (raw: Record<string, unknown>): { setup?: ProviderInstanceId | undefined } => ({
+  // `setup` names an agent to start setting up, as a chat banner's Set up button asks. `back`
+  // returns to the page that asked once setup is done.
+  validateSearch: (
+    raw: Record<string, unknown>,
+  ): { setup?: ProviderInstanceId | undefined; back?: true | undefined } => ({
     setup: Option.getOrUndefined(decodeProviderInstanceId(raw.setup)),
+    back: raw.back === true ? true : undefined,
   }),
   component: WelcomeRouteView,
 });
@@ -45,7 +50,7 @@ function WelcomeRouteView() {
   // False after a browser sign-in returns here: the entry before it is the sign-in site.
   const canGoBack = useCanGoBack();
   const hash = useLocation({ select: (location) => location.hash });
-  const { setup: setupInstanceId } = Route.useSearch();
+  const { setup: setupInstanceId, back } = Route.useSearch();
   const reviewProjects = hash.startsWith("projects:");
   const resumeAgents = hash.startsWith("agents:");
   // Sign-in and project import shortcuts carry the computer they were opened for.
@@ -73,10 +78,12 @@ function WelcomeRouteView() {
   const [dismissed, setDismissed] = useState(false);
   const openNewThread = useNewThreadHandler();
   if (waitingForCatalog) return null;
-  if (environmentId === null || !isWelcomeRoute || dismissed) return <NoProjectsHero />;
+  if (!isWelcomeRoute || dismissed) return null;
+  if (environmentId === null) return <NoProjectsHero />;
+  const plainSetup = !reviewProjects && !resumeAgents && setupInstanceId === undefined;
   return (
     // Plain first-run setup only: a shortcut into one part of setup goes straight there.
-    <DesktopSignInStep enabled={!reviewProjects && !resumeAgents && setupInstanceId === undefined}>
+    <DesktopSignInStep enabled={plainSetup}>
       <WelcomePage
         key={environmentId}
         environmentId={environmentId}
@@ -91,13 +98,21 @@ function WelcomeRouteView() {
         }
         onDone={async (projectRef) => {
           setDismissed(true);
+          if (back && canGoBack) {
+            router.history.back();
+            return;
+          }
+          if (plainSetup || back) {
+            await navigate({ to: "/", replace: true });
+            return;
+          }
           if (projectRef !== undefined) {
             await openNewThread(projectRef, { replace: true }).catch(() =>
-              navigate({ to: "/", replace: true }),
+              navigate({ to: CHAT_HOME_PATH, replace: true }),
             );
             return;
           }
-          await navigate({ to: "/", replace: true });
+          await navigate({ to: CHAT_HOME_PATH, replace: true });
         }}
       />
     </DesktopSignInStep>

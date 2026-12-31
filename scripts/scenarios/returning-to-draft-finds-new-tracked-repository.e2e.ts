@@ -34,7 +34,7 @@ test(
     if (!projectId) throw new Error("The scenario project was not added");
     t3.trackProject(projectId);
 
-    await t3.open("/");
+    await t3.open("/chat");
     const workspacePicker = browser
       .locator('[data-composer-shortcut~="composer.workspace"]:visible')
       .first();

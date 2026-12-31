@@ -61,7 +61,7 @@ export interface T3 extends T3State {
   /** Registers a project created through the UI for deletion during fixture teardown. */
   readonly trackProject: (id: string) => void;
   /**
-   * Opens the app, signed in, at a path or on a thread `t3.thread` returned. Opening the thread
+   * Opens the app, signed in, on chat, at a path or on a thread `t3.thread` returned. Opening the thread
    * by its link is the reliable way to reach it: a sidebar row covers its own title text.
    */
   readonly open: (target?: string | T3Thread, settings?: Partial<ClientSettings>) => Promise<void>;
@@ -346,7 +346,7 @@ export const test = base.extend<{ t3: T3 }>({
     await use({
       ...state,
       trackProject,
-      open: async (target = "/", settings) => {
+      open: async (target = "/chat", settings) => {
         if (settings) {
           await browser.addInitScript(
             (value) => localStorage.setItem("t3code:client-settings:v1", value),

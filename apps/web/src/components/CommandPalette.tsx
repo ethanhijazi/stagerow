@@ -91,6 +91,7 @@ import {
   SquarePenIcon,
   TextSearchIcon,
   UserPlusIcon,
+  PlusIcon,
   WorkflowIcon,
 } from "lucide-react";
 import { openThreadFind } from "./chat/threadFindStore";
@@ -299,6 +300,7 @@ import { CommandDialogPopup, CommandFooterAction } from "./ui/command";
 import { Button } from "./ui/button";
 import { stackedThreadToast, toastManager } from "./ui/toast";
 import { suggestAppAccessForRemote } from "./sourceControlAppAccessToast";
+import { openCreateProject } from "./start/createProjectDialogStore";
 import { useComposerHandleContext } from "../composerHandleContext";
 import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
 import { projectHasReadyProvider } from "@t3tools/client-runtime/state/new-thread-project";
@@ -1885,6 +1887,15 @@ function OpenCommandPaletteDialog(props: {
     run: async () => {
       openChildSearch("content", { query, linkedThreadSearch });
     },
+  });
+
+  actionItems.push({
+    kind: "action",
+    value: "action:create-project",
+    searchTerms: ["create project", "new project", "studio", "walkthrough", "plan", "staff", "run"],
+    title: gt`Create project`,
+    icon: <PlusIcon className={ITEM_ICON_CLASS} />,
+    run: async () => openCreateProject(),
   });
 
   if (newProjectEnvironmentOptions.length > 0) {

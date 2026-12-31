@@ -59,7 +59,7 @@ test(
       await expect(screen.getByRole("button", "More actions for Scenario")).toBeVisible({
         timeout: 60_000,
       });
-      await app.open("/");
+      await app.open("/chat");
       // Shift adds a model to the draft instead of replacing it.
       await screen.getByRole("button", "Showcase", { exact: false }).first().tap();
       await browser.keyboard.type("Plan and reads");

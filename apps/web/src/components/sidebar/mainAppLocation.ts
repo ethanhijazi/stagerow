@@ -1,5 +1,6 @@
 import { useNavigate, useRouter, type AnyRouter } from "@tanstack/react-router";
 
+import { CHAT_HOME_PATH } from "../../chatHome";
 import { GUEST_PAGE_PATH } from "../../guestPage";
 import { withoutAssistantCitationHash } from "../../lib/assistantCitationNavigation";
 import { resolveThreadRouteTarget, type ThreadRouteTarget } from "../../threadRoutes";
@@ -148,7 +149,7 @@ export function getAppModalReturnThreadTarget() {
 
 export function useNavigateToMainApp() {
   const navigate = useNavigate();
-  return () => navigate({ href: mainAppHref ?? "/" });
+  return () => navigate({ href: mainAppHref ?? CHAT_HOME_PATH });
 }
 
 /** Leaves Settings or Usage for the page that opened it. */
@@ -157,7 +158,7 @@ export function useCloseAppModal() {
   const router = useRouter();
   return () => {
     const returnLocation = appModalReturnLocations.at(-1);
-    const href = returnLocation?.href ?? "/";
+    const href = returnLocation?.href ?? CHAT_HOME_PATH;
     const returnIndex = returnLocation?.isHistoryEntry ? returnLocation.historyIndex : Number.NaN;
     const steps = router.state.location.state.__TSR_index - returnIndex;
     // Written as a negated comparison so a missing (NaN) history index also falls back to

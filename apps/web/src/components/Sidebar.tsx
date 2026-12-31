@@ -1,3 +1,4 @@
+import { CHAT_HOME_PATH } from "../chatHome";
 import { isEditableFocused } from "../lib/editableFocus";
 import { isScopedSelectAllEvent } from "../lib/selectAll";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
@@ -2013,7 +2014,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
         void handleNewThread(
           readNewThreadProjectRef(scopeProjectRef(shell.environmentId, shell.projectId)),
         );
-      } else void router.navigate({ to: "/" });
+      } else void router.navigate({ to: CHAT_HOME_PATH });
     };
   };
 

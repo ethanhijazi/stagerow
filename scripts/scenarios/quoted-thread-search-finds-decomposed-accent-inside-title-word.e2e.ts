@@ -7,7 +7,7 @@ test(
   WEB,
   async ({ t3, app, screen }) => {
     const project = await t3.project("demo");
-    await t3.open("/");
+    await t3.open("/chat");
     await screen.getByRole("button", "New thread in demo", { exact: true }).first().waitFor();
     const composed = "Open résumé";
     const decomposed = "Open re\u0301sume\u0301";

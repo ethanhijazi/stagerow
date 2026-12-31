@@ -23,6 +23,7 @@ import {
 import { Button } from "./ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "./ui/empty";
 import { SidebarInset } from "./ui/sidebar";
+import { CHAT_HOME_PATH } from "../chatHome";
 import { useComposerDraftStore } from "../composerDraftStore";
 import { isElectron } from "../env";
 import { useSidebarPendingFileDropStore } from "../sidebarPendingFileDropStore";
@@ -195,7 +196,7 @@ export function ThreadRouteView({
       clearPendingFileDropsForThread(target.threadRef);
       // A navigation under way, such as archive opening the project's draft, is not replaced.
       if (!background && !navigating) {
-        void navigate({ to: "/", replace: true });
+        void navigate({ to: CHAT_HOME_PATH, replace: true });
       }
     }
   }, [background, bootstrapComplete, navigate, navigating, renderState, target]);
@@ -210,7 +211,7 @@ export function ThreadRouteView({
       )
     ) {
       // A draft whose thread is already live and hidden (mid-promotion): never mount it.
-      redirect = <Navigate to="/" replace />;
+      redirect = <Navigate to={CHAT_HOME_PATH} replace />;
     } else if (draftSession) {
       view = (
         <ChatView
@@ -224,7 +225,7 @@ export function ThreadRouteView({
       );
     } else if (draftRedirect && hiddenKeys.has(threadKey(draftRedirect))) {
       // Back to a promoted draft whose thread is now hidden: never mount it.
-      redirect = <Navigate to="/" replace />;
+      redirect = <Navigate to={CHAT_HOME_PATH} replace />;
     } else if (draftRedirect && hidingAnywhere && draftRedirectShell === null) {
       // While hiding, a thread outside the live list is judged by the server route, unmounted here.
       redirect = (
@@ -252,17 +253,18 @@ export function ThreadRouteView({
         />
       );
     } else {
-      redirect = <Navigate to="/" replace />;
+      redirect = <Navigate to={CHAT_HOME_PATH} replace />;
     }
   } else if (renderState === "unreachable" || (offShellBlocked && environmentUnreachable)) {
     view = <UnreachableEnvironmentState />;
   } else if (hiddenByTagFilter) {
-    redirect = <Navigate to="/" replace />;
+    redirect = <Navigate to={CHAT_HOME_PATH} replace />;
   } else if (loadFailure !== null) {
     view = <ThreadLoadFailedState error={loadFailure} />;
   } else if (offShellBlocked) {
     // Before the shell bootstraps, a listed visible thread can still look off-shell.
-    if (bootstrapComplete && unlistedThread !== null) redirect = <Navigate to="/" replace />;
+    if (bootstrapComplete && unlistedThread !== null)
+      redirect = <Navigate to={CHAT_HOME_PATH} replace />;
   } else if (poppedOut) {
     view = (
       <>

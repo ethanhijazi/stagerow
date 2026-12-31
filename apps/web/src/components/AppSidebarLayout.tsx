@@ -11,6 +11,7 @@ import {
 import { useLocation, useMatches, useRouter, type AnyRouter } from "@tanstack/react-router";
 
 import { moveWorkspaceFocus, workspaceAreaProps } from "../lib/workspaceFocus";
+import { CHAT_HOME_PATH } from "../chatHome";
 import { isCommandPaletteOpen } from "../commandPaletteBus";
 import { isElectron } from "../env";
 import {
@@ -224,7 +225,7 @@ function registerPullRequestsEscapeCommand(router: AnyRouter): () => void {
           navigateHistory("back");
           return;
         }
-        void router.navigate({ to: "/" });
+        void router.navigate({ to: CHAT_HOME_PATH });
       },
     },
   );

@@ -76,7 +76,7 @@ test(
         JSON.stringify({ sidebarProjectGroupingMode: "separate" }),
       );
     });
-    await t3.open("/");
+    await t3.open("/chat");
     const projectPicker = browser.locator("[data-draft-project-trigger]");
     await projectPicker.tap();
     await screen.getByRole("option", "Nested package", { exact: true }).tap();

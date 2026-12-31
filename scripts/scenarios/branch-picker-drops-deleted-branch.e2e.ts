@@ -43,7 +43,7 @@ test(
       };
     });
 
-    await t3.open("/");
+    await t3.open("/chat");
     const picker = browser
       .locator('[data-slot="combobox-trigger"][aria-label="Branch: main"]:visible')
       .first();

@@ -16,6 +16,7 @@ import {
   unassignedTasks,
 } from "@t3tools/client-runtime/stagerow/engine";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
+import { projectHasReadyProvider } from "@t3tools/client-runtime/state/new-thread-project";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import type { RuntimeMode } from "@t3tools/contracts/providerPolicy";
 import { STAGEROW_BOARD_PATH } from "@t3tools/contracts/stagerow";
@@ -25,7 +26,6 @@ import { PauseIcon, PlayIcon, SquareIcon } from "lucide-react";
 import { type KeyboardEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
-import { openCommandPalette } from "../../commandPaletteBus";
 import { isElectron } from "../../env";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 import { isProviderInstancePickerReady, providerInstanceEntriesFor } from "../../providerInstances";
@@ -35,6 +35,7 @@ import {
   useEnvironmentProvidersIgnoringCheckedAt,
   useEnvironments,
 } from "../../state/environments";
+import { openCreateProject } from "../start/createProjectDialogStore";
 import { runtimeModeOptions, resolveRuntimeModeOption } from "../chat/runtimeModeConfig";
 import { Button } from "../ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "../ui/empty";
@@ -48,10 +49,14 @@ import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { DraggedModel, ModelDock } from "./ModelDock";
 import { PlanBrief, PlanChat } from "./PlanPane";
 import { RunPanel } from "./RunPanel";
+import { guideStep } from "./studio.logic";
 import { StudioBoard } from "./StudioBoard";
-import { applyChange, studioFor, studioKey, useStudioState } from "./studios";
+import { StudioGuide, StudioGuideFooter, type StudioGuideProps } from "./StudioGuide";
+import { applyChange, lastStudioKey, studioFor, studioKey, useStudioState } from "./studios";
 import { TaskDrawer } from "./TaskDrawer";
 import { UsagePanel } from "./UsagePanel";
+import { useOpenStudio } from "./useOpenStudio";
+import { setWalkthrough, useWalkthrough } from "./walkthroughs";
 
 export type StudioView = "plan" | "staff" | "run";
 
@@ -62,28 +67,16 @@ export interface StudioSearch {
   readonly task?: string | undefined;
 }
 
-const LAST_PROJECT_KEY = "stagerow:last-project:v1";
-
 export function StudioPage() {
   const gt = useGT();
   const search = useSearch({ from: "/_chat/studio" });
-  const navigate = useNavigate();
+  const openStudio = useOpenStudio();
   const projects = useProjects().filter((project) => project.isScratch !== true);
   const { environments } = useEnvironments();
-  const sidebar = useSidebar();
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- collapses the app sidebar while the studio is open and restores it after
-  useEffect(() => {
-    const wasOpen = sidebar.open && !sidebar.isMobile;
-    if (wasOpen) sidebar.setOpen(false);
-    return () => {
-      if (wasOpen) sidebar.setOpen(true);
-    };
-    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- once per visit to the studio
-  }, []);
-  const wanted =
-    search.project === undefined
-      ? localStorage.getItem(LAST_PROJECT_KEY)
-      : `${search.env}:${search.project}`;
+  const { hideWhileShown } = useSidebar();
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hides the app sidebar while the studio is open and brings it back after
+  useEffect(() => hideWhileShown(), [hideWhileShown]);
+  const wanted = search.project === undefined ? lastStudioKey() : `${search.env}:${search.project}`;
   const project = projects.find((candidate) => studioKey(candidate) === wanted) ?? projects[0];
   const many = environments.length > 1;
 
@@ -93,8 +86,7 @@ export function StudioPage() {
       onValueChange={(key) => {
         const next = projects.find((candidate) => studioKey(candidate) === key);
         if (next === undefined) return;
-        localStorage.setItem(LAST_PROJECT_KEY, studioKey(next));
-        void navigate({ to: "/studio", search: { env: next.environmentId, project: next.id } });
+        void openStudio({ environmentId: next.environmentId, projectId: next.id });
       }}
     >
       <SelectTrigger size="sm" className="w-auto max-w-56" aria-label={gt`Project`}>
@@ -144,8 +136,8 @@ export function StudioPage() {
               </EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
-              <Button onClick={() => openCommandPalette({ open: "add-project" })}>
-                <T>Add a project</T>
+              <Button onClick={openCreateProject}>
+                <T>Create project</T>
               </Button>
             </EmptyContent>
           </Empty>
@@ -186,6 +178,7 @@ function Studio({
   const portalContainer = usePortalContainer();
   const [controller] = useState(() => studioFor(project));
   const state = useStudioState(controller);
+  const guided = useWalkthrough(studioKey(project));
   const [composing, setComposing] = useState(false);
   const [dragged, setDragged] = useState<ModelSelection | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
@@ -206,9 +199,17 @@ function Studio({
             ...entry,
             models: entry.models.filter((model) => model.isLegacy !== true),
           }));
+  const noAgent =
+    projectHasReadyProvider(
+      connection === "connected",
+      config === null || providers === undefined ? undefined : { ...config, providers },
+      project.id,
+    ) === false;
   const { board } = state;
   const { plan, run } = board;
-  const view = plan === null ? "plan" : (search.view ?? (run === null ? "staff" : "run"));
+  // The walkthrough shows a fresh plan before it asks for models.
+  const view =
+    plan === null ? "plan" : (search.view ?? (run !== null ? "run" : guided ? "plan" : "staff"));
   const openTask = plan?.tasks.find((task) => task.id === search.task) ?? null;
   const missing = unassignedTasks(board).length;
   const busy = run !== null && Object.values(run.tasks).some(isTaskActive);
@@ -231,6 +232,37 @@ function Studio({
         description: error instanceof Error ? error.message : String(error),
       });
     }
+  };
+  const planning = board.orchestrator === null || composing;
+  const step = guideStep({ view, board, briefing: planning, noAgent });
+  const guide: StudioGuideProps = {
+    step,
+    view,
+    missing,
+    onBack: () => {
+      if (view === "run") go({ view: "staff" });
+      else if (view === "staff") go({ view: "plan" });
+      else if (planning) void navigate({ to: "/" });
+      else setComposing(true);
+    },
+    onNext:
+      step === "connect"
+        ? () =>
+            void navigate({
+              to: "/welcome",
+              search: { back: true },
+              hash: `agents:${project.environmentId}`,
+            })
+        : step === "staff"
+          ? () => go({ view: "run" })
+          : step === "ready" || step === "unstaffed"
+            ? () => void start()
+            : view === "plan" && plan !== null
+              ? () => {
+                  setComposing(false);
+                  go({ view: "staff" });
+                }
+              : null,
   };
   const closeTask = () => {
     const card = document.querySelector<HTMLElement>(`[data-task="${openTask?.id}"] h3 button`);
@@ -316,7 +348,7 @@ function Studio({
                   {run.status === "paused" ? <T>Resume</T> : <T>Pause</T>}
                 </Button>
               </>
-            ) : (
+            ) : guided && run === null ? null : (
               <>
                 {missing > 0 ? (
                   <span className="text-xs text-muted-foreground max-lg:hidden">
@@ -334,7 +366,9 @@ function Studio({
           <div className="flex-1" />
         )}
       </StudioHeader>
-      {phases ? <div className="flex justify-center border-b py-2 md:hidden">{phases}</div> : null}
+      {phases && !guided ? (
+        <div className="flex justify-center border-b py-2 md:hidden">{phases}</div>
+      ) : null}
     </>
   );
 
@@ -376,7 +410,6 @@ function Studio({
       </>
     );
 
-  const planning = board.orchestrator === null || composing;
   const brief = planning ? (
     <PlanBrief
       studioId={studioKey(project)}
@@ -399,6 +432,9 @@ function Studio({
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-background" onKeyDown={closeOnEscape}>
       {header}
+      {guided ? (
+        <StudioGuide {...guide} onLeave={() => setWalkthrough(studioKey(project), false)} />
+      ) : null}
       {state.error ? (
         <p role="alert" className="border-b px-4 py-2 text-xs text-destructive-foreground">
           {state.error}
@@ -486,6 +522,7 @@ function Studio({
           portalContainer ?? document.body,
         )}
       </DndContext>
+      {guided ? <StudioGuideFooter {...guide} /> : null}
     </div>
   );
 }

@@ -54,7 +54,12 @@ export function ModelDock({
           <T>Models</T>
         </h2>
         <p className="mt-0.5 text-xs text-muted-foreground">
-          <T>Drag one onto a task.</T>
+          <span className="max-md:hidden">
+            <T>Drag one onto a task.</T>
+          </span>
+          <span className="md:hidden">
+            <T>Tap Add a model on a task.</T>
+          </span>
         </p>
       </div>
       {count >= FILTER_FROM ? (

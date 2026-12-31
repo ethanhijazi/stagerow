@@ -14,6 +14,7 @@ import {
 } from "@t3tools/client-runtime/state/runtime";
 import { WifiOffIcon } from "lucide-react";
 import { stackedThreadToast, toastManager } from "../ui/toast";
+import { CHAT_HOME_PATH } from "../../chatHome";
 import { environmentCatalog } from "../../connection/catalog";
 import { retryClerkLoad } from "../clerk/clerkLoadFailure";
 import { ConnectionDiagnosisHeadline } from "../settings/ConnectionDiagnosisDetails";
@@ -148,7 +149,7 @@ export function useSystemComposerBanners(input: SystemComposerBannersInput) {
     // The disconnect can outlast the user's stay on this thread; leave wherever they went since.
     // A thread pop-out is off the route, which shows another thread in the main window.
     if (!onRoute || router.latestLocation.pathname !== pathname) return;
-    void navigate({ to: "/", replace: true });
+    void navigate({ to: CHAT_HOME_PATH, replace: true });
   };
   const handleDisconnectActiveEnvironmentStable = useStableCallback(
     handleDisconnectActiveEnvironment,

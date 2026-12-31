@@ -44,7 +44,7 @@ test(
         yield* commit("Add API notes");
       }),
     );
-    await t3.open("/");
+    await t3.open("/chat");
     await screen.getByRole("textbox").waitFor();
     await runPromise(
       Effect.gen(function* () {

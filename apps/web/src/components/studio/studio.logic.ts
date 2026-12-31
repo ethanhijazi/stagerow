@@ -1,6 +1,6 @@
-import { planStages } from "@t3tools/client-runtime/stagerow/engine";
+import { isRunOpen, planStages, unassignedTasks } from "@t3tools/client-runtime/stagerow/engine";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import type { StagerowPlan, StagerowTask } from "@t3tools/contracts/stagerow";
+import type { StagerowBoard, StagerowPlan, StagerowTask } from "@t3tools/contracts/stagerow";
 
 import type { ProviderInstanceEntry } from "../../providerInstances";
 
@@ -160,3 +160,31 @@ export function describeSelection(
 
 export const sameModel = (a: ModelSelection | null, b: ModelSelection): boolean =>
   a !== null && a.instanceId === b.instanceId && a.model === b.model;
+
+export type GuideStep =
+  | "connect"
+  | "describe"
+  | "planning"
+  | "review"
+  | "staff"
+  | "unstaffed"
+  | "ready"
+  | "running"
+  | "done";
+
+/** Where the walkthrough stands, read off the studio so a reload lands on the same step. */
+export function guideStep(input: {
+  readonly view: "plan" | "staff" | "run";
+  readonly board: StagerowBoard;
+  /** The user is writing a brief, the first or a new one. */
+  readonly briefing: boolean;
+  readonly noAgent: boolean;
+}): GuideStep {
+  const { board, view } = input;
+  if (view === "run" && board.run !== null) return isRunOpen(board) ? "running" : "done";
+  if (input.noAgent) return "connect";
+  if (view === "plan")
+    return input.briefing ? "describe" : board.plan === null ? "planning" : "review";
+  if (view === "staff") return "staff";
+  return unassignedTasks(board).length > 0 ? "unstaffed" : "ready";
+}

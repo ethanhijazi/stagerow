@@ -9,12 +9,17 @@ import { useSyncExternalStore } from "react";
 
 import { createStudioPorts } from "./studioPorts";
 
+const LAST_PROJECT_KEY = "stagerow:last-project:v1";
 const OPEN_RUNS_KEY = "stagerow:open-runs:v1";
 
 type StudioProject = Pick<EnvironmentProject, "environmentId" | "id" | "title" | "workspaceRoot">;
 
 export const studioKey = (project: Pick<StudioProject, "environmentId" | "id">) =>
   `${project.environmentId}:${project.id}`;
+
+/** The project the studio opens when its address names none. */
+export const lastStudioKey = () => localStorage.getItem(LAST_PROJECT_KEY);
+export const rememberStudio = (key: string) => localStorage.setItem(LAST_PROJECT_KEY, key);
 
 function readOpenRuns(): ReadonlyArray<string> {
   try {
@@ -61,6 +66,9 @@ export function studioFor(project: StudioProject): StagerowController {
   void controller.refresh();
   return controller;
 }
+
+/** Whether this browser is keeping a run or a plan of the project going. */
+export const isStudioBusy = (key: string) => readOpenRuns().includes(key);
 
 /** Picks up runs that were open when the page last closed. */
 export function resumeOpenRuns(projects: ReadonlyArray<StudioProject>) {

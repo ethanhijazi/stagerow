@@ -37,7 +37,7 @@ test(
         yield* fs.writeFileString(`${repository}/${file}`, "Updated API notes\n");
       }),
     );
-    await t3.open("/");
+    await t3.open("/chat");
     await screen.getByRole("textbox").waitFor();
     await runPromise(
       Effect.gen(function* () {

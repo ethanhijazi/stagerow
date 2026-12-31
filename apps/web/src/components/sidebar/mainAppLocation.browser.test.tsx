@@ -131,7 +131,7 @@ describe("main app return location", () => {
 
     await settled(router, router.navigate({ to: "/settings/projects", replace: true }));
     await userEvent.click(screen.getByRole("button", { name: "Close modal" }));
-    await vi.waitFor(() => expect(router.state.location.pathname).toBe("/"));
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe("/chat"));
   });
 
   it("closes Settings opened over the Settings project importer back to the importer", async () => {

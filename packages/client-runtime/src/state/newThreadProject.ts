@@ -38,7 +38,8 @@ export function projectHasReadyProvider(
         readonly managedPolicy?: ServerConfig["managedPolicy"] | undefined;
       }
     | undefined,
-  projectId: ProjectId,
+  /** Null asks about the machine, whatever a single project turns on or off. */
+  projectId: ProjectId | null,
 ): boolean | null {
   if (!connected || config === undefined) return null;
   const { managedPolicy, providers, settings } = config;
@@ -46,7 +47,7 @@ export function projectHasReadyProvider(
     (provider) =>
       (!isProviderDriverKind(provider.driver) ||
         isManagedDriverAllowed(managedPolicy, provider.driver)) &&
-      (settings
+      (settings && projectId !== null
         ? resolveReportedProviderEnabled(settings, projectId, provider)
         : provider.enabled) &&
       provider.availability !== "unavailable" &&

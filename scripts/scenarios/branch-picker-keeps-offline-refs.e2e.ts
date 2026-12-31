@@ -35,7 +35,7 @@ test(
       await dialog.getByRole("button", "Add environment").tap();
       await screen.getByRole("dialog", { name: "Backend added" }).waitFor();
 
-      await app.open("/");
+      await app.open("/chat");
       await browser.locator("[data-draft-project-trigger]").tap();
       await screen.getByRole("option", /^remote-demo\b/).tap();
       const picker = screen.getByRole("combobox", /^Branch: (From )?main/).first();

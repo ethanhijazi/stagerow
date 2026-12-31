@@ -4,6 +4,7 @@ import { squashAtomCommandFailure } from "@t3tools/client-runtime/state/runtime"
 import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import { useMessages, msg } from "gt-react";
 
+import { CHAT_HOME_PATH } from "../chatHome";
 import { DraftId, useComposerDraftStore } from "../composerDraftStore";
 import { resolveThreadRouteTarget } from "../threadRoutes";
 import { releaseComposerDraftUploads } from "../lib/composerDraftUploads";
@@ -56,7 +57,7 @@ export function useRemoveClonedProject() {
       draftStore.clearDraftThread(draftId);
       if (routeTarget?.kind === "draft" && routeTarget.draftId === draftId) clearedOpenDraft = true;
     }
-    if (clearedOpenDraft) void router.navigate({ to: "/", replace: true });
+    if (clearedOpenDraft) void router.navigate({ to: CHAT_HOME_PATH, replace: true });
     return true;
   };
 }

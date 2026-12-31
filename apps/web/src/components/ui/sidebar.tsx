@@ -49,6 +49,11 @@ type SidebarContextProps = {
   toggleSidebar: () => void;
   /** Runs before the desktop sidebar collapses. */
   onCollapse: (listener: () => void) => () => void;
+  /**
+   * Keeps the desktop sidebar out of the way of a page until released. The saved choice stays as
+   * it was, and opening or closing the sidebar meanwhile wins over the restore.
+   */
+  hideWhileShown: () => () => void;
 };
 
 type SidebarResizableOptions = {
@@ -180,11 +185,15 @@ function createSidebarOpenStore(defaultOpen: boolean, storageKey: string | undef
     state = next;
     for (const listener of listeners) listener();
   };
+  let hiders = 0;
+  let reopenAfterHiders = false;
+  const prepareCollapse = () => {
+    for (const listener of collapseListeners) listener();
+    moveFocusOutOfCollapsingSidebar();
+  };
   const setOpen = (open: boolean) => {
-    if (!open && state.open) {
-      for (const listener of collapseListeners) listener();
-      moveFocusOutOfCollapsingSidebar();
-    }
+    reopenAfterHiders = false;
+    if (!open && state.open) prepareCollapse();
     if (open !== state.open) {
       if (!isMobileViewport()) announceSidebarVisibility(open, m);
       publish({ ...state, open });
@@ -215,6 +224,23 @@ function createSidebarOpenStore(defaultOpen: boolean, storageKey: string | undef
     setOpen,
     setOpenMobile,
     toggle: () => (isMobileViewport() ? setOpenMobile(!state.openMobile) : setOpen(!state.open)),
+    hideWhileShown: () => {
+      hiders += 1;
+      if (state.open && !isMobileViewport()) {
+        prepareCollapse();
+        reopenAfterHiders = true;
+        publish({ ...state, open: false });
+      }
+      return () => {
+        hiders -= 1;
+        // Later, so moving between two such pages does not open it in between.
+        queueMicrotask(() => {
+          if (hiders > 0 || !reopenAfterHiders) return;
+          reopenAfterHiders = false;
+          publish({ ...state, open: true });
+        });
+      };
+    },
     onCollapse: (listener: () => void) => {
       collapseListeners.add(listener);
       return () => {
@@ -265,6 +291,7 @@ function SidebarProvider({
     state,
     toggleSidebar: store.toggle,
     onCollapse: store.onCollapse,
+    hideWhileShown: store.hideWhileShown,
   };
   const mobileContextValue = { isMobile, setOpenMobile: store.setOpenMobile };
 

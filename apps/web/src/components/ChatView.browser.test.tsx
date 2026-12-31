@@ -1345,7 +1345,7 @@ it("leaves a deleted thread's link when the environment has no other threads", a
     });
   });
 
-  expect(await leftDeletedThread.promise).toBe("/");
+  expect(await leftDeletedThread.promise).toBe("/chat");
 });
 
 it("a delegated thread names its source by the environment's current name in both places", async () => {
@@ -2039,4 +2039,20 @@ it("the Cite shortcut quotes HTML preview text when the last input in the chat w
   await expect.element(page.getByTestId("composer-editor")).toHaveTextContent("Revenue");
   // regression: #67468
   await expect.element(page.getByPlaceholder("Add an optional comment...")).toBeVisible();
+});
+
+it("opens to the start screen, whose Create project and Open chat both work", async () => {
+  using _environment = installFakeEnvironment([threadWithHistory("thread-start", 1)]);
+  await page.viewport(1400, 900);
+  let path = "";
+  await using _app = await openApp("/", ({ history }) => {
+    history.subscribe(() => (path = history.location.pathname));
+  });
+
+  await userEvent.click(page.getByRole("button", { name: /^Create project/ }));
+  await expect.element(page.getByRole("dialog", { name: "Create a project" })).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await userEvent.click(page.getByRole("button", { name: "Open chat" }));
+  await expect.element(page.getByTestId("composer-editor")).toBeVisible();
+  expect(path).not.toBe("/");
 });

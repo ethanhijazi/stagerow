@@ -13,7 +13,7 @@ test(
     await git("branch", "origin/topic");
     await git("update-ref", "refs/remotes/origin/topic", "HEAD");
 
-    await t3.open("/");
+    await t3.open("/chat");
     await browser
       .locator('[data-slot="combobox-trigger"][aria-label^="Branch:"]:visible')
       .first()

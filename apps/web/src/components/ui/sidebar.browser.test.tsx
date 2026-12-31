@@ -1,5 +1,6 @@
 import { page, userEvent } from "vite-plus/test/browser";
 import { expect, it } from "vite-plus/test";
+import { useEffect } from "react";
 
 import "~/index.css";
 
@@ -58,4 +59,30 @@ it("does not reopen the narrow sidebar after the window was widened", async () =
   await page.viewport(504, 892);
   await expect.element(screen.getByText("Narrow layout")).toBeVisible();
   await expect.element(trigger).toHaveAttribute("aria-pressed", "false");
+});
+
+function HidingPage() {
+  const { hideWhileShown } = useSidebar();
+  useEffect(() => hideWhileShown(), [hideWhileShown]);
+  return null;
+}
+
+it("stays hidden between pages that hide it, then returns without changing the saved choice", async () => {
+  await page.viewport(1280, 800);
+  const storageKey = "sidebar_hidden_test";
+  localStorage.removeItem(storageKey);
+  const layout = (hidingPage: string | null) => (
+    <SidebarProvider storageKey={storageKey}>
+      <SidebarTrigger />
+      {hidingPage === null ? null : <HidingPage key={hidingPage} />}
+    </SidebarProvider>
+  );
+  await using screen = await render(layout("start"), { router: false /* no routes involved */ });
+  const trigger = screen.getByRole("button", { name: "Toggle Sidebar" });
+  await expect.element(trigger).toHaveAttribute("aria-pressed", "false");
+  await screen.rerender(layout("studio"));
+  await expect.element(trigger).toHaveAttribute("aria-pressed", "false");
+  expect(localStorage.getItem(storageKey)).toBeNull();
+  await screen.rerender(layout(null));
+  await expect.element(trigger).toHaveAttribute("aria-pressed", "true");
 });

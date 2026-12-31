@@ -66,7 +66,7 @@ test(
       } as typeof WebSocket.prototype.addEventListener;
     });
 
-    await t3.open("/");
+    await t3.open("/chat");
     const projectPicker = browser.locator("[data-draft-project-trigger]");
     await projectPicker.waitFor();
     if ((await projectPicker.textContent())?.trim() !== "demo") {

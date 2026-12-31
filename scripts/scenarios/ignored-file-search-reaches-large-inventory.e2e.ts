@@ -44,7 +44,7 @@ test(
       await pairing.getByRole("button", "Add environment").tap();
       await screen.getByRole("dialog", "Backend added").waitFor();
 
-      await app.open("/");
+      await app.open("/chat");
       await browser.locator("[data-draft-project-trigger]").tap();
       await screen.getByRole("option", "demo", { exact: true }).tap();
       await screen.getByRole("combobox", "Run on", { exact: true }).tap();

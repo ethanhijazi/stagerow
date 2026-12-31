@@ -1408,7 +1408,8 @@ const measurePass = Effect.fn("clientMetrics.measurePass")(function* (options: M
   };
   yield* browserPromise("pair", async () => {
     await page.goto(seeded.pairingUrl);
-    await page.waitForSelector("[data-sidebar-row]", { timeout: 90_000 });
+    // The start screen keeps the thread list off screen.
+    await page.waitForSelector("[data-sidebar-row]", { state: "attached", timeout: 90_000 });
   });
   // The soak's second pass repeats cases only.
   const loads = yield* measureLoads(

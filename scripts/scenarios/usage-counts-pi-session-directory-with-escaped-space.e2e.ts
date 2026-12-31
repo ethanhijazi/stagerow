@@ -69,7 +69,7 @@ test(
       }).pipe(Effect.scoped),
     );
 
-    await t3.open("/");
+    await t3.open("/chat");
     await screen.getByRole("button", "Usage", { exact: true }).tap();
     const usage = screen.getByRole("dialog", "Usage");
     await usage.getByRole("button", "Tokens", { exact: true }).tap();
