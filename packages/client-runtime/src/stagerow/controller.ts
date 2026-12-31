@@ -40,7 +40,13 @@ import {
   putManifestEntry,
 } from "./manifest.ts";
 import { parsePlan } from "./plan.ts";
-import { buildFixPrompt, changeRequestPrompt, orchestratorPrompt, taskPrompt } from "./prompts.ts";
+import {
+  buildFixPrompt,
+  changeRequestPrompt,
+  openablePagePrompt,
+  orchestratorPrompt,
+  taskPrompt,
+} from "./prompts.ts";
 import { type ThreadResult, type ThreadResultSource, readThreadResult } from "./threadResult.ts";
 
 export interface StagerowMessage {
@@ -492,6 +498,27 @@ export function createStagerowController(ports: StagerowPorts) {
       : { board, plan: board.plan, task, run };
   };
 
+  /** An agent outside the plan, on the model that had the plan's last task. */
+  const launchHelper = async (title: string, text: string): Promise<ThreadId> => {
+    const { board } = confirmed;
+    const last = board.plan?.tasks.at(-1);
+    const modelSelection =
+      (last && assignmentOf(board, last.id)) ?? board.orchestrator?.modelSelection;
+    if (!modelSelection) throw new Error("Give a task a model first.");
+    const threadId = stagerowTaskThreadId(ports.newId());
+    const sent = await ports.launch({
+      threadId,
+      commandId: CommandId.make(ports.newId()),
+      messageId: MessageId.make(ports.newId()),
+      text,
+      modelSelection,
+      runtimeMode: board.runtimeMode,
+      title,
+    });
+    if (!sent.ok) throw new Error(sent.error);
+    return threadId;
+  };
+
   return {
     getState: () => state,
     subscribe: (listener: () => void) => {
@@ -528,27 +555,10 @@ export function createStagerowController(ports: StagerowPorts) {
         runtimeMode,
       });
     },
-    /** Gives a failed build to a new agent, on the model that had the plan's last task. */
-    fixBuild: async (output: string): Promise<ThreadId> => {
-      const { board } = confirmed;
-      const last = board.plan?.tasks.at(-1);
-      const modelSelection =
-        (last && assignmentOf(board, last.id)) ?? board.orchestrator?.modelSelection;
-      if (!modelSelection) throw new Error("Give a task a model first.");
-      const threadId = stagerowTaskThreadId(ports.newId());
-      const sent = await ports.launch({
-        threadId,
-        commandId: CommandId.make(ports.newId()),
-        messageId: MessageId.make(ports.newId()),
-        text: buildFixPrompt(output),
-        modelSelection,
-        runtimeMode: board.runtimeMode,
-        // oxlint-disable-next-line t3code/no-untranslated-copy -- a thread title, stored on the server
-        title: "Fix the build",
-      });
-      if (!sent.ok) throw new Error(sent.error);
-      return threadId;
-    },
+    /** Gives a failed build to a new agent. */
+    fixBuild: (output: string) => launchHelper("Fix the build", buildFixPrompt(output)),
+    /** Has a new agent make a page that opens without a build step or a server. */
+    makeOpenable: () => launchHelper("Make a page that opens", openablePagePrompt),
     start: async () => {
       const { plan } = confirmed.board;
       if (plan === null || isRunOpen(confirmed.board)) return;

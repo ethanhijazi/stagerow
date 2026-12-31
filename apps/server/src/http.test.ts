@@ -147,6 +147,13 @@ describe("workspace page preview responses", () => {
       expect(yield* read({ path: page })).toBe(html);
       expect(yield* read({ path: style, renderIntent: "file-preview" })).toBe("body{}");
 
+      // Reading localStorage throws in the sandbox, so a page with scripts gets a stand-in first.
+      yield* fs.writeFileString(page, "<!doctype html><title>☃</title><script>play()</script>");
+      expect(yield* read({ path: page, renderIntent: "file-preview" })).toMatch(
+        /^<!doctype html><script>[^☃]*"localStorage"[^☃]*<\/script><title>☃<\/title><script>play/,
+      );
+      yield* fs.writeFileString(page, html);
+
       const render = { path: page, htmlRenderScript: "<script>1</script>" };
       const rendered = HttpServerResponse.toWeb(yield* assetFileResponse(render));
       const ifNoneMatch = rendered.headers.get("etag")!;

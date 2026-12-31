@@ -21,6 +21,7 @@ import {
 } from "@t3tools/shared/htmlRender";
 import { hostPreviewMimeTypeFromExtension } from "@t3tools/shared/filePreview";
 import { mediaMimeTypeFromExtension } from "@t3tools/shared/mediaPreview";
+import { withPreviewStorage } from "@t3tools/shared/previewStorage";
 import {
   DESKTOP_READINESS_CHALLENGE_MAX_LENGTH,
   DESKTOP_READINESS_CHALLENGE_PARAM,
@@ -328,9 +329,10 @@ export const assetFileResponse = Effect.fn("assetFileResponse")(function* (
     // A page too large to buffer falls through and is served as is, without scroll restoration.
     if (bytes !== null) {
       const script = new TextEncoder().encode(FILE_PREVIEW_SCROLL_SCRIPT);
-      const body = new Uint8Array(bytes.byteLength + script.byteLength);
-      body.set(bytes);
-      body.set(script, bytes.byteLength);
+      const page = withPreviewStorage(bytes);
+      const body = new Uint8Array(page.byteLength + script.byteLength);
+      body.set(page);
+      body.set(script, page.byteLength);
       return yield* filePreviewHashedResponse(
         body,
         headers,

@@ -129,6 +129,18 @@ ${output}
 Find the cause and fix it. Read \`${STAGEROW_MANIFEST_PATH}\` if it exists, which records what the team made, and do not edit anything in \`.stagerow/\`. Change only what the fix needs. If Xcode is available, build the app again with \`xcodebuild\` to check the fix. Finish by saying what was wrong in plain English.`;
 }
 
+/** For a web project with no page that opens as a plain file, which is what the Test view shows. */
+export const openablePagePrompt = `A team of agents built the web project in this workspace. The project lead does not write code and wants to try it, but no page in it opens by itself: each needs a build step or a running web server first.
+
+Make a version that opens from plain files:
+
+- There must be an \`index.html\`, at the top of the project or in \`dist/\`, that works when its folder is served as static files from any address.
+- Load scripts, styles, images and fonts from that folder with relative addresses such as \`./app.js\`, never \`/app.js\`. With Vite, that is \`base: "./"\` and a build.
+- If it needs a server for its data, let the page run on sample data and say so on the page.
+- Page addresses must not depend on the server, so use hash routing if there is a router.
+
+Keep the project's own way of running working. Read \`${STAGEROW_MANIFEST_PATH}\` if it exists, which records what the team made, and do not edit anything in \`.stagerow/\`. Check the page in a browser if you have one. Do not leave a server running. Finish by saying in plain English what works and what does not.`;
+
 export function changeRequestPrompt(feedback: string): string {
   return `The project lead reviewed your work and wants changes before it is approved:
 

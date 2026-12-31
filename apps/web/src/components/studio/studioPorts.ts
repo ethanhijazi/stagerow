@@ -45,7 +45,7 @@ const threadRead = createEnvironmentRpcCommand(connectionAtomRuntime, {
   tag: ORCHESTRATION_V2_WS_METHODS.getThreadProjection,
 });
 
-const fileRead = createEnvironmentRpcCommand(connectionAtomRuntime, {
+export const fileRead = createEnvironmentRpcCommand(connectionAtomRuntime, {
   label: "stagerow:file-read",
   tag: WS_METHODS.projectsReadFile,
 });

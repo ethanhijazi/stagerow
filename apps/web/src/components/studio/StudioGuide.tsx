@@ -224,9 +224,7 @@ function useGuideText(step: GuideStep): { readonly title: string; readonly body:
     case "test":
       return {
         title: gt`Try what your team built`,
-        body: (
-          <T>Stagerow builds the app and opens it, so you can use it like anyone else would.</T>
-        ),
+        body: <T>Use it here like anyone else would. Files lists everything your team made.</T>,
       };
   }
 }

@@ -11,6 +11,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 import { type StagerowPorts, createStagerowController } from "./controller.ts";
 import { assignModel, planStages, setGate, setPaused, taskStatus } from "./engine.ts";
 import { parseTaskReport, workspacePath } from "./manifest.ts";
+import { findOutputs } from "./outputs.ts";
 import { unmarkedBoardThreads } from "./agentThreads.ts";
 import { parsePlan } from "./plan.ts";
 import type { ThreadResultSource } from "./threadResult.ts";
@@ -332,4 +333,51 @@ it("never overwrites a board it cannot read, and sets a broken manifest aside", 
   await planned.start();
   expect(world.manifest().project).toBe("Game");
   expect([...world.files.values()]).toContain("{ broken");
+});
+
+const look = (reported: ReadonlyArray<string>, files: Record<string, string>) =>
+  findOutputs(reported, {
+    listDirectory: async (folder) => {
+      const above = folder === "" ? "" : `${folder}/`;
+      const inside = Object.keys(files).filter((path) => path.startsWith(above));
+      if (inside.length === 0) return null;
+      return inside.map((path) => {
+        const [name = "", ...rest] = path.slice(above.length).split("/");
+        return { path: above + name, kind: rest.length === 0 ? "file" : "directory" };
+      });
+    },
+    readFile: async (path) => files[path] ?? null,
+  });
+
+it("finds the page to open first, and only the reported files that are there", async () => {
+  const outputs = await look(["game/help.html", "game/index.html", "game/gone.js", "notes.md"], {
+    "game/help.html": "<h1>Help</h1>",
+    "game/index.html": '<link rel="icon" href="/favicon.ico"><script src="./game.js"></script>',
+    "game/game.js": "",
+    "notes.md": "",
+  });
+  expect(outputs.files).toEqual(["game/help.html", "game/index.html", "notes.md"]);
+  expect(outputs.pages.map(({ path }) => path)).toEqual(["game/index.html", "game/help.html"]);
+});
+
+it("prefers a built page nobody reported over a source page that needs a build", async () => {
+  const source = '<script type="module" src="/src/main.tsx"></script>';
+  const files = { "index.html": source, "src/main.tsx": "", "package.json": '{"vite": "1"}' };
+  expect((await look(["src/main.tsx"], files)).pages).toEqual([
+    { path: "index.html", opens: false },
+  ]);
+  const built = await look(["src/main.tsx"], {
+    ...files,
+    "dist/index.html": '<script type="module" crossorigin src="./assets/a.js"></script>',
+  });
+  expect(built.pages[0]).toEqual({ path: "dist/index.html", opens: true });
+  const rooted = await look([], { "dist/index.html": "<script src=/assets/a.js></script>" });
+  expect(rooted.pages).toEqual([{ path: "dist/index.html", opens: false }]);
+});
+
+it("tells a web server without pages from other code", async () => {
+  const server = { "server.js": "", "package.json": '{"dependencies": {"express": "5"}}' };
+  expect(await look(["server.js"], server)).toMatchObject({ pages: [], needsServer: true });
+  const tool = { "cli.js": "", "package.json": '{"dependencies": {"yargs": "17"}}' };
+  expect(await look(["cli.js"], tool)).toMatchObject({ pages: [], needsServer: false });
 });

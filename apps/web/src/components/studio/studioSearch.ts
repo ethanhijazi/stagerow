@@ -7,4 +7,6 @@ export interface StudioSearch {
   readonly project?: string | undefined;
   readonly view?: StudioView | undefined;
   readonly task?: string | undefined;
+  /** The web page the Test view shows, by its path in the project. */
+  readonly page?: string | undefined;
 }

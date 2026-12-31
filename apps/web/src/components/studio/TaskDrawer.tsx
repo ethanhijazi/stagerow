@@ -4,7 +4,7 @@ import type {
   StagerowState,
 } from "@t3tools/client-runtime/stagerow/controller";
 import { isGated, taskRunOf, taskStatus } from "@t3tools/client-runtime/stagerow/engine";
-import { workspacePaths } from "@t3tools/client-runtime/stagerow/manifest";
+import { workspacePath, workspacePaths } from "@t3tools/client-runtime/stagerow/manifest";
 import type { ThreadStructure } from "@t3tools/client-runtime/state/models";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { StagerowTask } from "@t3tools/contracts/stagerow";
@@ -21,7 +21,9 @@ import { Button } from "../ui/button";
 import { Textarea } from "../ui/textarea";
 import { toastManager } from "../ui/toast";
 import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import { OutputFiles } from "./OutputFiles";
 import { describeSelection } from "./studio.logic";
+import { useStudioOutputs } from "./studioOutputs";
 import { StudioThread } from "./StudioThread";
 import { useNeedsAnswer } from "./TaskCard";
 import { TASK_STATUS } from "./taskStatus";
@@ -50,6 +52,7 @@ export function TaskDrawer({
   workspaceRoot,
   entries,
   onClose,
+  onOpenPage,
 }: {
   readonly task: StagerowTask;
   readonly state: StagerowState;
@@ -58,6 +61,8 @@ export function TaskDrawer({
   readonly workspaceRoot: string;
   readonly entries: ReadonlyArray<ProviderInstanceEntry>;
   readonly onClose: () => void;
+  /** Shows a web page in the Test view. */
+  readonly onOpenPage: (path: string) => void;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -78,6 +83,21 @@ export function TaskDrawer({
       ...workspacePaths(live === "" ? [] : live.split("\n"), workspaceRoot),
     ]),
   ];
+  const assets = result?.assets.map((asset) => workspacePath(asset, workspaceRoot) ?? asset) ?? [];
+  const present =
+    useStudioOutputs(
+      { environmentId, workspaceRoot },
+      tab === "files" ? [...files, ...assets] : null,
+    ).data?.files ?? [];
+  const fileList = (paths: ReadonlyArray<string>) => (
+    <OutputFiles
+      environmentId={environmentId}
+      workspaceRoot={workspaceRoot}
+      paths={paths}
+      present={present}
+      onOpenPage={onOpenPage}
+    />
+  );
   const { icon: StatusIcon, label, className } = TASK_STATUS[status];
   const model = run && describeSelection(entries, run.modelSelection);
 
@@ -234,14 +254,10 @@ export function TaskDrawer({
                     )}
                   </p>
                 ) : (
-                  <PathList paths={files} />
+                  fileList(files)
                 )}
               </Section>
-              {result && result.assets.length > 0 ? (
-                <Section title={gt`Assets`}>
-                  <PathList paths={result.assets} />
-                </Section>
-              ) : null}
+              {assets.length > 0 ? <Section title={gt`Assets`}>{fileList(assets)}</Section> : null}
               {result && result.interfaces.length > 0 ? (
                 <Section title={gt`Interface contracts`}>
                   <dl className="flex flex-col gap-3">
@@ -330,18 +346,6 @@ function Bullets({ items }: { readonly items: ReadonlyArray<string> }) {
       {items.map((item) => (
         <li key={item} dir="auto" className="wrap-anywhere">
           {item}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function PathList({ paths }: { readonly paths: ReadonlyArray<string> }) {
-  return (
-    <ul className="flex flex-col gap-1 font-mono text-xs">
-      {paths.map((path) => (
-        <li key={path} dir="ltr" className="wrap-anywhere">
-          {path}
         </li>
       ))}
     </ul>

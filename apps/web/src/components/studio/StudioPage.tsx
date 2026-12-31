@@ -207,7 +207,7 @@ function Studio({
   const openTask = plan?.tasks.find((task) => task.id === search.task) ?? null;
   const missing = unassignedTasks(board).length;
   const busy = run !== null && Object.values(run.tasks).some(isTaskActive);
-  const go = (next: Pick<StudioSearch, "view" | "task">) =>
+  const go = (next: Pick<StudioSearch, "view" | "task" | "page">) =>
     void navigate({
       to: "/studio",
       search: { env: project.environmentId, project: project.id, ...next },
@@ -266,8 +266,9 @@ function Studio({
     go({ view });
     card?.focus({ preventScroll: true });
   };
-  const closeOnEscape = (event: KeyboardEvent) => {
-    // Menus and the composer handle their own Escape first.
+  const closeOnEscape = (event: KeyboardEvent<HTMLElement>) => {
+    // Menus and the composer handle their own Escape first. A dialog's reaches here from outside.
+    if (!(event.target instanceof Node) || !event.currentTarget.contains(event.target)) return;
     if (event.key === "Escape" && !event.defaultPrevented && openTask) closeTask();
   };
 
@@ -473,8 +474,10 @@ function Studio({
             <TestPane
               project={project}
               environmentLabel={environment?.label ?? project.environmentId}
-              board={board}
+              state={state}
               controller={controller}
+              page={search.page}
+              onPage={(page) => go({ view: "test", page })}
             />
           ) : plan ? (
             <StudioBoard
@@ -526,6 +529,7 @@ function Studio({
               workspaceRoot={project.workspaceRoot}
               entries={entries}
               onClose={closeTask}
+              onOpenPage={(page) => go({ view: "test", page })}
             />
           ) : null}
         </div>

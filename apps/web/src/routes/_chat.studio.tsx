@@ -12,6 +12,7 @@ export const Route = createFileRoute("/_chat/studio")({
     project: text(raw.project),
     view: STUDIO_VIEWS.find((view) => view === raw.view),
     task: text(raw.task),
+    page: text(raw.page),
   }),
   component: StudioPage,
 });
