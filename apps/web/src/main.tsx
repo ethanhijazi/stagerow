@@ -14,6 +14,7 @@ import { startAppServices } from "./appInit";
 import { AppRoot } from "./AppRoot";
 import { preloadConnectOnboardingDialog } from "./components/cloud/ConnectOnboardingDialogHost";
 import { whenLocaleReady } from "./i18n/runtime";
+import { dismissBootShell } from "./lib/bootShell";
 import { chunkLoadState } from "./lib/chunkReloadGuard";
 
 const stopTrackingKeyboardLayout = trackKeyboardLayout();
@@ -54,7 +55,9 @@ export const startup = Promise.all([
   .then(([ManagedAuthShell]) => {
     // Route chunk failures resolve router.load() and surface later through the error boundary.
     if (chunkLoadState.reloadScheduled) return;
-    ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
+    const root = document.getElementById("root") as HTMLElement;
+    dismissBootShell(root);
+    ReactDOM.createRoot(root).render(
       <React.StrictMode>
         {ManagedAuthShell && clerkPublishableKey ? (
           <ManagedAuthShell publishableKey={clerkPublishableKey}>{app}</ManagedAuthShell>

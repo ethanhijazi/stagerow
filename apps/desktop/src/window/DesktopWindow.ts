@@ -441,15 +441,19 @@ function fitUnmaximizedWindowAfterDisplayRemoval(
 function buildConnectingSplashDataUrl(
   shouldUseDarkColors: boolean,
   progress: DatabaseMigrationProgress | null,
+  playIntro: boolean,
 ): string {
   const background = getInitialWindowBackgroundColor(shouldUseDarkColors);
   const label = shouldUseDarkColors ? "#9ca3af" : "#6b7280";
-  const accent = shouldUseDarkColors ? "#f8fafc" : "#1f2937";
-  const track = shouldUseDarkColors ? "rgba(248,250,252,0.18)" : "rgba(31,41,55,0.18)";
   const message = progress
     ? `Finishing update · step ${progress.current} of ${progress.total}<br><span${progress.long ? "" : ' style="visibility:hidden"'}>This step can take a while.</span>`
     : "Connecting to WSL…";
-  const html = renderHtml(connectingTemplate, { background, label, accent, track, message });
+  const html = renderHtml(connectingTemplate, {
+    background,
+    label,
+    message,
+    motion: playIntro ? "intro" : "",
+  });
   return `data:text/html;charset=utf-8,${encodeURIComponent(html)}`;
 }
 
@@ -1571,10 +1575,15 @@ export const make = Effect.gen(function* () {
       Effect.gen(function* () {
         if (splash.isDestroyed() || (yield* Ref.get(desktopState.quitting))) return;
         const progress = yield* Ref.get(desktopState.databaseMigrationProgress);
-        const url = buildConnectingSplashDataUrl(shouldUseDarkColors, progress);
+        const url = buildConnectingSplashDataUrl(shouldUseDarkColors, progress, false);
         if (url === renderedUrl) return;
+        // Each progress step loads a new page, so only the first one plays the opening animation.
+        const pageUrl =
+          renderedUrl === undefined
+            ? buildConnectingSplashDataUrl(shouldUseDarkColors, progress, true)
+            : url;
         const loaded = yield* Effect.promise(() =>
-          splash.loadURL(url).then(
+          splash.loadURL(pageUrl).then(
             () => true,
             () => false,
           ),
