@@ -18,6 +18,7 @@ import {
   useEnvironments,
   usePrimaryEnvironmentId,
 } from "../../state/environments";
+import { StudioProjectIcon } from "../studio/StudioProjectIcon";
 import { isStudioBusy, studioFor, studioKey, useStudioState } from "../studio/studios";
 import { useOpenStudio } from "../studio/useOpenStudio";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "../ui/alert";
@@ -185,12 +186,7 @@ function RecentProjectRow({
 
   return (
     <li className="relative flex min-h-14 items-center gap-3 rounded-lg px-2.5 hover:bg-accent/50 max-md:px-1">
-      <span
-        aria-hidden
-        className="grid size-7.5 shrink-0 place-items-center rounded-md bg-muted text-sm font-semibold text-muted-foreground uppercase"
-      >
-        {[...project.title.trim()][0]}
-      </span>
+      <StudioProjectIcon project={project} className="size-7.5" />
       <div className="min-w-0 flex-1">
         <button
           type="button"

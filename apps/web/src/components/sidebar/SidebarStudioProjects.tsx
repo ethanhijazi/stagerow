@@ -1,0 +1,189 @@
+import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
+import { settlePromise } from "@t3tools/client-runtime/state/runtime";
+import type { ContextMenuSource } from "@t3tools/contracts/ipc";
+import type { ScopedProjectRef } from "@t3tools/contracts/environment";
+import * as Schema from "effect/Schema";
+import { T, useGT } from "gt-react";
+import { EllipsisIcon, PlusIcon } from "lucide-react";
+import { memo, useState } from "react";
+
+import { useLocalStorage } from "~/hooks/useLocalStorage";
+import { observeResize } from "~/lib/observeResize";
+import { contextMenuSourceOf } from "../../contextMenuSource";
+import { readLocalApi } from "../../localApi";
+import { openCreateProject } from "../start/createProjectDialogStore";
+import { ProjectPictureDialog } from "../studio/ProjectPictureDialog";
+import { StudioProjectIcon } from "../studio/StudioProjectIcon";
+import { useStudioProjects } from "../studio/studioProjects";
+import { studioKey } from "../studio/studios";
+import { useOpenStudio } from "../studio/useOpenStudio";
+import { Button } from "../ui/button";
+import { CollapsibleSectionHeader } from "../ui/collapsible-section-header";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
+import {
+  SidebarGroup,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebarMobile,
+} from "../ui/sidebar";
+import { SidebarHeaderIconButton } from "./SidebarThreadHeader";
+
+const EXPANDED_KEY = "stagerow:sidebar:projects-expanded";
+
+/** Shows the whole name on hover, only when it is cut off. */
+function ProjectName({ name }: { readonly name: string }) {
+  const [cutOffName, setCutOffName] = useState<string | null>(null);
+  return (
+    <SharedTooltipTrigger
+      render={
+        <span
+          ref={(node) => {
+            if (node === null) return;
+            return observeResize(node, () =>
+              setCutOffName(node.scrollWidth > node.clientWidth ? name : null),
+            );
+          }}
+          dir="auto"
+          className="min-w-0 flex-1 truncate"
+        />
+      }
+      label={name}
+      align="start"
+      disabled={cutOffName !== name}
+    >
+      {name}
+    </SharedTooltipTrigger>
+  );
+}
+
+/** The projects a team works in. Each opens its board. */
+export const SidebarStudioProjects = memo(function SidebarStudioProjects({
+  onOpenSettings,
+}: {
+  readonly onOpenSettings: (projectRef: ScopedProjectRef) => void;
+}) {
+  const gt = useGT();
+  const { projects, currentKey } = useStudioProjects();
+  const { isMobile, setOpenMobile } = useSidebarMobile();
+  const openStudio = useOpenStudio();
+  const [expanded, setExpanded] = useLocalStorage(EXPANDED_KEY, true, Schema.Boolean);
+  const [pictureKey, setPictureKey] = useState<string | null>(null);
+  const pictured = projects.find((project) => studioKey(project) === pictureKey);
+
+  const closeMobileSidebar = () => {
+    if (isMobile) setOpenMobile(false);
+  };
+  const createProject = () => {
+    closeMobileSidebar();
+    openCreateProject();
+  };
+  const openMenu = async (
+    project: EnvironmentProject,
+    position: { x: number; y: number },
+    source: ContextMenuSource,
+  ) => {
+    const api = readLocalApi();
+    if (!api) return;
+    const picked = await settlePromise(() =>
+      api.contextMenu.show(
+        [
+          { id: "picture", label: gt`Change picture`, icon: "pencil" },
+          { id: "settings", label: gt`Project settings`, icon: "settings" },
+        ],
+        position,
+        source,
+      ),
+    );
+    if (picked._tag === "Failure") return;
+    if (picked.value === "picture") setPictureKey(studioKey(project));
+    if (picked.value === "settings")
+      onOpenSettings({ environmentId: project.environmentId, projectId: project.id });
+  };
+
+  return (
+    <SidebarGroup data-testid="sidebar-studio-projects">
+      <div className="flex items-center gap-1">
+        <div className="min-w-0 flex-1">
+          <CollapsibleSectionHeader expanded={expanded} onClick={() => setExpanded(!expanded)}>
+            <T context="sidebar section that lists the projects a team of agents works on">
+              Project
+            </T>
+          </CollapsibleSectionHeader>
+        </div>
+        <SidebarHeaderIconButton label={gt`Create project`} onClick={createProject}>
+          <PlusIcon />
+        </SidebarHeaderIconButton>
+      </div>
+      {expanded ? (
+        <SidebarMenu>
+          {projects.map((project) => {
+            const key = studioKey(project);
+            const current = key === currentKey;
+            return (
+              <SidebarMenuItem
+                key={key}
+                className="group/studio-project"
+                onContextMenu={(event) => {
+                  event.preventDefault();
+                  void openMenu(
+                    project,
+                    { x: event.clientX, y: event.clientY },
+                    contextMenuSourceOf(event),
+                  );
+                }}
+              >
+                <SidebarMenuButton
+                  isActive={current}
+                  aria-current={current ? "page" : undefined}
+                  onClick={() => {
+                    closeMobileSidebar();
+                    void openStudio({
+                      environmentId: project.environmentId,
+                      projectId: project.id,
+                    });
+                  }}
+                >
+                  <StudioProjectIcon project={project} className="size-5" />
+                  <ProjectName name={project.title} />
+                  {/* Room for the menu button, so it never covers the name. */}
+                  <span
+                    aria-hidden
+                    className="hidden w-5 shrink-0 group-has-[:focus-visible]/studio-project:block group-hover/studio-project:block pointer-coarse:block"
+                  />
+                </SidebarMenuButton>
+                <span className="absolute inset-y-0 right-1 flex items-center opacity-0 group-has-[:focus-visible]/studio-project:opacity-100 group-hover/studio-project:opacity-100 pointer-coarse:opacity-100">
+                  <Button
+                    size="icon-xs"
+                    variant="ghost-muted"
+                    aria-haspopup="menu"
+                    aria-label={gt`Options for ${{ project: project.title }}`}
+                    onClick={(event) => {
+                      const { left, bottom } = event.currentTarget.getBoundingClientRect();
+                      void openMenu(project, { x: left, y: bottom }, contextMenuSourceOf(event));
+                    }}
+                  >
+                    <EllipsisIcon />
+                  </Button>
+                </span>
+              </SidebarMenuItem>
+            );
+          })}
+          {projects.length === 0 ? (
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={createProject}>
+                <PlusIcon />
+                <span>
+                  <T>Create project</T>
+                </span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ) : null}
+        </SidebarMenu>
+      ) : null}
+      {pictured ? (
+        <ProjectPictureDialog project={pictured} onClose={() => setPictureKey(null)} />
+      ) : null}
+    </SidebarGroup>
+  );
+});

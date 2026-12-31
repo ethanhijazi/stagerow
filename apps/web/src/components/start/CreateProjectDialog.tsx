@@ -47,6 +47,7 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { textDirection } from "../../textDirection";
 import { getEnvironmentBrowsePlatform } from "../CommandPalette.logic";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
+import { rememberKnownStudio } from "../studio/knownStudios";
 import { studioKey } from "../studio/studios";
 import { useOpenStudio } from "../studio/useOpenStudio";
 import { setWalkthrough } from "../studio/walkthroughs";
@@ -271,7 +272,9 @@ function CreateProjectForm({
   const ready = folder === "new" ? title.length > 0 : existingPath !== null;
 
   const openWalkthrough = async (projectRef: ScopedProjectRef) => {
-    setWalkthrough(studioKey({ environmentId, id: projectRef.projectId }), true);
+    const key = studioKey({ environmentId, id: projectRef.projectId });
+    rememberKnownStudio(key);
+    setWalkthrough(key, true);
     // Closed while the project was being made: it is there, but the user went elsewhere.
     if (useCreateProjectDialog.getState().session !== session) return;
     closeCreateProject();

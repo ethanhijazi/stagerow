@@ -18,6 +18,12 @@ Choose **Move to project…** on an idle thread. The conversation and link follo
 
 For a missing workspace, restore it and choose **Check again**, **Choose folder** for a worktree, or **Continue without project** for an empty folder. **Change project folder** affects every thread using that project folder.
 
+## Open a Studio project
+
+**Project**, at the top of the sidebar, lists the projects a team of agents works on. Click one to open its board. The **+** beside the heading creates a new one. Agents' own chats stay under **Chats**.
+
+To change a project's picture, open its **…** menu (or right-click it) and choose **Change picture**. Upload one from the device you are on, or choose an icon. Stagerow keeps an uploaded picture in the project's `.stagerow` folder.
+
 ## Find and organize work
 
 - Search by title, branch, PR, project or message with `Cmd/Ctrl+K`. Quote an exact phrase. Missing results? On web or desktop check **Projects → All environments** beside Search. Drag the left window edge to restore a hidden sidebar.

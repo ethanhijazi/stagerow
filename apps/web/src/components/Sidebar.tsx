@@ -85,7 +85,7 @@ import {
 } from "@t3tools/client-runtime/environment";
 import { resolveListedAncestorThreadRef } from "@t3tools/client-runtime/state/threads";
 
-import { ChevronDownIcon, ListFilterIcon, PlusIcon, XIcon } from "lucide-react";
+import { ChevronDownIcon, ListFilterIcon, XIcon } from "lucide-react";
 import {
   memo,
   useEffect,
@@ -277,6 +277,8 @@ import {
   useSidebarOutlines,
 } from "./sidebar/SidebarThreadGroup";
 import { SidebarChromeFooter, SidebarChromeHeader } from "./sidebar/SidebarChrome";
+import { SidebarStudioProjects } from "./sidebar/SidebarStudioProjects";
+import { CollapsibleSectionHeader } from "./ui/collapsible-section-header";
 import { isSidebarUtilityPage } from "./sidebar/mainAppLocation";
 import { onNavigationBlocked } from "../lib/navigationBlockers";
 import { restoreFocusOnThreadReenter } from "../lib/terminalFocus";
@@ -1423,6 +1425,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
       });
     },
   );
+  const openStudioProjectSettings = useStableCallback((projectRef: ScopedProjectRef) => {
+    const group = projectGroups.find((candidate) =>
+      candidate.memberProjects.some(
+        (member) =>
+          member.environmentId === projectRef.environmentId && member.id === projectRef.projectId,
+      ),
+    );
+    if (group) openProjectSettings(group, projectRef);
+  });
   const { canPinProjectGroup: canPinProject, setProjectGroupPinned } = useProjectPin();
   const [draggedProjectKey, setDraggedProjectKey] = useState<string | null>(null);
   const draggedProject =
@@ -3961,7 +3972,15 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           </SidebarGroup>
         }
       >
+        {showThreadList ? (
+          <SidebarStudioProjects onOpenSettings={openStudioProjectSettings} />
+        ) : null}
         <SidebarGroup className="flex-1" role="presentation">
+          {showThreadList ? (
+            <CollapsibleSectionHeader>
+              <T context="sidebar section that lists chats with agents">Chats</T>
+            </CollapsibleSectionHeader>
+          ) : null}
           {showRecentSearches ? (
             <>
               <SidebarRecentSearches
@@ -4042,21 +4061,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
           {/* A scope can hide every active thread; say so even when its project still has settled ones. */}
           {showEmptyState ? (
             <div className="flex flex-col items-center gap-2 px-2 py-6 text-center text-xs text-muted-foreground/60">
-              {projects.length === 0 ? (
-                <>
-                  <span>
-                    <T>No projects yet</T>
-                  </span>
-                  <button
-                    type="button"
-                    onClick={openAddProjectCommandPalette}
-                    className="inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-sidebar-border px-2.5 py-1 text-2xs font-medium text-sidebar-muted-foreground transition-colors hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
-                  >
-                    <PlusIcon className="-mx-0.5 size-3" />
-                    <T>Add project</T>
-                  </button>
-                </>
-              ) : scopedProjectGroups.length > 0 ? (
+              {scopedProjectGroups.length > 0 ? (
                 <>
                   <span>
                     {settledCount > 0

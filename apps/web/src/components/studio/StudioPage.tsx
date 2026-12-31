@@ -27,6 +27,7 @@ import { type KeyboardEvent, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { isElectron } from "../../env";
+import { useMediaQuery } from "../../hooks/useMediaQuery";
 import { workspaceAreaProps } from "../../lib/workspaceFocus";
 import { isProviderInstancePickerReady, providerInstanceEntriesFor } from "../../providerInstances";
 import { useProjects } from "../../state/entities";
@@ -52,7 +53,7 @@ import { RunPanel } from "./RunPanel";
 import { guideStep } from "./studio.logic";
 import { StudioBoard } from "./StudioBoard";
 import { StudioGuide, StudioGuideFooter, type StudioGuideProps } from "./StudioGuide";
-import { applyChange, lastStudioKey, studioFor, studioKey, useStudioState } from "./studios";
+import { applyChange, shownStudioProject, studioFor, studioKey, useStudioState } from "./studios";
 import { TaskDrawer } from "./TaskDrawer";
 import { TestPane } from "./TestPane";
 import { UsagePanel } from "./UsagePanel";
@@ -76,10 +77,10 @@ export function StudioPage() {
   const projects = useProjects().filter((project) => project.isScratch !== true);
   const { environments } = useEnvironments();
   const { hideWhileShown } = useSidebar();
-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hides the app sidebar while the studio is open and brings it back after
-  useEffect(() => hideWhileShown(), [hideWhileShown]);
-  const wanted = search.project === undefined ? lastStudioKey() : `${search.env}:${search.project}`;
-  const project = projects.find((candidate) => studioKey(candidate) === wanted) ?? projects[0];
+  const cramped = useMediaQuery("max-lg");
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- hides the app sidebar while a small window needs its room for the board
+  useEffect(() => (cramped ? hideWhileShown() : undefined), [cramped, hideWhileShown]);
+  const project = shownStudioProject(projects, search);
   const many = environments.length > 1;
 
   const picker = project ? (
@@ -360,7 +361,7 @@ function Studio({
             ) : guided && run === null ? null : (
               <>
                 {missing > 0 ? (
-                  <span className="text-xs text-muted-foreground max-lg:hidden">
+                  <span className="text-xs text-muted-foreground max-2xl:hidden">
                     {gt`Tasks without a model: ${missing}`}
                   </span>
                 ) : null}

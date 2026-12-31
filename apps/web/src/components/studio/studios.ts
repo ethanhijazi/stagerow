@@ -7,6 +7,7 @@ import { type BoardChange, isRunOpen } from "@t3tools/client-runtime/stagerow/en
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import { useSyncExternalStore } from "react";
 
+import { rememberKnownStudio } from "./knownStudios";
 import { createStudioPorts } from "./studioPorts";
 
 const LAST_PROJECT_KEY = "stagerow:last-project:v1";
@@ -18,8 +19,18 @@ export const studioKey = (project: Pick<StudioProject, "environmentId" | "id">) 
   `${project.environmentId}:${project.id}`;
 
 /** The project the studio opens when its address names none. */
-export const lastStudioKey = () => localStorage.getItem(LAST_PROJECT_KEY);
+const lastStudioKey = () => localStorage.getItem(LAST_PROJECT_KEY);
 export const rememberStudio = (key: string) => localStorage.setItem(LAST_PROJECT_KEY, key);
+
+/** The project the studio shows for its address. */
+export function shownStudioProject(
+  projects: ReadonlyArray<EnvironmentProject>,
+  search: { readonly env?: string | undefined; readonly project?: string | undefined },
+): EnvironmentProject | undefined {
+  const listed = projects.filter((project) => project.isScratch !== true);
+  const wanted = search.project === undefined ? lastStudioKey() : `${search.env}:${search.project}`;
+  return listed.find((project) => studioKey(project) === wanted) ?? listed[0];
+}
 
 function readOpenRuns(): ReadonlyArray<string> {
   try {
@@ -56,11 +67,9 @@ export function studioFor(project: StudioProject): StagerowController {
   const controller = createStagerowController(createStudioPorts(project));
   controller.subscribe(() => {
     const { board, phase } = controller.getState();
-    if (phase === "ready")
-      rememberOpenRun(
-        key,
-        isRunOpen(board) || (board.orchestrator !== null && board.plan === null),
-      );
+    if (phase !== "ready") return;
+    if (board.orchestrator !== null || board.plan !== null) rememberKnownStudio(key);
+    rememberOpenRun(key, isRunOpen(board) || (board.orchestrator !== null && board.plan === null));
   });
   studios.set(key, { controller, workspaceRoot: project.workspaceRoot });
   void controller.refresh();

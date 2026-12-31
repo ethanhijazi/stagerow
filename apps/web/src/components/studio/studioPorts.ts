@@ -50,6 +50,9 @@ const fileRead = createEnvironmentRpcCommand(connectionAtomRuntime, {
   tag: WS_METHODS.projectsReadFile,
 });
 
+/** Keeps a run's agents together in the sidebar when Thread groups is on. */
+export const STUDIO_THREAD_GROUP = { id: "stagerow", name: "Stagerow" };
+
 const QUIET = { reportFailure: false } as const;
 const isWriteFileError = Schema.is(ProjectWriteFileError);
 
@@ -167,8 +170,7 @@ export function createStudioPorts(
                   branch: null,
                   worktreePath: null,
                   createdAt: new Date().toISOString(),
-                  // Keeps a run's agents together in the sidebar when Thread groups is on.
-                  group: { id: "stagerow", name: "Stagerow" },
+                  group: STUDIO_THREAD_GROUP,
                 },
               },
             },

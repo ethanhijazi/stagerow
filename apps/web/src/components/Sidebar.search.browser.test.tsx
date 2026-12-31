@@ -1,5 +1,11 @@
+import { EMPTY_BOARD } from "@t3tools/client-runtime/stagerow/engine";
 import { ProjectId } from "@t3tools/contracts/baseSchemas";
+import type { ProjectReadFileInput, ProjectWriteFileInput } from "@t3tools/contracts/project";
+import { WS_METHODS } from "@t3tools/contracts/rpc";
+import { STAGEROW_BOARD_PATH, StagerowBoard } from "@t3tools/contracts/stagerow";
 import type * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
+import * as Schema from "effect/Schema";
 import { expect, it, vi } from "vite-plus/test";
 import { cdp, page, userEvent } from "vite-plus/test/browser";
 
@@ -8,6 +14,7 @@ import "~/index.css";
 import * as primaryAuth from "~/environments/primary/auth";
 import { useSearchQueryHistoryStore } from "~/searchQueryHistoryStore";
 import {
+  answerRpc,
   ENVIRONMENT_ID,
   installFakeEnvironment,
   threadWithHistory,
@@ -193,4 +200,99 @@ it("widens the header icon buttons' touch targets without covering each other", 
   expect(hit(box.left + box.width / 2, box.bottom + 8)).toBe(newThread);
   const edge = projects.getBoundingClientRect();
   expect(hit(edge.right - 2, edge.top + edge.height / 2)).toBe(projects);
+});
+
+const GAME = ProjectId.make("game");
+const board = JSON.stringify(
+  Schema.encodeSync(StagerowBoard)({
+    ...EMPTY_BOARD,
+    plan: Schema.decodeSync(StagerowBoard.fields.plan)({
+      title: "Space Game",
+      summary: "",
+      tasks: [
+        { id: "art", title: "Draw the ships", department: "Art", description: "Draw them" },
+        {
+          id: "code",
+          title: "Build the game",
+          department: "Code",
+          description: "Build it",
+          dependsOn: ["art"],
+        },
+      ],
+    }),
+  }),
+);
+
+it("lists projects that have a board, opens one beside the sidebar and saves an uploaded picture", async () => {
+  await page.viewport(1280, 800);
+  using stack = new DisposableStack();
+  stack.defer(() => localStorage.clear());
+  stack.use(
+    installFakeEnvironment([threadWithHistory("one", 1), threadWithHistory("two", 1)], {
+      extraProjects: [{ id: GAME, title: "Space Game" }],
+    }),
+  );
+  stack.use(
+    answerRpc(WS_METHODS.projectsReadFile, (input: ProjectReadFileInput) => {
+      const exists = input.cwd.endsWith("Space Game") && input.relativePath === STAGEROW_BOARD_PATH;
+      const contents = exists ? board : "";
+      return Effect.succeed({
+        relativePath: input.relativePath,
+        contents,
+        byteLength: contents.length,
+        truncated: false,
+        exists,
+      });
+    }),
+  );
+  const written: ProjectWriteFileInput[] = [];
+  stack.use(
+    answerRpc(WS_METHODS.projectsWriteFile, (input: ProjectWriteFileInput) => {
+      written.push(input);
+      return Effect.succeed({ relativePath: input.relativePath });
+    }),
+  );
+  const updates: unknown[] = [];
+  stack.use(
+    answerRpc(WS_METHODS.projectsMutate, (input) => {
+      updates.push(input);
+      return Effect.never;
+    }),
+  );
+  stack.use(
+    vi
+      .spyOn(primaryAuth, "resolveInitialServerAuthGateState")
+      .mockResolvedValue({ status: "authenticated" }),
+  );
+  await using app = await openApp(`/${ENVIRONMENT_ID}/one`);
+
+  const section = app.getByTestId("sidebar-studio-projects");
+  const row = section.getByRole("button", { name: "Space Game", exact: true });
+  await expect.element(row).toBeVisible();
+  // The project with chats but no board stays out of the list.
+  expect(section.getByRole("listitem").elements()).toHaveLength(1);
+
+  await userEvent.click(row);
+  await expect.element(app.getByText("Draw the ships")).toBeVisible();
+  expect(app.container.querySelector('[data-sidebar-state="expanded"]')).not.toBeNull();
+  await expect.element(row).toHaveAttribute("aria-current", "page");
+
+  await userEvent.click(section.getByRole("button", { name: "Options for Space Game" }));
+  await userEvent.click(page.getByRole("menuitem", { name: "Change picture" }));
+  await expect.element(page.getByRole("button", { name: "Upload picture" })).toBeVisible();
+  const canvas = new OffscreenCanvas(600, 400);
+  canvas.getContext("2d")!.fillRect(0, 0, 600, 400);
+  await userEvent.upload(
+    document.querySelector<HTMLInputElement>('[role="dialog"] input[type="file"]')!,
+    new File([await canvas.convertToBlob()], "ship.png", { type: "image/png" }),
+  );
+  await vi.waitFor(() => expect(updates).toHaveLength(1));
+  expect(written).toMatchObject([
+    { relativePath: expect.stringMatching(/^\.stagerow\/icon-\w+\.png$/), encoding: "base64" },
+  ]);
+  expect(updates[0]).toMatchObject({
+    projectId: GAME,
+    faviconPath: written[0]!.relativePath,
+    projectIcon: null,
+  });
 });
