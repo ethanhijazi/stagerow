@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 
-import { STUDIO_VIEWS, StudioPage, type StudioSearch } from "../components/studio/StudioPage";
+import { StudioPage } from "../components/studio/StudioPage";
+import { STUDIO_VIEWS, type StudioSearch } from "../components/studio/studioSearch";
 
 const text = (value: unknown) =>
   typeof value === "string" && value.trim() !== "" ? value : undefined;

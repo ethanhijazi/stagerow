@@ -53,22 +53,13 @@ import { RunPanel } from "./RunPanel";
 import { guideStep } from "./studio.logic";
 import { StudioBoard } from "./StudioBoard";
 import { StudioGuide, StudioGuideFooter, type StudioGuideProps } from "./StudioGuide";
+import type { StudioSearch, StudioView } from "./studioSearch";
 import { applyChange, shownStudioProject, studioFor, studioKey, useStudioState } from "./studios";
 import { TaskDrawer } from "./TaskDrawer";
 import { TestPane } from "./TestPane";
 import { UsagePanel } from "./UsagePanel";
 import { useOpenStudio } from "./useOpenStudio";
 import { setWalkthrough, useWalkthrough } from "./walkthroughs";
-
-export const STUDIO_VIEWS = ["plan", "staff", "run", "test"] as const;
-export type StudioView = (typeof STUDIO_VIEWS)[number];
-
-export interface StudioSearch {
-  readonly env?: string | undefined;
-  readonly project?: string | undefined;
-  readonly view?: StudioView | undefined;
-  readonly task?: string | undefined;
-}
 
 export function StudioPage() {
   const gt = useGT();

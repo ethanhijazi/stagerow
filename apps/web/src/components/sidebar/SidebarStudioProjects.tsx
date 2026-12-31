@@ -5,14 +5,13 @@ import type { ScopedProjectRef } from "@t3tools/contracts/environment";
 import * as Schema from "effect/Schema";
 import { T, useGT } from "gt-react";
 import { EllipsisIcon, PlusIcon } from "lucide-react";
-import { memo, useState } from "react";
+import { lazy, memo, Suspense, useState } from "react";
 
 import { useLocalStorage } from "~/hooks/useLocalStorage";
 import { observeResize } from "~/lib/observeResize";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { readLocalApi } from "../../localApi";
 import { openCreateProject } from "../start/createProjectDialogStore";
-import { ProjectPictureDialog } from "../studio/ProjectPictureDialog";
 import { StudioProjectIcon } from "../studio/StudioProjectIcon";
 import { useStudioProjects } from "../studio/studioProjects";
 import { studioKey } from "../studio/studios";
@@ -28,6 +27,12 @@ import {
   useSidebarMobile,
 } from "../ui/sidebar";
 import { SidebarHeaderIconButton } from "./SidebarThreadHeader";
+
+const ProjectPictureDialog = lazy(() =>
+  import("../studio/ProjectPictureDialog").then((module) => ({
+    default: module.ProjectPictureDialog,
+  })),
+);
 
 const EXPANDED_KEY = "stagerow:sidebar:projects-expanded";
 
@@ -182,7 +187,9 @@ export const SidebarStudioProjects = memo(function SidebarStudioProjects({
         </SidebarMenu>
       ) : null}
       {pictured ? (
-        <ProjectPictureDialog project={pictured} onClose={() => setPictureKey(null)} />
+        <Suspense fallback={null}>
+          <ProjectPictureDialog project={pictured} onClose={() => setPictureKey(null)} />
+        </Suspense>
       ) : null}
     </SidebarGroup>
   );
