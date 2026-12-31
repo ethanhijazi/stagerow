@@ -130,6 +130,9 @@ const inlineButtonVariants = cva(
         destructive: "text-destructive/80 hover:text-destructive",
         picker:
           "gap-1 text-foreground decoration-from-font underline-offset-4 data-popup-open:underline",
+        // A picker inside a heading, in the heading's weight.
+        headingPicker:
+          "gap-1 font-bold text-foreground decoration-from-font underline-offset-4 data-popup-open:underline",
       },
     },
   },

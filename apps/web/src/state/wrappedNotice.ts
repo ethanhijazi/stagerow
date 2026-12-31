@@ -18,6 +18,7 @@ export function markWrappedOpened() {
   writeLocalStorageValue(OPENED_KEY, true, false, Schema.Boolean);
 }
 
+/** @public Unused while Stagerow hides Wrapped. Kept so upstream changes still merge. */
 export function useWrappedUnopened() {
   const [opened] = useLocalStorage(OPENED_KEY, false, Schema.Boolean);
   const hasYear = useAtomValue(hasWrappedYearAtom);
