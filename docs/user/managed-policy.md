@@ -1,6 +1,6 @@
 # Managed policy
 
-A managed policy lets an administrator set defaults, lock settings, and restrict capabilities (such as maximum permission mode, allowed providers, or remote access) for every user on a machine. The Stagerow server enforces the policy for all connected clients (desktop, web, and mobile).
+A managed policy lets an administrator set defaults, lock settings, and restrict capabilities (such as maximum permission mode, allowed providers, or remote access) for every user on a machine. The Stagerow server enforces the policy for all connected clients (desktop and web).
 
 ## Roll out a policy
 
@@ -128,12 +128,11 @@ Key constraints:
 
 When `maxRuntimeMode` is set, users cannot modify provider launch settings (`binaryPath`, `launchArgs`, config home, or env vars)—pin required values (including absolute `binaryPath`s so user `PATH` entries can't shadow them) in `providers.instances`. Leave `acpRegistry` out of `allowedDrivers` if you don't want users adding arbitrary ACP Registry agents.
 
-### Clients and T3 Connect
+### Clients
 
 `clients` allows any subset of `desktop`, `local-browser`, and `remote` (keep `desktop` on desktop machines).
 
-- Omitting `remote` restricts the server to loopback, revokes paired devices, disables LAN/Tailscale Serve/T3 Connect, and refuses startup if a Tailscale Serve route still forwards to Stagerow (or if a legacy service has LAN enabled—run `stagerow up --no-lan`).
-- Set `"connect": false` to disable T3 Connect while allowing LAN/Tailscale remote access.
+- Omitting `remote` restricts the server to loopback, revokes paired devices, disables LAN and Tailscale Serve, and refuses startup if a Tailscale Serve route still forwards to Stagerow (or if a legacy service has LAN enabled—run `stagerow up --no-lan`).
 
 ### Other capabilities
 
@@ -143,7 +142,7 @@ When `maxRuntimeMode` is set, users cannot modify provider launch settings (`bin
 - `worktreeLayoutCommands: false`: Disables `t3.json` `worktreeLayout` `create`/`remove` commands.
 - `linkedEnvironments: false`: Disables [linked environments](remote-access.md), including existing links: Stagerow stops reading, waiting on, or interrupting threads through them and stops checking whether linked machines are reachable. Users can still unlink and revoke access. Policies that lock the older `linkedEnvironmentsEnabled` setting to `false` keep working and mean the same.
 - `mcpGateway: false`: Leaves [MCP](tools.md) sign-in to the agents, and starts Stagerow's command servers with every Claude session. Policies that lock the older `mcpGatewayEnabled` setting to `false` keep working and mean the same.
-- `telemetry: false`: Disables product usage data and relay tracing for the server, desktop app, and server-opened browsers (does not control `ethanhijazi.github.io` or mobile).
+- `telemetry: false`: Locks product usage data off. Stagerow already sends none.
 
 ### Providers
 

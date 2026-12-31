@@ -19,15 +19,14 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 const encodeJson = Schema.encodeEffect(Schema.fromJsonString(Schema.Unknown));
 
+// client-runtime, contracts and shared are left out: they keep the helpers only the
+// upstream phone apps used, so upstream merges stay small and a phone client can reuse them.
 const EXPORT_WORKSPACES = [
   "apps/server",
   "apps/desktop",
   "apps/web",
-  "packages/client-runtime",
-  "packages/contracts",
   "packages/effect-acp",
   "packages/effect-codex-app-server",
-  "packages/shared",
   "packages/ssh",
   "packages/tailscale",
   "packages/provider-core",

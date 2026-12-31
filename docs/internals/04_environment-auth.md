@@ -1,6 +1,6 @@
 # Environment authentication
 
-[The environment](../../SECURITY.md) owns authorization. Neither a [relay](06_t3-connect.md)
+[The environment](../../SECURITY.md) owns authorization. Neither a relay
 login nor a socket handshake authorizes an RPC. Check each method in
 [RpcAuthorization](../../apps/server/src/auth/RpcAuthorization.ts).
 

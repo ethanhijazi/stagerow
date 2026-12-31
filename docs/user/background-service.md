@@ -22,7 +22,7 @@ Install the `stagerow` CLI first ([Command line](./install.md#command-line)), th
 
 Only one server can use a Stagerow home at a time. If the service is already running when you open the desktop app, choose **Turn off and open**. This turns off **Settings → Environments → Local environment** and leaves the service running.
 
-If your projects don't appear, sign in to T3 Connect, or run `stagerow pair` and add the link in **Settings → Environments**. To go back to the app's own server, run `stagerow service uninstall`, then turn **Local environment** back on.
+If your projects don't appear, run `stagerow pair` and add the link in **Settings → Environments**. To go back to the app's own server, run `stagerow service uninstall`, then turn **Local environment** back on.
 
 ## Local network access
 
@@ -58,8 +58,6 @@ Run `stagerow service status` on the host to see the log path and health checks:
 | `user-manager-unavailable`             | Run `systemctl --user status` in a login session to verify systemd user support.                                                                 |
 | `service-disabled` / `service-stopped` | Check the log and `systemctl --user status stagerow.service`, then run `stagerow service install`.                                               |
 | `restart-pending`                      | Run `stagerow service restart` to switch to the newly installed version.                                                                         |
-
-For T3 Connect issues, see [T3 Connect troubleshooting](./t3-connect-troubleshooting.md).
 
 ## Reclaim database space
 

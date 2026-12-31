@@ -49,10 +49,10 @@ On web or desktop open **Diff** in the right panel. In the source picker choose 
 
 ## Create, review, and merge pull requests
 
-Use **Git actions** to commit, push and open a PR. In **Pull requests**, draft comments stay local until submitted. **Load new commits** before submitting or merging if the branch changed. On mobile choose **Work on PR** to start a worktree on that branch.
+Use **Git actions** to commit, push and open a PR. In **Pull requests**, draft comments stay local until submitted. **Load new commits** before submitting or merging if the branch changed.
 
 - Enable **Settings → Source control & issues → Review guides**, then **Guide → Write guide** for a Claude or Codex walkthrough. Use **Rewrite guide** after pushes.
-- To route PRs through another machine signed into the same account, enable **Settings → Environments → Pull request sharing** (**Pull request routing** on mobile) on both. Grant **Read and act** only to machines you control.
+- To route PRs through another machine signed into the same account, enable **Settings → Environments → Pull request sharing** on both. Grant **Read and act** only to machines you control.
 
 ## Linked pull requests and watching
 

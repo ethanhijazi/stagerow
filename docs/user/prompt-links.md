@@ -26,7 +26,7 @@ https://ethanhijazi.github.io/new?pr=owner/name/123&prompt=Fix%20the%20failing%2
 
 ## How links open
 
-Opening a link on `ethanhijazi.github.io` asks whether to use the desktop/mobile app, the current browser, or the download page (**Remember my choice** skips this next time). If links always open the app, clear **Remember my choice** on that page to be asked again. Reloading the page or going back to it doesn't open the app a second time; use the button on the page.
+Prompt links open in the desktop app. The web address part only identifies the link: no website is hosted there.
 
 - **No `repo`**: Opens a no-project draft on your last-used machine.
 - **`repo`**: Opens in your most recent project for that repo (or offers **Clone** / **Use without project**).
@@ -40,4 +40,4 @@ Stagerow strips invisible characters (such as zero-width and hidden tag characte
 
 ## Share a thread
 
-**Copy thread** copies a link (`https://ethanhijazi.github.io/threads/<environment>/<thread>`) that opens in Stagerow on desktop, web, or mobile and pastes into any composer as a thread chip. Only someone connected to the machine running that thread can view it.
+**Copy thread** copies a link (`https://ethanhijazi.github.io/threads/<environment>/<thread>`) that opens inside Stagerow and pastes into any composer as a thread chip. Only someone connected to the machine running that thread can view it.

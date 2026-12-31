@@ -40,13 +40,13 @@ Use `/usage-limits` for the current model. Pure API keys rarely report quotas. A
 
 ## Connect a CLIProxyAPI hub
 
-Open **Settings → Providers → Usage sources → Add source → CLIProxyAPI hub** (**Add usage source** on mobile), choose the environment, and enter the hub URL and management key. Pools Codex, Claude, and Grok accounts under **Usage → Limits** (including Codex **Use reset**). Configure the provider's endpoint to the same URL if you want threads to display that hub's limits.
+Open **Settings → Providers → Usage sources → Add source → CLIProxyAPI hub**, choose the environment, and enter the hub URL and management key. Pools Codex, Claude, and Grok accounts under **Usage → Limits** (including Codex **Use reset**). Configure the provider's endpoint to the same URL if you want threads to display that hub's limits.
 
 If Claude threads run through the hub, also [set it up to keep Claude's prompt cache](./providers-claude.md#openrouter-and-local-routers).
 
 ## Connect an HTTP quota source
 
-Open **Settings → Providers → Usage sources → Add source → HTTP quota source** (**Add usage source** on mobile) with a GET endpoint (and optional bearer token) returning:
+Open **Settings → Providers → Usage sources → Add source → HTTP quota source** with a GET endpoint (and optional bearer token) returning:
 
 ```json
 {

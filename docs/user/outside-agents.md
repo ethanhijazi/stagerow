@@ -4,7 +4,7 @@ To let another app control Stagerow, run **Use Stagerow in another app (MCP)** f
 
 **Access covers the environment.** A project ID selects a target without restricting access to it. Don't authorize a client that should only see one project.
 
-Enable [T3 Connect](./remote-access.md) for cloud assistants. Copy **MCP URL** in **Settings → Sharing & access** or run `stagerow mcp url` on the host. OAuth needs HTTPS or localhost.
+Cloud assistants need an HTTPS address they can reach, so set up [Tailscale HTTPS](./remote-access.md#tailscale-https) or your own proxy first. Copy **MCP URL** in **Settings → Sharing & access** or run `stagerow mcp url` on the host. OAuth needs HTTPS or localhost.
 
 ## CLI clients and ChatGPT
 
@@ -22,7 +22,7 @@ Enable [T3 Connect](./remote-access.md) for cloud assistants. Copy **MCP URL** i
 
 ## Approve access and permissions
 
-The first time an outside agent connects, approve its sign-in page (via your T3 Connect account, an already-authorized browser, or a one-time pairing code from **Settings → Sharing & access** / `stagerow auth pairing create`).
+The first time an outside agent connects, approve its sign-in page (via an already-authorized browser or a one-time pairing code from **Settings → Sharing & access** / `stagerow auth pairing create`).
 
 - **Read only**: Inspect projects, threads, providers, and models.
 - **Supervised → Full access**: Also launch, message, and stop threads up to the granted permission mode. Managing [workflow runs](./workflows.md) or using approval-skipping agent modes requires **Full access** (or your policy's maximum mode).

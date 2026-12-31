@@ -4,9 +4,9 @@ Press the microphone or `mod+shift+d` on web or desktop. **Stop** lets you revie
 
 ## Choose where audio goes
 
-Open **Settings → Voice → Transcribe with** (**Transcribe on** on mobile).
+Open **Settings → Voice → Transcribe with**.
 
-- **On device**. Mobile defaults to local recognition on iOS 26+ or Android 12+ with compatible Google speech services. Keep Android open. macOS 26+ desktop also offers Apple Speech.
+- **On device**. macOS 26+ desktop also offers Apple Speech.
 - **Connected environment**. Select the machine and download a model there. The host discards audio after transcription and won't silently switch hosts. M4A needs FFmpeg on the host's `PATH`.
 - **Cloud**. Configure a key or [secret](./secrets.md) on the environment. It forwards audio to OpenAI, Grok, OpenRouter or ElevenLabs.
 

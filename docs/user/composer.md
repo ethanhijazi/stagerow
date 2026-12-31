@@ -2,14 +2,14 @@
 
 ## Attach files
 
-Drag, paste or pick up to 100 files. Mobile also accepts shares from other apps. Uploads start immediately on the thread's machine. Wait for them to finish before sending or reloading.
+Drag, paste or pick up to 100 files. Uploads start immediately on the thread's machine. Wait for them to finish before sending or reloading.
 
 - Images allow 10 MiB each and 80 MiB total. Other files allow 50 MiB each, up to 2 GiB on web and desktop for local or direct LAN/Tailscale connections. Provider limits still apply. Most agents get a video path. [Antigravity](./providers-antigravity.md#skills-and-attachments) can send video to Gemini.
 - On local desktop, **Folder…** gives the agent a path without uploading.
-- When answering an agent's **question**, choose **Attach files**, paste an image or tap the mobile attachment button. Only custom answers support files. The 100-file limit covers the entire set of answers. The agent gets saved paths.
+- When answering an agent's **question**, choose **Attach files** or paste an image. Only custom answers support files. The 100-file limit covers the entire set of answers. The agent gets saved paths.
 - Messages allow 120,000 characters. Pastes of 32 KiB or more become files. `Cmd/Ctrl+Shift+V` pastes inline and **skips [secret detection](./secrets.md)**.
 
-Open a file chip to preview. **Unlock** uses the password on your device. Save a copy before the host file moves or disappears. Right-click media or long-press on mobile for save options. Pause a video for **Copy video frame**.
+Open a file chip to preview. **Unlock** uses the password on your device. Save a copy before the host file moves or disappears. Right-click media for save options. Pause a video for **Copy video frame**.
 
 ## Reference work
 
@@ -19,11 +19,11 @@ Open a file chip to preview. **Unlock** uses the password on your device. Save a
 
 ## Send while the agent is working
 
-Choose **Settings → Chat → Follow-up behavior → Queue** for the next turn or **Steer** to change the current one where supported. For the opposite action, press `Cmd/Ctrl+Enter` (add Shift if that's your send shortcut) or long-press Send on mobile.
+Choose **Settings → Chat → Follow-up behavior → Queue** for the next turn or **Steer** to change the current one where supported. For the opposite action, press `Cmd/Ctrl+Enter` (add Shift if that's your send shortcut).
 
-Find queued messages below the conversation or above the mobile composer. **Edit** preserves your draft. **Remove** cancels. **Send now** steers immediately, except for slash commands that must wait. On web and desktop, `Option/Alt+Up` at the start of the draft edits the newest queued message.
+Find queued messages below the conversation. **Edit** preserves your draft. **Remove** cancels. **Send now** steers immediately, except for slash commands that must wait. On web and desktop, `Option/Alt+Up` at the start of the draft edits the newest queued message.
 
-After a stop or restart, choose **Resume** in an empty composer to release paused messages. Mobile queues offline and resumes uploads on reconnect.
+After a stop or restart, choose **Resume** in an empty composer to release paused messages.
 
 ## Prompt stash
 
@@ -54,7 +54,7 @@ With Codex, Claude, and OpenCode 2.2.5+, send `/goal <criteria>` (for example, `
 
 Choose a default in **Settings → Threads** on web or desktop. A project's available default takes priority over the environment's. Without either, Stagerow tries your last selection. Add unlisted models in the provider’s **Models** section under **Settings → Providers** except for Antigravity.
 
-Use Tab or Right Arrow to accept a suggested prompt (space on mobile) or Escape to dismiss. Suggestions use your plan. Disable **Settings → Threads → Suggest next prompt** to stop requests.
+Use Tab or Right Arrow to accept a suggested prompt or Escape to dismiss. Suggestions use your plan. Disable **Settings → Threads → Suggest next prompt** to stop requests.
 
 ## Switch providers
 
@@ -62,7 +62,7 @@ When switching providers or resuming a fork without native history, repeat essen
 
 ## Activity log
 
-Expand a step to inspect commands and output or **Open diff**. Under **Settings → Chat → Tool calls in chat** (**Appearance** on mobile), hide successful calls or select **Zen** to hide intermediate messages too. Approvals, questions and errors remain visible.
+Expand a step to inspect commands and output or **Open diff**. Under **Settings → Chat → Tool calls in chat**, hide successful calls or select **Zen** to hide intermediate messages too. Approvals, questions and errors remain visible.
 
 On web and desktop, **Settings → Chat → Screen reader announcements** reads progress. **Screen reader window title** exposes thread and project names on shared screens.
 

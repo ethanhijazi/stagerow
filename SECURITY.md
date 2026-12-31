@@ -7,8 +7,7 @@ Please do not open a public issue for one.
 The rest of this file is for agents and maintainers auditing Stagerow or triaging
 reports. It defines who is trusted with what, which boundaries a real finding
 crosses, and what is intended. The reasoning behind each boundary lives in
-[environment auth](docs/internals/04_environment-auth.md),
-[T3 Connect](docs/internals/06_t3-connect.md), and
+[environment auth](docs/internals/04_environment-auth.md) and
 [remote environments](docs/internals/05_remote.md); read those before reporting
 in their area.
 
@@ -90,8 +89,7 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 - Plain HTTP on a LAN or tailnet. T3 Connect devices use it when they can reach
   the host on a private network, unless `T3CODE_HOST` keeps the server on
   loopback. DPoP protects their credentials there, not the traffic. `stagerow serve`
-  warns when advertising a non-loopback HTTP address. The iOS app allows
-  arbitrary loads so it can reach these addresses.
+  warns when advertising a non-loopback HTTP address.
 - `access-control-allow-origin: *` on the environment API. Auth is a bearer
   header, so the wildcard grants nothing a caller without a token lacks.
 - Rendered Markdown loads remote images and media from the host its author
@@ -121,8 +119,8 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
   requires, or has its values treated as anything but untrusted data. Tokens in
   or around the request remain covered by 6.
 - The machine owner's own configuration. Whoever sets a provider's launch
-  arguments, an environment variable, a binary path, or the endpoint or file T3
-  Code points at already holds the OS account, so a value weakening their own
+  arguments, an environment variable, a binary path, or the endpoint or file Stagerow
+  points at already holds the OS account, so a value weakening their own
   setup is their choice. It is a finding when a narrower principal can set it
   for them (a narrow client, an MCP client, an agent below full access,
   repository content), when [managed policy](docs/user/managed-policy.md) locks
@@ -148,7 +146,7 @@ revocation and ceilings hold, not what a full-scope session can do once issued.
 - Guest links: [`guest/GuestShareService.ts`](apps/server/src/guest/GuestShareService.ts)
 - Files and assets: [`workspace/WorkspaceFileSystem.ts`](apps/server/src/workspace/WorkspaceFileSystem.ts), [`assets/AssetAccess.ts`](apps/server/src/assets/AssetAccess.ts)
 - Managed policy: [`apps/server/src/policy`](apps/server/src/policy)
-- T3 Connect: [`cloud/CloudLink.ts`](apps/server/src/cloud/CloudLink.ts), [`cloud/CloudMintKeys.ts`](apps/server/src/cloud/CloudMintKeys.ts), [`EnvironmentConnector.ts`](infra/relay/src/environments/EnvironmentConnector.ts)
+- T3 Connect (inherited from T3 Code, switched off here: no relay is configured): [`cloud/CloudLink.ts`](apps/server/src/cloud/CloudLink.ts), [`cloud/CloudMintKeys.ts`](apps/server/src/cloud/CloudMintKeys.ts)
 - Desktop preview isolation: [`preview/WebviewPreferences.ts`](apps/desktop/src/preview/WebviewPreferences.ts)
 
 ## How to audit and triage

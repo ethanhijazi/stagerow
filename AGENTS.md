@@ -1,44 +1,27 @@
 # Stagerow
 
-Stagerow is a minimal GUI for coding agents. A Node WebSocket server connects web, desktop, and mobile clients to provider CLIs and SDKs.
+Stagerow plans a project, staffs it with the AI subscriptions you already pay for, and runs the work in order. A Node WebSocket server connects the web and desktop apps to coding agents such as Claude Code, Codex and Grok.
 
-You can think of Stagerow as an open source "bring-your-own-subscription" alternative to apps like Claude Desktop, Codex App, Cursor Glass and Conductor.
+It is an unofficial fork of [T3 Code](https://github.com/pingdotgg/t3code), which provides the chat, threads, Git and provider layers. Stagerow adds the **Studio**: Plan, Staff and Run.
 
-## What makes Stagerow special?
+## What to keep true
 
-We have over 500,000 users who love Stagerow. It's important we maintain the things they love as we continue to iterate on the product. Here's a brief list of the things we can never compromise on.
+- **Bring your own subscription.** No Stagerow account, no hosted service, no usage data collected.
+- **Fast.** Watch for large websocket payloads, CSS animations that keep the GPU busy, and long lists that are slow to render.
+- **Works remotely.** Anything new must work when the browser is on another computer, over a LAN or Tailscale.
+- **Web and desktop together.** Desktop is Electron around the web app. There is no phone app, but the web app must stay usable on a phone-sized screen.
+- **Easy to update from upstream.** Internal names such as `@t3tools/*`, the `t3` server package, `T3CODE_*` variables, `t3_*` tools and `t3.json` stay as they are, so upstream changes still merge. Do not rename them. User-facing text says Stagerow.
+- **Clearly unofficial.** Keep [LICENSE](LICENSE) and the T3 Code credit. See [TRADEMARK.md](TRADEMARK.md).
 
-### 1. Open at the core
+The code for T3 Connect, accounts and telemetry is still present but switched off, because removing it would make every upstream merge harder. Do not build on it or link to it.
 
-Stagerow is truly open. We share our roadmap, we share how we think about things, and of course we share all our code. A large number of our users run forks (our MIT license covers source code only, not Stagerow's trademarks or branding; see [TRADEMARK.md](TRADEMARK.md)). We work in the open, and should strive to stay that way.
+## How to work
 
-### 2. Performance without compromise
+Prefer ambitious ideas, simple systems and software that feels obvious. Understand the real constraint, then find the smallest model that makes the correct behavior unsurprising. Fight scope creep.
 
-Lots of apps have gotten bogged down with bad tech decisions and "slop". We have not, and we're proud of the performance of Stagerow. We regularly audit for performance regressions, often caused by sending too much data over websockets, css animations causing gpu spikes, lists being hard to render, and more. Make sure all changes are considerate of performance impact.
+These are good defaults, not hard rules. The developer's preferences override anything here. The developer does not write code by hand, so explain decisions and errors in plain English and give exact commands.
 
-### 3. Remote ready
-
-The architecture of Stagerow's websocket layer (`stagerow`) enables a lot of awesome remote features. These have become core to the product. Whether users are connecting directly over their local network, using Tailscale, or leaning in fully with T3 Connect (our tunnel solution, also in this repo), we need to make sure new features are properly supported.
-
-### 4. Multi-surface
-
-Stagerow has 3 key app surfaces: **web**, **desktop**, and **mobile**.
-
-**Web** is kind of two surfaces, as we have the public facing "ethanhijazi.github.io" as well as locally hosting the web app through the `stagerow` command. Both need to be supported by all new features where reasonable.
-
-**Desktop** is the main surface most users install first. It's a full Electron app that bundles the server runner as well. The desktop app can also be used as the host server, allowing remote connections from ethanhijazi.github.io or the mobile app.
-
-**Mobile** is a React Native app for both iOS and Android, available on the App Store and Google Play. The mobile app allows for connecting to any Stagerow server to control work remotely.
-
-## A note from Theo
-
-I like ambitious ideas, simple systems, and software that feels obvious. Do not preserve complexity just because it already exists. Do not introduce machinery because it looks architecturally impressive. Understand the real constraint, then fight for the smallest model that makes the correct behavior unsurprising.
-
-Channel both "measure twice, cut once" and "yagni". Fight scope creep. Try to honor the dev's intent in both a minimal and realistic fashion.
-
-The rest of this document is meant to help you navigate the codebase and make changes effectively. Think of these instructions less as "hard rules", more as "good defaults". The developer's preferences should be able to override anything here.
-
-Of note: Most Stagerow contributions will come from Stagerow itself, often controlled remotely. This means you should be careful about accessing data, killing dev servers, and other things that may damage the Stagerow instance that the contributor is using.
+Work often happens from inside Stagerow itself, so be careful with user data, running dev servers and anything else that could break the copy the developer is using.
 
 ## Protect the running app
 
@@ -46,7 +29,7 @@ Use your judgment on defaults. Get the developer’s approval before overriding 
 
 - Keep `~/.stagerow/userdata` read-only. Never serve from it, clean it up or symlink it into dev. Copy settings or secrets only when needed. Linked worktrees seed automatically from small databases.
 - For fresh history, stop the target dev server and check disk space first. Migration replaces the destination database with a filtered snapshot of `statev2.sqlite`. In a linked worktree, run `vp run migrate-dev-db`. In a plain clone or main checkout, run `vp run migrate-dev-db --base-dir .t3` then `vp run dev --home-dir .t3` from the repo root.
-- Keep servers, Metro and builds attached to your shell unless asked otherwise. Use the harness stop command (`vp` may leave children running). Never kill by name, path or pattern. Only kill a PID captured at launch or, on Linux, the owner of your port from `ss -H -ltnp` after verifying `/proc/<pid>/cwd` is your worktree.
+- Keep servers and builds attached to your shell unless asked otherwise. Use the harness stop command (`vp` may leave children running). Never kill by name, path or pattern. Only kill a PID captured at launch or, on Linux, the owner of your port from `ss -H -ltnp` after verifying `/proc/<pid>/cwd` is your worktree.
 - Bound ad hoc build, bundle and replay loops. On Linux use `systemd-run --user --scope --quiet --collect --slice-inherit -p MemoryMax=4G -p MemorySwapMax=0 -- timeout -k 10 300 <command>`. Where unavailable, cap item count and runtime. After exit 137, shrink the job before retrying.
 
 ## Working locally
@@ -59,12 +42,12 @@ Use your judgment on defaults. Get the developer’s approval before overriding 
 
 The most common defect here is fixing only the path you tested.
 
-- Ship user-visible changes together on web, desktop (Electron wraps web), `apps/mobile` and `apps/mobile-nitro`. Follow [client parity](docs/internals/18_client-parity.md). Only platform-specific work or a missing existing feature excuses an omission. Never defer a client on a new feature. Core shortcuts include iPad hardware keyboards on both mobile clients.
-- Check chat, Settings, command palette and keybindings. Every way in needs a way out and a way to see it (snooze, find snoozed threads, unsnooze). Check local, remote, relay and tunnel use across devices and environments.
+- Ship user-visible changes on web and desktop together (Electron wraps web), and check them at phone width.
+- Check chat, Settings, command palette and keybindings. Every way in needs a way out and a way to see it (snooze, find snoozed threads, unsnooze). Check local and remote use across devices and environments.
 - Decide support for each [provider adapter](docs/internals/03_providers.md). Gate behavior on capabilities and keep accounts separate by provider instance.
 - Put non-rendering client logic in `packages/client-runtime` even for one client. Search the runtime and every app for copies and fix them together.
 - Add each command field to both the wire schema in `packages/contracts` and the matching MCP input. Expose user commands through a shared service reachable by MCP and scheduled tasks.
-- [Translate UI changes](docs/internals/14_i18n.md). Run `vp run i18n:generate` in each affected app (`apps/web`, `apps/desktop`, or `apps/mobile` for both mobile clients). Translate the catalogs and run `vp run i18n:check` at the root. Marketing uses `apps/marketing/src/i18n`.
+- [Translate UI changes](docs/internals/14_i18n.md). Run `vp run i18n:generate` in each affected app (`apps/web` or `apps/desktop`). Translate the catalogs and run `vp run i18n:check` at the root.
 
 ## Taste
 
@@ -81,7 +64,7 @@ Consult the [internal docs](docs/README.md#internals) for unfamiliar constraints
 
 - Run `vp test run <files>` and `vp run check <paths>`. Omitting paths checks the entire workspace (~12 GB RAM). Plain `vp lint` and `vp check` fail on the `effecttsgo` plugin. Run Effect snippets from the owning package. Before pushing run `vp run check:changed`. Leave repo-wide checks to CI unless asked.
 - Prove every fix. Keep tests only for [realistic, consequential regressions](docs/internals/15_testing.md#what-to-test) missed by existing checks. Extend existing coverage at one layer. Avoid standalone test files for single fixes. Cosmetic polish needs captures only. Keep focused coverage for orchestration, persistence, auth, git safety and provider protocols. Drain async work without sleeps or polling. Use [browser tests](docs/internals/15_testing.md#web-browser-tests) only for behavior that needs a browser. For real-app proof see [Scenarios](docs/internals/15_testing.md#scenarios).
-- For visible changes the primary agent walks the integrated flow in a real client, inspects layout and interactions, and fixes rough edges. Use `test-t3-app` or `test-t3-mobile`. Subagents never launch dev servers. Run `vp run mobile:install <ios|android> [device-id]` before Metro. Use free Replay (dev) unless the behavior requires a real provider, then choose its cheapest suitable model.
+- For visible changes the primary agent walks the integrated flow in a real client, inspects layout and interactions, and fixes rough edges. Use `test-t3-app`. Subagents never launch dev servers. Use free Replay (dev) unless the behavior requires a real provider, then choose its cheapest suitable model.
 - Before changing model-facing instructions, MCP descriptions or schemas, or generated titles, read [evals/README.md](evals/README.md) and run the relevant evals. For behavior bugs add a case that fails before the fix and passes afterward.
 
 ## Pull requests

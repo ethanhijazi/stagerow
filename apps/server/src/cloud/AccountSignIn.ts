@@ -1,5 +1,5 @@
 // While T3 Connect is out, a device that renews its login shows a token from Stagerow's account service
-// (Clerk) to prove it is still signed in. See docs/internals/06_t3-connect.md.
+// (Clerk) to prove it is still signed in.
 import { clerkFrontendApiUrlFromPublishableKey } from "@t3tools/shared/relayAuth";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";

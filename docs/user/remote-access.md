@@ -1,40 +1,22 @@
 # Remote access
 
-On the host, [install and sign in to an agent](./install.md#providers) and keep the computer awake. Install the [mobile app](./install.md#mobile-app), use [ethanhijazi.github.io](https://ethanhijazi.github.io) or open Stagerow on another desktop.
+On the host, [install and sign in to an agent](./install.md#providers) and keep the computer awake. Then open Stagerow from another computer, or from a phone's browser. There is no phone app yet, but the web app works on a small screen.
 
-## T3 Connect
-
-1. On the host, sign in under **Settings → Sharing & access** and enable **T3 Connect**. On a server run `stagerow up` as your normal user, choose T3 Connect and follow the printed sign-in link on any device. Verify with `stagerow status`.
-2. Sign in to the same account on the other device. Check **Settings → Environments** for the host. If it fails, open [Details](./t3-connect-troubleshooting.md).
-3. Keep the desktop app open or install the [background service](./background-service.md) for unattended use. On Windows and Linux with a system tray, **Settings → Labs → Keep running in tray** lets you close the last window.
-
-### Add a machine without signing in on it
-
-Run `stagerow connect --for you@example.com` on the new host. **Verify the address first. Its owner can take control of this machine.** In your signed-in account menu → **T3 Connect**, compare the code with the terminal before choosing **Add machine**. Use `stagerow connect request status` or `stagerow connect request cancel`. Repeat if expired.
-
-Rename a host in **Settings → Environments** or run `stagerow environment name "Big Box"`.
-
-### Approve new devices
-
-By default any device signed into your account can connect. Enable **Require approval for new devices** in **Settings → Sharing & access**. Approve the code within ten minutes from an existing device or run `stagerow auth connect-device approve <code>` on the host.
-
-### More machines with T3 Chat
-
-Free T3 Connect accounts can link up to **3 host machines** (phones and browsers don't count). Link a paid T3 Chat account from your account menu → **T3 Chat → Link T3 Chat** to raise the limit to **10** (Pro) or **100** (Premier).
+Keep the desktop app open or install the [background service](./background-service.md) for unattended use. On Windows and Linux with a system tray, **Settings → Labs → Keep running in tray** lets you close the last window. Rename a host in **Settings → Environments** or run `stagerow environment name "Big Box"`.
 
 ## Pair over a LAN or private network
 
 No account required. Only use plain HTTP on a trusted network. **Keep pairing links and codes private.**
 
 1. On desktop enable **Settings → Sharing & access → Network access**, restart and create a one-time pairing link. On a CLI host use `stagerow up --lan` or `stagerow serve --lan` in the foreground, then `stagerow pair`.
-2. On the phone add an environment and choose **Scan QR code** or paste the link, then connect. On a computer open the pairing URL. For plain HTTP use the direct URL since [ethanhijazi.github.io](https://ethanhijazi.github.io) needs HTTPS.
+2. On the other computer or phone, open the pairing URL in the browser. In the desktop app you can paste it under **Settings → Environments → Add environment** instead.
 3. After 30 days of inactivity, pair again. For a lost link, [revoke it and any unknown sessions](#manage-or-revoke-access) before making another.
 
 ### Reach one machine several ways
 
-Desktop and mobile prefer direct LAN or Tailscale routes when reachable. **Even with T3 Connect, an automatic LAN route can use unencrypted HTTP.** On untrusted networks, turn off desktop **Network access** or [bind the background service to loopback](./background-service.md#local-network-access).
+Desktop prefers a direct LAN or Tailscale route when it can reach one. **A LAN route can use unencrypted HTTP.** On untrusted networks, turn off desktop **Network access** or [bind the background service to loopback](./background-service.md#local-network-access).
 
-On a trusted network, allow Stagerow through Windows Firewall if prompted. In **Settings → Environments**, use **Add route** or reorder routes. A route discovered through Connect still depends on that login. Choose **Pair directly** while connected for independent authentication. Signing out or switching accounts removes Connect routes from this device.
+On a trusted network, allow Stagerow through Windows Firewall if prompted. In **Settings → Environments**, use **Add route** or reorder routes.
 
 ### Tailscale HTTPS
 
@@ -56,7 +38,7 @@ Choose **Settings → Environments → Add environment → SSH** and enter a hos
 
 ## Browser on a remote environment
 
-On desktop use **Servers** or **Forwarded ports** in the command palette to forward a remote port to localhost. On mobile long-press a localhost link or choose **Open on this device**. Turning off **Settings → Sharing & access → Preview tunnel** on the host disables both. Streamed tabs still work.
+On desktop use **Servers** or **Forwarded ports** in the command palette to forward a remote port to localhost. Turning off **Settings → Sharing & access → Preview tunnel** on the host disables this. Streamed tabs still work.
 
 ### Browser host setup
 
@@ -74,7 +56,7 @@ Open a remote thread link to follow it read-only. Choose **Connect to interact**
 
 ### Continue a thread on another machine
 
-Update both machines. Finish or stop subagents. On an idle thread choose **Continue on another machine** from the menu (long-press on mobile), select the destination and confirm. Choose **Add project and move** to clone a missing project.
+Update both machines. Finish or stop subagents. On an idle thread choose **Continue on another machine** from the menu, select the destination and confirm. Choose **Add project and move** to clone a missing project.
 
 The original becomes read-only. Recent messages travel with the thread. Recreate scheduled tasks on the destination.
 
@@ -87,18 +69,6 @@ The original becomes read-only. Recent messages travel with the thread. Recreate
 
 In **Settings → Sharing & access** filter to the intended host first. Changes can affect every displayed environment. Revoke unused links and each session for a lost device. **Sign out all other clients** also ends unused pairing links and incoming machine links.
 
-Use `stagerow pair --scope orchestration:read` to limit access. Repeat `--scope` for additional permissions. Re-pair to change them. **Account → T3 Connect → Deregister** or `stagerow connect unlink` removes the host from Connect. Separately paired devices retain access.
+Use `stagerow pair --scope orchestration:read` to limit access. Repeat `--scope` for additional permissions. Re-pair to change them.
 
 For remote-only desktop use, disable **Settings → Environments → Local environment**.
-
-## Guest links
-
-Enable **Settings → Labs → Guest links** and T3 Connect on the online host. Choose **Share with guest** in the thread menu. The link works in one browser for 24 hours without sign-in.
-
-**Guests see messages, files, reasoning and command output.** They can't browse the workspace or answer approvals. Review each proposed message and attachment before choosing **Send** (runs with the thread's permissions) or **Dismiss**. Choose **Stop sharing** in the thread or **Settings → Sharing & access → Shared threads** to revoke.
-
-## Mobile notifications
-
-Sign in to Connect on the phone and each host. Direct pairing alone doesn't deliver push alerts. Enable **Settings → Sharing & access → Publish agent activity** on each host (shares titles, models and status with the relay) and **Settings → Notifications → Device Notifications** on the phone.
-
-Ordinary alerts are muted in the foreground. Android needs Google Play services. Reopen after a force-stop and check system **Agent alerts**. Enable **Live Activity Updates** on iOS, **Agent Live Updates** on Android 16+ or **Ongoing Agent Activity** on older Android.

@@ -39,9 +39,7 @@ boundary tests. Use PascalCase for shared fixtures and suites.
 - Keep multi-step specs and `[#NNNN]` regressions together in `stories/<Domain>.story.ts`.
 - Keep provider transcripts in `testkit/fixtures/` and suites in `replays/<Provider>.replay.test.ts`.
   [Testkit](../../apps/server/testkit) contains reusable infrastructure only. Never put tests there.
-- [CI](../../.github/workflows/ci.yml) runs the [wire and SQL benchmarks](../../apps/server/benchmarks).
-  [Thread Transfer Report](../../.github/workflows/thread-transfer-report.yml) posts results on PRs.
-  Run `vp run report:wire run --out /tmp/wire.json` for local wire checks.
+- [Wire and SQL benchmarks](../../apps/server/benchmarks) run with the server tests. Run `vp run report:wire run --out /tmp/wire.json` for local wire checks.
 
 ## Waiting for work
 
@@ -94,7 +92,7 @@ scenario job per checkout. If `ghdrop` fails, upload the local captures before p
 Exit codes are 0 for failure on base and success on head, 1 for inconclusive, 2 for setup
 or app failure and 3 for failure before the assertion.
 
-- One test per file. Use `WEB` from `./t3.ts` or `IOS` from `./t3-mobile.ts`. Seed with `t3.project`
+- One test per file. Use `WEB` from `./t3.ts`. Seed with `t3.project`
   and `t3.thread` before opening to bypass first-run setup. On web open the thread or settings path
   directly unless testing navigation.
 - Assert only the broken behavior with `expect`. Capture it with `app.screenshot("label")` for

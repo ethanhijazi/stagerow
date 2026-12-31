@@ -1,15 +1,8 @@
 # Updating Stagerow
 
-On web or desktop hover over **Update** in the sidebar to preview affected apps, servers and providers. Check active threads before confirming. Choose **Later** to postpone desktop restart.
+Stagerow has no published releases yet, so in-app updates of Stagerow itself find nothing to install. To update, pull the latest code and [build again](./install.md). Your data in `~/.stagerow` stays.
 
-Use **Settings → Environments** for a single server or **Settings → Providers → Update** for one agent. Running chats keep their CLI until the session ends. On mobile use **Update all** in either section and the app store for the app itself.
-
-## Switch between Stable and Nightly
-
-In the desktop app, change **Settings → About → Update track** to switch connected machines together.
-
-- Moving a background service to an older Stable release requires running `stagerow update --channel stable --allow-downgrade` on that host.
-- A switch is blocked if the machine's database has schema changes the target track doesn't support yet. macOS desktop apps must switch on that Mac.
+Use **Settings → Providers → Update** to update one agent. Running chats keep their CLI until the session ends.
 
 ## Continue threads after restarts
 
@@ -24,8 +17,6 @@ In the desktop app, change **Settings → About → Update track** to switch con
 | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
 | Background service / desktop server | Click **Update server** in **Settings → Environments** (desktop hosts relaunch automatically).                    |
 | Installed `stagerow` CLI            | Run `stagerow update <version>` on the host (then `stagerow service restart` if you declined the restart prompt). |
-| `npx` server                        | Stop the server and relaunch with `stagerow@<version>` and your usual flags.                                      |
-| Package manager (Nix, AUR)          | Update via your package manager.                                                                                  |
 
 Each server checks npm/Homebrew/pnpm using its own local registry and proxy settings.
 

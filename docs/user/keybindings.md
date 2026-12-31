@@ -14,13 +14,6 @@ On web and desktop, `F6` and `Shift+F6` cycle workspace or Settings areas. Add `
 
 Set **Settings → Chat → Send shortcut** for Enter. Shift+Enter inserts a newline. See [queueing and steering](./composer.md#send-while-the-agent-is-working).
 
-## Hardware keyboards on iPad and Android
-
-Mobile lets you change Return behavior. The web and desktop shortcut editor and F6 navigation are unavailable here.
-
-- **iPad**: `Cmd+1`–`Cmd+9` open the first nine visible threads. Hold `Cmd` to see each thread's number; the numbers stay put until you let go, even if new activity reorders the list. `Cmd+K` opens the command palette (prefix with `>` for actions only); `Cmd+Shift+H` cycles host on a new thread. `Cmd+Option+O` opens **Arrange threads**. `Return` sends (`Shift+Return` for newline; `Cmd+Return` for opposite follow-up). Change Return behavior in **Settings → Keyboard**.
-- **Android**: `Ctrl+1`–`Ctrl+9` open threads the same way, and holding `Ctrl` shows their numbers. `Ctrl+Alt+O` opens **Arrange threads**. Same composer Return behavior using `Ctrl` instead of `Cmd`. The on-screen keyboard's Return always inserts a newline.
-
 ## Edit the configuration file
 
 Keybindings are stored on the environment's machine at `~/.stagerow/userdata/keybindings.json` as a JSON array:

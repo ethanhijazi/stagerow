@@ -8,7 +8,7 @@ slug: index
 2. Open a folder and choose [New thread](./thread-sidebar.md#start-a-thread). For parallel work in a Git repo, choose **New worktree** to give each thread its own branch and files.
 3. Check the [permission mode](./permission-modes.md) before sending your request.
 
-To work from a [phone or browser](./remote-access.md), keep that computer awake. Each computer running your agents is an **environment**.
+To work from [another computer or a phone's browser](./remote-access.md), keep that computer awake. Each computer running your agents is an **environment**.
 
 ![Desktop, web, and phone clients connect to the Stagerow server on your host, which drives the coding agents installed there; agents talk directly to your provider](./images/how-it-works.svg)
 
@@ -63,11 +63,9 @@ To work from a [phone or browser](./remote-access.md), keep that computer awake.
 - [GitHub Copilot](./providers-copilot.md)
 - [ACP providers](./providers-acp.md)
 
-### Remote, mobile & integrations
+### Remote & integrations
 
-- [Remote access, guest links, mobile alerts and moving threads](./remote-access.md)
-- [T3 Connect troubleshooting](./t3-connect-troubleshooting.md)
-- [Home Screen widgets](./home-screen-widgets.md)
+- [Remote access and moving threads](./remote-access.md)
 - [Connect outside agents over MCP](./outside-agents.md)
 - [Secrets and headless 1Password](./secrets.md)
 
@@ -78,5 +76,5 @@ To work from a [phone or browser](./remote-access.md), keep that computer awake.
 - [Usage, pricing and limits](./usage.md)
 - [Diagnostics, power and issue triage](./diagnostics.md)
 - [CLI reference (`stagerow`)](./cli.md)
-- [Privacy, telemetry and crash reports](./telemetry.md)
+- [Privacy and diagnostics export](./telemetry.md)
 - [Managed policy](./managed-policy.md)

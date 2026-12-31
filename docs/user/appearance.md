@@ -1,6 +1,6 @@
 # Appearance and themes
 
-In **Settings → Appearance** choose light, dark or system mode and a theme for each. Mobile keeps separate themes and font settings. Android 12+ can use wallpaper colors with **Material You**.
+In **Settings → Appearance** choose light, dark or system mode and a theme for each.
 
 - Enable **Composer context** on web or desktop to keep branch controls after the first message.
 - Enable **Render math** for LaTeX in replies and Markdown previews. Escape literal dollar signs with `\$`.
@@ -9,8 +9,6 @@ In **Settings → Appearance** choose light, dark or system mode and a theme for
 ## Custom themes
 
 On web and desktop, choose **Create theme** in **Settings → Appearance** to edit a palette, import a Stagerow or VS Code theme, or export your theme as JSON. An imported VS Code theme also colors code with its syntax colors.
-
-On mobile, choose **Add theme** in **Settings → Appearance** to create a theme, or to add a Stagerow or VS Code theme from a file or copied JSON. It stays on that device. Custom CSS and syntax colors do not apply on mobile.
 
 ### Custom CSS
 
@@ -21,7 +19,7 @@ Open **Custom CSS** in the theme editor for styling beyond palette colors. Custo
 - External resource loading (`@import`, `image-set()`, and non-`data:`/`#id` `url()`) is blocked for security. Use a [background image](#background-image) for full-size images.
 - **Recovery**: If custom CSS hides something you need, run `stagerow theme set t3-chat` on the server or press `Cmd+Option+A` / `Ctrl+Alt+A` to switch themes.
 
-Ask a Full access agent to publish an environment theme or arrange sidebar rows. Change rows afterward under **Appearance** or **Thread rows** on mobile.
+Ask a Full access agent to publish an environment theme or arrange sidebar rows. Change rows afterward under **Appearance**.
 
 ## Environment themes
 

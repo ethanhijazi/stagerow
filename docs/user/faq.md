@@ -2,7 +2,7 @@
 
 ## What do I pay for?
 
-Stagerow is free. Use your existing Claude Code subscription or another [provider account](./install.md#providers). T3 Connect includes [three host machines](./remote-access.md#more-machines-with-t3-chat). A phone or browser controls a host and doesn't count toward this limit.
+Stagerow is free. Use your existing Claude Code subscription or another [provider account](./install.md#providers).
 
 ## Can I add a bunch of accounts for one provider?
 
@@ -14,12 +14,12 @@ See [Claude routers](./providers-claude.md#openrouter-and-local-routers) and [te
 
 ## Where does my code go?
 
-Your host runs the agent, which sends context to its provider. [T3 Connect](./remote-access.md) routes remote sessions through a Cloudflare tunnel when a direct route isn't available. Check [telemetry and mobile diagnostics](./telemetry.md) separately.
+Your host runs the agent, which sends context to its provider. Stagerow itself has no hosted service and [collects no usage data](./telemetry.md).
 
 ## Why is my provider missing?
 
-Check the CLI and sign-in on the host. Set its [Command](./install.md#providers) if the server uses a different `PATH`. For connection failures check [environment diagnostics](./t3-connect-troubleshooting.md).
+Check the CLI and sign-in on the host. Set its [Command](./install.md#providers) if the server uses a different `PATH`. For connection failures check [diagnostics](./diagnostics.md).
 
 ## Open source licenses
 
-Open **Settings → About → Legal → Open source licenses → View licenses** or **Settings → About Stagerow → Open source licenses** on mobile. The [MIT license](https://github.com/ethanhijazi/stagerow/blob/main/LICENSE) covers source code. Public forks need [their own branding](https://github.com/ethanhijazi/stagerow/blob/main/TRADEMARK.md).
+Open **Settings → About → Legal → Open source licenses → View licenses**. The [MIT license](https://github.com/ethanhijazi/stagerow/blob/main/LICENSE) covers source code. Public forks need [their own branding](https://github.com/ethanhijazi/stagerow/blob/main/TRADEMARK.md).

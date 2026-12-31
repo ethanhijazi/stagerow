@@ -1,70 +1,53 @@
 # Install Stagerow
 
-[Download the desktop app](https://github.com/ethanhijazi/stagerow/releases) or install the CLI below on the computer with your code. For local use, choose **Skip for now** at T3 Connect sign-in. On the Welcome page choose **Set up** for one [provider](#providers), install it if needed and sign in. Choose **Start**, open a folder and select [New thread](./thread-sidebar.md#start-a-thread).
-
-## Command line
-
-Install the `stagerow` command to `~/.local/bin`:
-
-```bash
-# macOS / Linux
-curl -fsSL https://raw.githubusercontent.com/ethanhijazi/stagerow/main/scripts/install.sh | sh
-```
-
-```powershell
-# Windows (PowerShell)
-irm https://raw.githubusercontent.com/ethanhijazi/stagerow/main/scripts/install.ps1 | iex
-```
-
-Set `T3CODE_CHANNEL=nightly` for nightly builds or `T3CODE_VERSION=<ver>` to pin a version. On macOS and Linux, if the desktop app already set up a newer `stagerow`, the script keeps it unless you set one of these. To try once without installing, run `stagerow@latest` (requires Node.js; always runs the latest stable release).
-
-Run `stagerow` to open the web app, `stagerow serve` for a headless server or [`stagerow up`](./remote-access.md) for remote access. If a server already owns this data directory, use `stagerow pair` to connect. See the [CLI reference](./cli.md).
-
-### Intel Macs
-
-Use the [desktop app](https://github.com/ethanhijazi/stagerow/releases). There is no standalone `stagerow` binary for Intel Macs. To run a server from source, [set up Node and Vite+](https://github.com/ethanhijazi/stagerow/blob/main/docs/operations/00_development.md#first-checkout), then run:
+Stagerow has no published downloads yet, so you build it from source on the computer that holds your code. You need [Git](https://git-scm.com/downloads), [Vite+](https://viteplus.dev/guide/) (it brings the right Node version) and, for the desktop app, [Rust](https://rustup.rs).
 
 ```sh
-git clone https://github.com/ethanhijazi/stagerow
-cd t3code && vp i && vp run build:desktop
-node apps/server/dist/bin.mjs
+curl -fsSL https://vite.plus | bash
+git clone https://github.com/ethanhijazi/stagerow.git
+cd stagerow
+vp i
 ```
+
+On Windows, install Vite+ with `irm https://vite.plus/ps1 | iex` and clone with `git clone -c core.longpaths=true`.
 
 ## Desktop app
 
-Choose your installer on the [download page](https://github.com/ethanhijazi/stagerow/releases) or install via a package manager:
+Build an installer for your computer. It lands in `release/`.
 
-| Platform                | Command                                                          |
-| ----------------------- | ---------------------------------------------------------------- |
-| macOS                   | `brew install --cask t3-code`                                    |
-| Windows                 | `winget install T3Tools.T3Code` or `scoop install extras/t3code` |
-| Debian / Ubuntu         | `sudo apt install ./T3-Code-*.deb`                               |
-| Arch Linux              | `yay -S t3code-bin` (or `yay -S t3code-nightly-bin`)             |
-| Nix (flakes, Nix 2.30+) | `nix profile add github:NixOS/nixpkgs/nixos-unstable#t3code`     |
+| Platform            | Command                         |
+| ------------------- | ------------------------------- |
+| Mac (Apple silicon) | `vp run dist:desktop:dmg:arm64` |
+| Mac (Intel)         | `vp run dist:desktop:dmg:x64`   |
+| Linux               | `vp run dist:desktop:linux`     |
+| Windows             | `vp run dist:desktop:win`       |
 
-If you haven't added the Extras bucket, run `scoop bucket add extras` before installing with Scoop.
+These builds are unsigned, so macOS may ask you to approve the app once under **System Settings → Privacy & Security**. The [development runbook](../operations/00_development.md#desktop-artifacts) lists the extra tools each platform needs.
 
-- **Ubuntu and Debian**: Install the `.deb` package. Stagerow asks for your password when it installs an update.
-- **Linux AppImage**: Make the file executable and run it directly (`chmod +x ./T3-Code-*.AppImage && ./T3-Code-*.AppImage`). Extracted copies cannot update themselves. If you already extracted the app, point your shortcut to the original AppImage. On Ubuntu or Debian, you can also install the `.deb` and use its launcher.
-- **Arch Linux**: Update AUR packages with your AUR helper (`yay -Syu`).
-- **NixOS / Home Manager**: Add `pkgs.t3code` to `environment.systemPackages` or `home.packages` (`t3code-desktop` launches the app; `stagerow` is included). Update via Nix rather than the in-app updater.
+To update, pull the latest code, run `vp i` and build again.
+
+## In the browser
+
+```sh
+vp run --filter t3 build
+node apps/server/dist/bin.mjs
+```
+
+This opens the web app. Add `serve` for a headless server. If a server already owns this data directory, use `pair` to connect. Everywhere the guides say `stagerow`, use `node apps/server/dist/bin.mjs` until you have the desktop app, which sets up the `stagerow` command for you. See the [CLI reference](./cli.md).
+
+## First run
+
+On the Welcome page choose **Set up** for one [provider](#providers), install it if needed and sign in. Choose **Start**, open a folder and select [New thread](./thread-sidebar.md#start-a-thread).
+
+Stagerow keeps its data in `~/.stagerow`. It does not read or change a T3 Code install on the same computer.
 
 ### The `stagerow` command
 
-The desktop app bundles `stagerow` and sets it up on first launch (manage anytime under **Settings → About → stagerow command**). Use **Add to PATH** if needed, then open a new terminal.
-
-- **Open a folder in the running desktop app**: Run `stagerow app` (or `stagerow app ../my-project`) from a terminal, or drag folders from your file manager onto the desktop sidebar.
+The desktop app bundles `stagerow` and sets it up on first launch (manage anytime under **Settings → About → stagerow command**). Use **Add to PATH** if needed, then open a new terminal. Run `stagerow app ../my-project` to open a folder in the running app.
 
 ### Windows Subsystem for Linux
 
-Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). Stagerow manages its own server runtime inside WSL automatically. With **WSL only** on, the `stagerow` command installs inside that distro, where it uses the same server and data as the app.
-
-## Mobile app
-
-Install from the [App Store](https://apps.apple.com/us/app/t3-code-remote-claude-more/id6787819824) or [Google Play](https://play.google.com/store/apps/details?id=app.stagerow) (QR codes are also in **Settings → About → Mobile app**). The mobile app connects to a server on another machine via [remote access](./remote-access.md).
-
-- Store builds work with both Stable and Nightly servers. Optional Android beta APKs are under [Android beta releases](https://github.com/ethanhijazi/stagerow/releases?q=android-beta-).
-- If the mobile app crashes on launch, open **Settings → Diagnostics** on the next launch to copy recent startup crash reports.
+Select a WSL distro in **Settings → Sharing & access** to run agents and projects inside WSL (install provider CLIs inside that distro). WSL needs a desktop build made with `--wsl-runtime`.
 
 ## Providers
 
