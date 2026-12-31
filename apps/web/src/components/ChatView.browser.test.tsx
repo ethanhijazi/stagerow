@@ -2049,7 +2049,7 @@ it("opens to the start screen, whose Create project and Open chat both work", as
     history.subscribe(() => (path = history.location.pathname));
   });
 
-  await userEvent.click(page.getByRole("button", { name: /^Create project/ }));
+  await userEvent.click(page.getByRole("main").getByRole("button", { name: /^Create project/ }));
   await expect.element(page.getByRole("dialog", { name: "Create a project" })).toBeVisible();
   await userEvent.keyboard("{Escape}");
   await userEvent.click(page.getByRole("button", { name: "Open chat" }));
