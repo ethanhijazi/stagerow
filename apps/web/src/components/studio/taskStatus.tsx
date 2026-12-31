@@ -12,7 +12,7 @@ import {
 
 import { useNowSecond } from "../../hooks/useNowSecond";
 
-export const TASK_STATUS: Record<
+const TASK_STATUS: Record<
   StagerowTaskStatus,
   { readonly label: string | Msg; readonly icon: LucideIcon; readonly className: string }
 > = {
@@ -35,6 +35,17 @@ export const TASK_STATUS: Record<
     className: "text-destructive-foreground",
   },
 };
+
+/** In a finished version nothing is waiting for the user or for other work any more. */
+export function taskStatusStyle(status: StagerowTaskStatus, finishedVersion: boolean) {
+  if (finishedVersion) {
+    if (status === "queued" || status === "waiting")
+      return { ...TASK_STATUS.waiting, label: msg("Not started") };
+    if (status === "awaiting_approval")
+      return { ...TASK_STATUS.awaiting_approval, label: msg("Never signed off") };
+  }
+  return TASK_STATUS[status];
+}
 
 function clock(ms: number): string {
   const seconds = Math.max(0, Math.floor(ms / 1000));

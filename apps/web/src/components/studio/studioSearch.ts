@@ -7,4 +7,6 @@ export interface StudioSearch {
   readonly project?: string | undefined;
   readonly view?: StudioView | undefined;
   readonly task?: string | undefined;
+  /** A finished version to look back at. Left out for the one being worked on. */
+  readonly version?: number | undefined;
 }

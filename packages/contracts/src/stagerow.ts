@@ -6,6 +6,8 @@ import {
   IsoDateTime,
   MessageId,
   NonNegativeInt,
+  PositiveInt,
+  ProjectId,
   ThreadId,
   TrimmedNonEmptyString,
 } from "./baseSchemas.ts";
@@ -17,6 +19,10 @@ import { RuntimeMode } from "./providerPolicy.ts";
 export const STAGEROW_DIRECTORY = ".stagerow";
 export const STAGEROW_MANIFEST_PATH = ".stagerow/manifest.json";
 export const STAGEROW_BOARD_PATH = ".stagerow/board.json";
+
+/** One file per finished version, so the board stays small however long the project goes on. */
+export const stagerowVersionPath = (version: number) =>
+  `${STAGEROW_DIRECTORY}/versions/${version}.json`;
 
 export const STAGEROW_MAX_TASKS = 40;
 
@@ -169,6 +175,42 @@ export const StagerowActivity = Schema.Struct({
 });
 export type StagerowActivity = typeof StagerowActivity.Type;
 
+/** Where a version's project files are kept in Git, or why they are not. */
+export const StagerowSnapshot = Schema.Union([
+  Schema.Struct({ saved: Schema.Literal(true), ref: TrimmedNonEmptyString }),
+  Schema.Struct({
+    saved: Schema.Literal(false),
+    reason: Schema.Literals(["no_git", "too_large", "submodules", "failed"]),
+  }),
+]);
+export type StagerowSnapshot = typeof StagerowSnapshot.Type;
+
+export const StagerowSnapshotInput = Schema.Struct({ projectId: ProjectId, version: PositiveInt });
+export type StagerowSnapshotInput = typeof StagerowSnapshotInput.Type;
+
+export const StagerowVersion = Schema.Struct({
+  number: PositiveInt,
+  /** What the user calls it. Null reads as "Version 1". */
+  name: Schema.NullOr(TrimmedNonEmptyString),
+  /** What the user asked for, in their words. Null where nobody kept them. */
+  request: Schema.NullOr(Schema.String),
+  startedAt: Schema.NullOr(IsoDateTime),
+  /** Null for the version being worked on, which is always the last. */
+  finishedAt: Schema.NullOr(IsoDateTime),
+  snapshot: Schema.NullOr(StagerowSnapshot),
+});
+export type StagerowVersion = typeof StagerowVersion.Type;
+
+/** What a project is on until it starts another, including one from before there were versions. */
+export const STAGEROW_FIRST_VERSION: StagerowVersion = {
+  number: 1,
+  name: null,
+  request: null,
+  startedAt: null,
+  finishedAt: null,
+  snapshot: null,
+};
+
 /** Everything the studio needs to redraw and resume a project. */
 export const StagerowBoard = Schema.Struct({
   version: Schema.Literal(1),
@@ -187,5 +229,17 @@ export const StagerowBoard = Schema.Struct({
   runtimeMode: RuntimeMode,
   run: Schema.NullOr(StagerowRun),
   activity: Schema.Array(StagerowActivity),
+  versions: Schema.Array(StagerowVersion).pipe(
+    Schema.withDecodingDefault(Effect.succeed([STAGEROW_FIRST_VERSION])),
+  ),
 });
 export type StagerowBoard = typeof StagerowBoard.Type;
+
+/** A finished version as it was left, at `stagerowVersionPath`. Never written again. */
+export const StagerowVersionRecord = Schema.Struct({
+  version: Schema.Literal(1),
+  number: PositiveInt,
+  board: StagerowBoard,
+  manifest: Schema.NullOr(StagerowManifest),
+});
+export type StagerowVersionRecord = typeof StagerowVersionRecord.Type;

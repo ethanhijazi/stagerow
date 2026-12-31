@@ -50,6 +50,11 @@ const fileRead = createEnvironmentRpcCommand(connectionAtomRuntime, {
   tag: WS_METHODS.projectsReadFile,
 });
 
+const snapshotSave = createEnvironmentRpcCommand(connectionAtomRuntime, {
+  label: "stagerow:snapshot-save",
+  tag: WS_METHODS.stagerowSaveSnapshot,
+});
+
 const QUIET = { reportFailure: false } as const;
 const isWriteFileError = Schema.is(ProjectWriteFileError);
 
@@ -227,6 +232,19 @@ export function createStudioPorts(
       return () => {
         for (const unsubscribe of unsubscribes) unsubscribe();
       };
+    },
+    saveSnapshot: async (version) => {
+      const result = await runAtomCommand(
+        appAtomRegistry,
+        snapshotSave,
+        { environmentId, input: { projectId: project.id, version } },
+        QUIET,
+      );
+      if (result._tag === "Success") return result.value;
+      if (isEnvironmentRpcUnavailable(squashAtomCommandFailure(result)))
+        throw new Error(atomCommandFailureMessage(result));
+      // Also what an older server says, which does not know how. The version itself still saves.
+      return { saved: false, reason: "failed" };
     },
     newId: randomUUID,
     now: () => new Date().toISOString(),

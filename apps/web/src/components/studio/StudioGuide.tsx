@@ -13,12 +13,16 @@ export interface StudioGuideProps {
   readonly view: keyof typeof STEP_NUMBER;
   /** Tasks nobody does yet. */
   readonly missing: number;
+  /** What the version on the board is called. */
+  readonly versionTitle: string;
+  /** The version that can start now that this one is done. */
+  readonly nextVersion: number | null;
   readonly onBack: () => void;
   /** Null while the step ends with something on the page itself, such as Plan it. */
   readonly onNext: (() => void) | null;
 }
 
-function useNextLabel({ step, view, missing }: StudioGuideProps) {
+function useNextLabel({ step, view, missing, nextVersion }: StudioGuideProps) {
   const gt = useGT();
   const blocked = view !== "plan" && step !== "connect" && missing > 0;
   const label =
@@ -31,6 +35,8 @@ function useNextLabel({ step, view, missing }: StudioGuideProps) {
       </>
     ) : step === "done" ? (
       <T>Next: Test</T>
+    ) : step === "test" ? (
+      gt`Start Version ${{ number: nextVersion ?? 2 }}`
     ) : view === "plan" ? (
       <T>Next: Staff</T>
     ) : (
@@ -56,10 +62,10 @@ export function StudioGuide({
   ...props
 }: StudioGuideProps & { readonly onLeave: () => void }) {
   const gt = useGT();
-  const { step, view, onBack, onNext } = props;
+  const { step, view, versionTitle, onBack, onNext } = props;
   const { label, hint } = useNextLabel(props);
   const number = STEP_NUMBER[view];
-  const { title, body } = useGuideText(step);
+  const { title, body } = useGuideText(step, versionTitle);
   const finished = step === "running" || step === "done" || step === "test";
   return (
     <section
@@ -139,7 +145,10 @@ export function StudioGuideFooter(props: StudioGuideProps) {
   );
 }
 
-function useGuideText(step: GuideStep): { readonly title: string; readonly body: ReactNode } {
+function useGuideText(
+  step: GuideStep,
+  versionTitle: string,
+): { readonly title: string; readonly body: ReactNode } {
   const gt = useGT();
   switch (step) {
     case "connect":
@@ -156,6 +165,16 @@ function useGuideText(step: GuideStep): { readonly title: string; readonly body:
           <T>
             Pick the model that will do the planning, describe what you want in your own words, then
             press Plan it.
+          </T>
+        ),
+      };
+    case "change":
+      return {
+        title: gt`Say what should change`,
+        body: (
+          <T>
+            Your project stays as it is and the team builds on it. Describe what to add, change or
+            fix, then press Plan it.
           </T>
         ),
       };
@@ -218,14 +237,17 @@ function useGuideText(step: GuideStep): { readonly title: string; readonly body:
       };
     case "done":
       return {
-        title: gt`Your team is done`,
+        title: gt`${{ version: versionTitle }} is ready`,
         body: <T>Open a task on the board to see what was made, or go on to Test to try it.</T>,
       };
     case "test":
       return {
         title: gt`Try what your team built`,
         body: (
-          <T>Stagerow builds the app and opens it, so you can use it like anyone else would.</T>
+          <>
+            <T>Stagerow builds the app and opens it, so you can use it like anyone else would.</T>{" "}
+            <T>When you want something changed or added, start the next version.</T>
+          </>
         ),
       };
   }

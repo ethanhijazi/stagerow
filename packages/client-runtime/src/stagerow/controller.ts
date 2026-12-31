@@ -6,10 +6,13 @@ import {
   StagerowBoard,
   StagerowManifest,
   type StagerowPlan,
+  type StagerowSnapshot,
   type StagerowTask,
   type StagerowTaskRun,
   stagerowOrchestratorThreadId,
   stagerowTaskThreadId,
+  StagerowVersionRecord,
+  stagerowVersionPath,
 } from "@t3tools/contracts/stagerow";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
@@ -21,6 +24,8 @@ import {
   approveTask,
   assignmentOf,
   beginLaunch,
+  canStartVersion,
+  currentVersion,
   followUpTask,
   isGated,
   isRunOpen,
@@ -31,7 +36,9 @@ import {
   setOrchestrator,
   settleTask,
   startRun,
+  startVersion,
   taskRunOf,
+  versionActivity,
 } from "./engine.ts";
 import {
   approveManifestEntry,
@@ -40,8 +47,15 @@ import {
   putManifestEntry,
 } from "./manifest.ts";
 import { parsePlan } from "./plan.ts";
-import { buildFixPrompt, changeRequestPrompt, orchestratorPrompt, taskPrompt } from "./prompts.ts";
+import {
+  buildFixPrompt,
+  changeRequestPrompt,
+  nextVersionPrompt,
+  orchestratorPrompt,
+  taskPrompt,
+} from "./prompts.ts";
 import { type ThreadResult, type ThreadResultSource, readThreadResult } from "./threadResult.ts";
+import { type PastVersion, parseVersionRecord, projectHistory } from "./versions.ts";
 
 export interface StagerowMessage {
   readonly threadId: ThreadId;
@@ -79,6 +93,8 @@ export interface StagerowPorts {
   readonly readThread: (threadId: ThreadId) => Promise<ThreadResultSource | null>;
   /** Calls back when a thread's phase or turn changes. */
   readonly watchThreads: (threadIds: ReadonlyArray<ThreadId>, onChange: () => void) => () => void;
+  /** Keeps the project's files for this version. Says why when they could not be kept. */
+  readonly saveSnapshot: (version: number) => Promise<StagerowSnapshot>;
   readonly newId: () => string;
   readonly now: () => string;
 }
@@ -89,7 +105,7 @@ export interface StagerowState {
   readonly manifest: StagerowManifest | null;
   /** The orchestrator's newest plan that could not be used. */
   readonly planIssues: ReadonlyArray<string>;
-  /** A newer plan waits for the open run to end. */
+  /** A newer plan can't go on the board while this one has a run, open or finished. */
   readonly planHeld: boolean;
   readonly error: string | null;
 }
@@ -99,6 +115,7 @@ const MAX_CONFLICTS = 8;
 
 const decodeBoard = Schema.decodeUnknownOption(Schema.fromJsonString(StagerowBoard));
 const encodeBoard = Schema.encodeSync(StagerowBoard);
+const encodeVersionRecord = Schema.encodeSync(StagerowVersionRecord);
 const decodeManifest = Schema.decodeUnknownOption(Schema.fromJsonString(StagerowManifest));
 const toJson = (value: unknown) => `${JSON.stringify(value, null, 2)}\n`;
 
@@ -380,7 +397,7 @@ export function createStagerowController(ports: StagerowPorts) {
     const readAt = JSON.stringify([
       orchestrator.threadId,
       ports.threadTurn(orchestrator.threadId),
-      isRunOpen(confirmed.board),
+      confirmed.board.run === null,
     ]);
     if (readAt === planReadAt) return;
     const source = await ports.readThread(orchestrator.threadId);
@@ -394,7 +411,7 @@ export function createStagerowController(ports: StagerowPorts) {
       if (parsed.kind === "none") continue;
       if (parsed.kind === "invalid") issues = parsed.issues;
       else if (orchestrator.appliedMessageId !== message.id) {
-        held = isRunOpen(confirmed.board);
+        held = confirmed.board.run !== null;
         if (!held)
           await change(
             applyPlan(parsed.plan, { threadId: orchestrator.threadId, messageId: message.id }),
@@ -483,6 +500,41 @@ export function createStagerowController(ports: StagerowPorts) {
     return done;
   };
 
+  /** The finished versions of `board`, oldest first, as their files have them. */
+  const readPastVersions = (board: StagerowBoard): Promise<ReadonlyArray<PastVersion>> =>
+    Promise.all(
+      board.versions
+        .filter((version) => version.finishedAt !== null)
+        .map(async (version) => {
+          const contents = await ports.readFile(stagerowVersionPath(version.number));
+          return { version, record: contents === null ? null : parseVersionRecord(contents) };
+        }),
+    );
+
+  /** A fresh orchestrator on the user's words and, after the first version, all that came before. */
+  const launchOrchestrator = async (
+    request: string,
+    modelSelection: ModelSelection,
+    version: number,
+    past: ReadonlyArray<PastVersion>,
+  ) => {
+    const threadId = stagerowOrchestratorThreadId(ports.newId());
+    const sent = await ports.launch({
+      threadId,
+      commandId: CommandId.make(ports.newId()),
+      messageId: MessageId.make(ports.newId()),
+      text:
+        past.length === 0
+          ? orchestratorPrompt(request)
+          : nextVersionPrompt({ request, version, history: projectHistory(past), notes: [] }),
+      modelSelection,
+      runtimeMode: confirmed.board.runtimeMode,
+      // oxlint-disable-next-line t3code/no-untranslated-copy -- a thread title, stored on the server
+      title: "Orchestrator",
+    });
+    return { threadId, sent };
+  };
+
   const planAndTask = (taskId: string) => {
     const { board } = confirmed;
     const task = board.plan?.tasks.find((candidate) => candidate.id === taskId);
@@ -502,18 +554,59 @@ export function createStagerowController(ports: StagerowPorts) {
     change,
     /** Opens a planning thread on the brief. */
     startPlanning: async (brief: string, modelSelection: ModelSelection): Promise<SendResult> => {
-      const threadId = stagerowOrchestratorThreadId(ports.newId());
-      const sent = await ports.launch({
-        threadId,
-        commandId: CommandId.make(ports.newId()),
-        messageId: MessageId.make(ports.newId()),
-        text: orchestratorPrompt(brief),
+      const { board } = confirmed;
+      const { threadId, sent } = await launchOrchestrator(
+        brief,
         modelSelection,
-        runtimeMode: confirmed.board.runtimeMode,
-        // oxlint-disable-next-line t3code/no-untranslated-copy -- a thread title, stored on the server
-        title: "Orchestrator",
-      });
-      if (sent.ok) await change(setOrchestrator(threadId, modelSelection));
+        currentVersion(board).number,
+        await readPastVersions(board),
+      );
+      if (sent.ok) await change(setOrchestrator(threadId, modelSelection, brief));
+      return sent;
+    },
+    /**
+     * Saves the version on the board as it is and opens a planning thread for the next one. Until
+     * that thread exists the board stays as it was, so a failure costs nothing.
+     */
+    startNextVersion: async (
+      request: string,
+      modelSelection: ModelSelection,
+    ): Promise<SendResult> => {
+      // Another window may have gone on with this version, or already left it.
+      await refresh();
+      const { board } = confirmed;
+      if (phase !== "ready" || !canStartVersion(board))
+        throw new Error("This version can't be finished yet. Look at the board and try again.");
+      const { number } = currentVersion(board);
+      const past = await readPastVersions(board);
+      const snapshot = await ports.saveSnapshot(number);
+      const record: StagerowVersionRecord = {
+        version: 1,
+        number,
+        board: { ...board, activity: versionActivity(board) },
+        manifest: (await readManifest()).parsed,
+      };
+      const path = stagerowVersionPath(number);
+      const contents = toJson(encodeVersionRecord(record));
+      // What an attempt that got no further left there.
+      const written = await ports.writeFile(path, contents, await ports.readFile(path));
+      if (written === "changed") throw new Error("Another window is saving this version.");
+      const { threadId, sent } = await launchOrchestrator(request, modelSelection, number + 1, [
+        ...past,
+        { version: currentVersion(board), record },
+      ]);
+      if (!sent.ok) return sent;
+      const started = await change(
+        startVersion({
+          from: number,
+          request,
+          threadId,
+          modelSelection,
+          snapshot,
+          now: ports.now(),
+        }),
+      );
+      if (!started) throw new Error("This version changed meanwhile. Look at the board first.");
       return sent;
     },
     messageOrchestrator: async (text: string): Promise<SendResult | null> => {

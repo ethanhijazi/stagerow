@@ -164,6 +164,7 @@ export const sameModel = (a: ModelSelection | null, b: ModelSelection): boolean 
 export type GuideStep =
   | "connect"
   | "describe"
+  | "change"
   | "planning"
   | "review"
   | "staff"
@@ -179,6 +180,8 @@ export function guideStep(input: {
   readonly board: StagerowBoard;
   /** The user is writing a brief, the first or a new one. */
   readonly briefing: boolean;
+  /** The version the brief or plan is for. */
+  readonly version: number;
   readonly noAgent: boolean;
 }): GuideStep {
   const { board, view } = input;
@@ -186,7 +189,13 @@ export function guideStep(input: {
   if (view === "run" && board.run !== null) return isRunOpen(board) ? "running" : "done";
   if (input.noAgent) return "connect";
   if (view === "plan")
-    return input.briefing ? "describe" : board.plan === null ? "planning" : "review";
+    return input.briefing
+      ? input.version > 1
+        ? "change"
+        : "describe"
+      : board.plan === null
+        ? "planning"
+        : "review";
   if (view === "staff") return "staff";
   return unassignedTasks(board).length > 0 ? "unstaffed" : "ready";
 }

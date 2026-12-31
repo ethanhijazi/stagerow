@@ -16,14 +16,13 @@ export function RunPanel({
   controller,
   environmentId,
   onOpenTask,
-  onTest,
 }: {
   readonly plan: StagerowPlan;
   readonly board: StagerowBoard;
-  readonly controller: StagerowController;
+  /** Null for a finished version, which nothing can change. */
+  readonly controller: StagerowController | null;
   readonly environmentId: EnvironmentId;
   readonly onOpenTask: (taskId: string) => void;
-  readonly onTest: () => void;
 }) {
   const gt = useGT();
   const { run } = board;
@@ -36,7 +35,7 @@ export function RunPanel({
         <h2 className="text-sm font-medium">
           {run.status === "completed" ? (
             <T>Run complete</T>
-          ) : run.status === "paused" ? (
+          ) : run.status === "paused" && controller ? (
             <T>Run paused</T>
           ) : (
             gt`${done} of ${total} done`
@@ -74,12 +73,7 @@ export function RunPanel({
           );
         })}
       </div>
-      {run.status === "completed" ? (
-        <Button onClick={onTest}>
-          <T>Test what was built</T>
-        </Button>
-      ) : null}
-      {run.status === "paused" ? (
+      {run.status === "paused" && controller ? (
         <p className="text-xs text-muted-foreground">
           <T>Agents already at work finish. Nothing new starts until you resume.</T>
         </p>
@@ -109,7 +103,7 @@ function Attention({
 }: {
   readonly task: StagerowTask;
   readonly board: StagerowBoard;
-  readonly controller: StagerowController;
+  readonly controller: StagerowController | null;
   readonly environmentId: EnvironmentId;
   readonly onOpen: () => void;
 }) {
@@ -126,6 +120,12 @@ function Attention({
         <p className="mt-0.5 text-xs text-muted-foreground">
           {needsAnswer ? (
             <T>The agent has a question for you.</T>
+          ) : controller === null ? (
+            state === "failed" ? (
+              <T>Failed in this version.</T>
+            ) : (
+              <T>Finished, but never signed off.</T>
+            )
           ) : state === "failed" ? (
             <T>Failed. What depends on it is on hold.</T>
           ) : (
@@ -134,7 +134,7 @@ function Attention({
         </p>
       </div>
       <div className="flex gap-1.5">
-        {state === "awaiting_approval" ? (
+        {state === "awaiting_approval" && controller ? (
           <Button
             size="xs"
             onClick={() =>

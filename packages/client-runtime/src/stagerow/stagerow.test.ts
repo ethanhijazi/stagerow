@@ -5,15 +5,25 @@ import {
   STAGEROW_MANIFEST_PATH,
   isStagerowAgentThreadId,
   type StagerowManifest,
+  stagerowVersionPath,
 } from "@t3tools/contracts/stagerow";
 import { describe, expect, it, vi } from "vite-plus/test";
 
 import { type StagerowPorts, createStagerowController } from "./controller.ts";
-import { assignModel, planStages, setGate, setPaused, taskStatus } from "./engine.ts";
+import {
+  assignModel,
+  currentVersion,
+  planStages,
+  renameVersion,
+  setGate,
+  setPaused,
+  taskStatus,
+} from "./engine.ts";
 import { parseTaskReport, workspacePath } from "./manifest.ts";
 import { unmarkedBoardThreads } from "./agentThreads.ts";
 import { parsePlan } from "./plan.ts";
 import type { ThreadResultSource } from "./threadResult.ts";
+import { parseVersionRecord, projectHistory } from "./versions.ts";
 
 const fence = (language: string, value: unknown) =>
   `\`\`\`${language}\n${JSON.stringify(value, null, 2)}\n\`\`\``;
@@ -149,6 +159,7 @@ function setup() {
       watchers.add(onChange);
       return () => watchers.delete(onChange);
     },
+    saveSnapshot: async (version) => (online(), { saved: true, ref: `refs/versions/${version}` }),
     newId: () => `id-${(ids += 1)}`,
     // oxlint-disable-next-line effecttsgo/global-date -- a counted clock
     now: () => new Date((clock += 1_000)).toISOString(),
@@ -164,6 +175,12 @@ function setup() {
       const thread = byTitle(title).at(-1);
       if (!thread) throw new Error(`No thread for ${title}`);
       Object.assign(thread, { status, reply: fence("stagerow-report", report) });
+      for (const notify of watchers) notify();
+    },
+    /** The orchestrator's answer, as a later message in its thread. */
+    answer: (plan: unknown) => {
+      const thread = byTitle("Orchestrator").at(-1);
+      Object.assign(thread ?? {}, { status: "completed", reply: fence("stagerow-plan", plan) });
       for (const notify of watchers) notify();
     },
     manifest: () => JSON.parse(files.get(STAGEROW_MANIFEST_PATH) ?? "null") as StagerowManifest,
@@ -314,6 +331,194 @@ describe("a run", () => {
     expect(world.titles()).not.toContain("Task vfx");
     await studio.change(setPaused(false));
     await vi.waitFor(() => expect(world.titles()).toContain("Task vfx"));
+  });
+});
+
+describe("versions", () => {
+  const model = { instanceId: ProviderInstanceId.make("codex"), model: "m" };
+
+  /** Version 1 with one task done and one failed. */
+  async function finished() {
+    const world = setup();
+    const studio = await world.plan();
+    await studio.start();
+    await vi.waitFor(() => expect(world.titles()).toContain("Task sfx"));
+    world.finish("Task models", {
+      summary: "Hero mesh",
+      files: ["hero.glb"],
+      interfaces: [{ name: "Hero.spawn()", description: "Puts the hero down" }],
+      decisions: ["One unit is a meter"],
+    });
+    world.finish("Task sfx", { status: "blocked", summary: "No microphone" });
+    await vi.waitFor(() => expect(world.titles()).toContain("Task vfx"));
+    await vi.waitFor(() => expect(statuses(studio).sfx).toBe("failed"));
+    return { world, studio };
+  }
+
+  it("reads a board from before versions as Version 1, with nothing lost", async () => {
+    const { world, studio } = await finished();
+    const { versions: _versions, ...old } = JSON.parse(world.files.get(STAGEROW_BOARD_PATH)!);
+    world.files.set(STAGEROW_BOARD_PATH, JSON.stringify(old));
+    await studio.refresh();
+    const { board } = studio.getState();
+    expect(board.versions).toMatchObject([{ number: 1, name: null, finishedAt: null }]);
+    expect(board.run?.tasks).toMatchObject({ models: { state: "done" }, sfx: { state: "failed" } });
+  });
+
+  it("starts the next one from a saved record and a fresh, informed orchestrator", async () => {
+    const { world, studio } = await finished();
+    // An agent is still at work, so nothing may be left behind.
+    await expect(studio.startNextVersion("Add a boss", model)).rejects.toThrow();
+    expect(world.files.has(stagerowVersionPath(1))).toBe(false);
+    world.finish("Task vfx", { summary: "Trails", files: ["trail.png"] });
+    await vi.waitFor(() => expect(statuses(studio).vfx).toBe("done"));
+    await studio.change(renameVersion(1, " First playable "));
+    const before = studio.getState().board;
+
+    expect(await studio.startNextVersion("Add a boss", model)).toEqual({ ok: true });
+    const { board } = studio.getState();
+    expect(board).toMatchObject({ plan: null, run: null, assignments: {}, gates: {} });
+    expect(board.versions).toMatchObject([
+      { number: 1, name: "First playable", request: "A game", snapshot: { saved: true } },
+      { number: 2, name: null, request: "Add a boss", finishedAt: null },
+    ]);
+    expect(board.versions[0]?.finishedAt).not.toBeNull();
+    const record = parseVersionRecord(world.files.get(stagerowVersionPath(1))!);
+    expect(record?.board.run).toEqual(before.run);
+    expect(record?.board.assignments).toEqual(before.assignments);
+    expect(record?.manifest?.tasks).toHaveLength(2);
+
+    expect(world.byTitle("Orchestrator")).toHaveLength(2);
+    const orchestrator = world.byTitle("Orchestrator")[1];
+    expect(isStagerowAgentThreadId(board.orchestrator!.threadId)).toBe(true);
+    // Opens on the user's words, then holds everything the first orchestrator knew.
+    expect(orchestrator?.text.startsWith("Add a boss\n")).toBe(true);
+    for (const known of [
+      'Version 1, "First playable"',
+      "The user asked for: A game",
+      "Hero mesh",
+      "hero.glb",
+      "trail.png",
+      "`Hero.spawn()`: Puts the hero down",
+      "One unit is a meter",
+      "Task sfx (`sfx`): failed: No microphone",
+      "Task integration (`integration`): never started",
+      "Look at the project's real files before you plan",
+      "That request is Version 2",
+    ])
+      expect(orchestrator?.text).toContain(known);
+
+    world.answer({ title: "Game", tasks: [task("boss")] });
+    await vi.waitFor(() => expect(studio.getState().board.plan?.tasks).toHaveLength(1));
+    await studio.change(assignModel(["boss"], model));
+    await studio.start();
+    await vi.waitFor(() => expect(world.titles()).toContain("Task boss"));
+    // The first version's work stays in what agents read, marked as older.
+    expect(world.byTitle("Task boss")[0]?.text).toContain("hero.glb");
+    expect(world.byTitle("Task boss")[0]?.text).toContain('"earlierVersion": true');
+    world.finish("Task boss", { summary: "Boss", files: ["boss.glb"] });
+    await vi.waitFor(() => expect(studio.getState().board.run?.status).toBe("completed"));
+    expect(world.manifest().tasks.map(({ taskId }) => taskId)).toEqual(["models", "vfx", "boss"]);
+
+    await studio.startNextVersion("Now a menu", model);
+    const third = world.byTitle("Orchestrator")[2]?.text;
+    for (const known of ["Hero mesh", "boss.glb", "The user asked for: Add a boss", "Version 3"])
+      expect(third).toContain(known);
+    const second = parseVersionRecord(world.files.get(stagerowVersionPath(2))!);
+    expect(second?.board.activity.map(({ taskId }) => taskId)).toEqual(["boss"]);
+  });
+
+  it("leaves the board alone when the new orchestrator can't start or another window was first", async () => {
+    const { world, studio } = await finished();
+    world.finish("Task vfx", { summary: "Trails", files: [] });
+    await vi.waitFor(() => expect(statuses(studio).vfx).toBe("done"));
+    const broken = createStagerowController({
+      ...world.ports,
+      launch: async () => ({ ok: false, retry: false, error: "signed out" }),
+    });
+    expect(await broken.startNextVersion("Add a boss", model)).toMatchObject({ ok: false });
+    expect(currentVersion(broken.getState().board).number).toBe(1);
+    expect(broken.getState().board.run).not.toBeNull();
+    broken.dispose();
+
+    await createStagerowController(world.ports).startNextVersion("Add a boss", model);
+    await expect(studio.startNextVersion("Add a shop", model)).rejects.toThrow();
+    await studio.refresh();
+    expect(studio.getState().board.versions.map(({ request }) => request)).toEqual([
+      "A game",
+      "Add a boss",
+    ]);
+  });
+
+  it("keeps a finished plan when its orchestrator sends another", async () => {
+    const world = setup();
+    const studio = await world.plan();
+    await studio.change((board) => ({
+      ...board,
+      run: { id: "r", status: "completed", startedAt: "", endedAt: "", tasks: {} },
+    }));
+    world.answer({ title: "Another", tasks: [task("other")] });
+    // The same thread and turn, so a new window is what reads it again.
+    const next = createStagerowController({
+      ...world.ports,
+      readThread: async (id) => {
+        const source = await world.ports.readThread(id);
+        return (
+          source && {
+            ...source,
+            messages: source.messages.map((message) => ({ ...message, id: MessageId.make("new") })),
+          }
+        );
+      },
+    });
+    await next.refresh();
+    await vi.waitFor(() => expect(next.getState().planHeld).toBe(true));
+    expect(next.getState().board.plan?.title).toBe("Game");
+  });
+
+  it("stays a readable size however long the project gets", async () => {
+    const { world, studio } = await finished();
+    world.finish("Task vfx", { summary: "Trails", files: [] });
+    await vi.waitFor(() => expect(statuses(studio).vfx).toBe("done"));
+    await studio.startNextVersion("Add a boss", model);
+    const version = studio.getState().board.versions[0]!;
+    const record = parseVersionRecord(world.files.get(stagerowVersionPath(1))!)!;
+    const long = "word ".repeat(2_000);
+    const big = {
+      ...record,
+      board: {
+        ...record.board,
+        plan: {
+          ...record.board.plan!,
+          tasks: Array.from({ length: 40 }, (_, n) => ({
+            ...record.board.plan!.tasks[0]!,
+            id: `models-${n}` as never,
+          })),
+        },
+      },
+      manifest: {
+        ...record.manifest!,
+        tasks: Array.from({ length: 40 }, (_, n) => ({
+          ...record.manifest!.tasks[0]!,
+          taskId: `models-${n}` as never,
+          summary: long,
+          files: Array.from({ length: 500 }, (_, file) => `assets/${n}/${file}.png`),
+          decisions: [long, long],
+        })),
+      },
+    };
+    const past = Array.from({ length: 30 }, (_, n) => ({
+      version: { ...version, number: n + 1, name: null },
+      record: big,
+    }));
+    const history = projectHistory([
+      ...past,
+      { version: { ...version, number: 31 }, record: null },
+    ]);
+    expect(history.length).toBeLessThan(40_000);
+    expect(projectHistory(past).length).toBeLessThan(40_000);
+    expect(history).toContain(stagerowVersionPath(1));
+    expect(history).toContain("record can't be read");
   });
 });
 

@@ -2,7 +2,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedThreadRef } from "@t3tools/contracts/environment";
 import { useNavigate } from "@tanstack/react-router";
 import { useGT } from "gt-react";
-import { useEffect, useEffectEvent } from "react";
+import { type ReactNode, useEffect, useEffectEvent } from "react";
 
 import { ComposerHandleContext } from "../../composerHandleContext";
 import type { SideChatParentPanel } from "../../lib/sideChatPane";
@@ -43,10 +43,13 @@ function useOpenThreadPage(): (
 export default function WorkflowThreadPane({
   viaEnvironmentId,
   threadRef,
+  closedNote,
 }: {
   /** The environment running the workflow. */
   readonly viaEnvironmentId: EnvironmentId;
   readonly threadRef: ScopedThreadRef;
+  /** Shown instead of the composer, for a thread that is only there to read. */
+  readonly closedNote?: ReactNode;
 }) {
   const threadOpen = useWorkflowThreadOpen(viaEnvironmentId, threadRef.environmentId);
   if (threadOpen.open === "linked" && threadOpen.label !== null) {
@@ -58,10 +61,16 @@ export default function WorkflowThreadPane({
     });
     return <LinkedThread key={surface.id} panelRef={null} surface={surface} visible />;
   }
-  return <ConnectedWorkflowThreadPane threadRef={threadRef} />;
+  return <ConnectedWorkflowThreadPane threadRef={threadRef} closedNote={closedNote} />;
 }
 
-function ConnectedWorkflowThreadPane({ threadRef }: { readonly threadRef: ScopedThreadRef }) {
+function ConnectedWorkflowThreadPane({
+  threadRef,
+  closedNote,
+}: {
+  readonly threadRef: ScopedThreadRef;
+  readonly closedNote: ReactNode;
+}) {
   const gt = useGT();
   const openThreadPage = useOpenThreadPage();
   const shell = useQuietThreadShell(threadRef);
@@ -81,6 +90,7 @@ function ConnectedWorkflowThreadPane({ threadRef }: { readonly threadRef: Scoped
     hostRef: threadRef,
     openToolDiff: openFull,
     runShellCommand: openFull,
+    closedNote,
   };
   // So does the side panel: a subagent or folder opened in it would stay out of sight here.
   const showPanel = useEffectEvent(openFull);

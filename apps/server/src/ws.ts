@@ -288,6 +288,7 @@ import { terminalOutputStream, withOutputWindow } from "./terminal/OutputProtoco
 import { withSocketHeartbeat } from "./socketHeartbeat.ts";
 import * as ServerBrowser from "./preview/ServerBrowser.ts";
 import * as AppTestService from "./appTest/AppTestService.ts";
+import * as VersionSnapshots from "./stagerow/VersionSnapshots.ts";
 import * as DeviceService from "./device/DeviceService.ts";
 import { remoteSshDeviceHosts } from "./device/localSshDeviceHost.ts";
 import * as PreviewManager from "./preview/Manager.ts";
@@ -3516,6 +3517,7 @@ const layerWsRpc = (
               onSuccess: (project) => project.workspaceRoot,
             }),
           );
+        const versionSnapshots = yield* VersionSnapshots.VersionSnapshots;
         const orchestrationEngine = yield* Orchestrator.OrchestratorV2;
         const random = yield* SecureRandom.SecureRandom;
         const serverCommandId = (tag: string) =>
@@ -5147,6 +5149,11 @@ const layerWsRpc = (
             appTestRoot(input).pipe(Effect.flatMap(appTests.start)),
           [WS_METHODS.appTestCancel]: (input) =>
             appTestRoot(input).pipe(Effect.flatMap(appTests.cancel)),
+          [WS_METHODS.stagerowSaveSnapshot]: (input) =>
+            appTestRoot(input).pipe(
+              Effect.flatMap((root) => versionSnapshots.save(root, input)),
+              Effect.orElseSucceed(() => ({ saved: false as const, reason: "failed" as const })),
+            ),
           [WS_METHODS.subscribeAppTest]: (input) =>
             Stream.unwrap(appTestRoot(input).pipe(Effect.map(appTests.watch))),
           [WS_METHODS.previewStopLocalServer]: (input) => portDiscovery.stopServer(input),

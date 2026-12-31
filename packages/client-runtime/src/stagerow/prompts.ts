@@ -1,24 +1,17 @@
 /* oxlint-disable t3code/no-untranslated-copy -- agent prompts stay English */
 import type { StagerowManifest, StagerowPlan, StagerowTask } from "@t3tools/contracts/stagerow";
-import { STAGEROW_MANIFEST_PATH, STAGEROW_MAX_TASKS } from "@t3tools/contracts/stagerow";
+import {
+  STAGEROW_DIRECTORY,
+  STAGEROW_MANIFEST_PATH,
+  STAGEROW_MAX_TASKS,
+} from "@t3tools/contracts/stagerow";
 
-/** The brief comes first so the planning chat opens on the user's words. */
-export function orchestratorPrompt(brief: string): string {
-  return `${brief.trim()}
-
----
-
-You are the Orchestrator of a Stagerow studio. Plan the project above as a set of tasks that separate AI agents will carry out, each in its own conversation, all in this same workspace. Plan only: do not create, edit or delete files. Look through the workspace first when it already has work in it, and read \`${STAGEROW_MANIFEST_PATH}\` if it exists, which records what earlier agents made.
-
-How to plan:
-- Give each discipline its own task (for a game: 3D modeling, SFX, VFX, backend, UI frontend, world creation, integration). Use between 3 and 12 tasks unless the project calls for more, and never more than ${STAGEROW_MAX_TASKS}.
-- Agents never see this conversation or each other's. Each description must stand alone: the goal, constraints, style, file locations and naming, and what "done" means.
+const PLANNING_RULES = `- Agents never see this conversation or each other's. Each description must stand alone: the goal, constraints, style, file locations and naming, and what "done" means.
 - Tasks with no dependency between them run at the same time in the same folder. Give each its own directory and never let two of them own the same file.
 - Add a dependency only when a task needs another's output. Dependencies must not form a loop. Finish with an integration task when separate parts must come together.
-- Set \`approvalGate\` to true only where a person should review the result before dependent work builds on it.
-- If the brief leaves out something that would change the plan, ask at most three short questions first. Otherwise choose sensibly and say what you assumed.
+- Set \`approvalGate\` to true only where a person should review the result before dependent work builds on it.`;
 
-When the plan is ready, summarize it in a few sentences and end with one fenced block tagged \`stagerow-plan\` holding JSON of exactly this shape:
+const PLAN_FORMAT = `When the plan is ready, summarize it in a few sentences and end with one fenced block tagged \`stagerow-plan\` holding JSON of exactly this shape:
 
 \`\`\`stagerow-plan
 {
@@ -40,6 +33,63 @@ When the plan is ready, summarize it in a few sentences and end with one fenced 
 \`\`\`
 
 The board is drawn from that block. Whenever the plan changes, send the whole block again and keep the ids of tasks that stay.`;
+
+/** The brief comes first so the planning chat opens on the user's words. */
+export function orchestratorPrompt(brief: string): string {
+  return `${brief.trim()}
+
+---
+
+You are the Orchestrator of a Stagerow studio. Plan the project above as a set of tasks that separate AI agents will carry out, each in its own conversation, all in this same workspace. Plan only: do not create, edit or delete files. Look through the workspace first when it already has work in it, and read \`${STAGEROW_MANIFEST_PATH}\` if it exists, which records what earlier agents made.
+
+How to plan:
+- Give each discipline its own task (for a game: 3D modeling, SFX, VFX, backend, UI frontend, world creation, integration). Use between 3 and 12 tasks unless the project calls for more, and never more than ${STAGEROW_MAX_TASKS}.
+${PLANNING_RULES}
+- If the brief leaves out something that would change the plan, ask at most three short questions first. Otherwise choose sensibly and say what you assumed.
+
+${PLAN_FORMAT}`;
+}
+
+/** For the fresh orchestrator of every version after the first. The user's words come first here too. */
+export function nextVersionPrompt(input: {
+  readonly request: string;
+  readonly version: number;
+  /** What `projectHistory` says of the versions before. */
+  readonly history: string;
+  /** What the user pinned for the orchestrator to know, in their words. */
+  readonly notes: ReadonlyArray<string>;
+}): string {
+  const { version } = input;
+  return `${input.request.trim()}
+
+---
+
+You are the Orchestrator of a Stagerow studio. This project already exists: a team of AI agents built what is in this workspace, and the user has just asked for the above. That request is Version ${version}. Plan it as a set of tasks that separate AI agents will carry out, each in its own conversation, all in this same workspace. Plan only: do not create, edit or delete files.
+
+Look at the project's real files before you plan. The record at the end says what earlier agents reported, and the user or an agent may have changed things since. Where the two differ, the files are right. For more than the record says, read \`${STAGEROW_MANIFEST_PATH}\` and the earlier versions in full under \`${STAGEROW_DIRECTORY}/versions/\`.
+
+How to plan:
+- Plan only what Version ${version} adds or changes. Never plan finished work again, and leave alone what the request does not touch.
+- Use as few tasks as the change needs. One is fine for a small change. Never use more than ${STAGEROW_MAX_TASKS}.
+- Say in each description which existing files the task builds on, what must keep working, and which interfaces and decisions from the record it has to respect. Agents do not know what earlier versions were for.
+- Work listed as failed or unfinished is not part of this version unless the request needs it. When you leave some out, tell the user in a sentence.
+${PLANNING_RULES}
+- Give new tasks ids that no task in the record has. Keep the project's own name as the plan's title, and say in its summary what Version ${version} changes.
+- If the request leaves out something that would change the plan, ask at most three short questions first. Otherwise choose sensibly and say what you assumed.
+
+${PLAN_FORMAT}
+${
+  input.notes.length === 0
+    ? ""
+    : `
+# Notes from the user
+
+${bullets(input.notes)}
+`
+}
+# Record of the project so far
+
+${input.history}`;
 }
 
 export function planFixPrompt(issues: ReadonlyArray<string>): string {
@@ -65,23 +115,45 @@ const REPORT_INSTRUCTIONS = `When you finish, end your last message with one fen
 If you cannot finish, use "status": "blocked" and say in "summary" what is missing.`;
 
 const PROMPT_FILES_PER_TASK = 60;
+const EARLIER_FILES_PER_TASK = 12;
+const EARLIER_SUMMARY_LENGTH = 300;
+const MAX_EARLIER_TASKS = 40;
 
-/** The manifest as agents read it, with long file lists cut so one task cannot fill the prompt. */
-function manifestForPrompt(manifest: StagerowManifest): string {
+/**
+ * The manifest as agents read it. Long file lists are cut so one task cannot fill the prompt, and
+ * what earlier plans made is kept short so a project's age cannot either.
+ */
+function manifestForPrompt(manifest: StagerowManifest, plan: StagerowPlan): string {
+  const isEarlier = ({ taskId }: { readonly taskId: string }) =>
+    !plan.tasks.some((task) => task.id === taskId);
+  const earlier = manifest.tasks.filter(isEarlier);
+  const forgotten = new Set(earlier.slice(0, -MAX_EARLIER_TASKS));
   return JSON.stringify(
     {
       project: manifest.project,
       summary: manifest.summary,
-      tasks: manifest.tasks.map(({ files, reported: _reported, ...entry }) => ({
-        ...entry,
-        files:
-          files.length <= PROMPT_FILES_PER_TASK
-            ? files
-            : [
-                ...files.slice(0, PROMPT_FILES_PER_TASK),
-                `…and ${files.length - PROMPT_FILES_PER_TASK} more, listed in ${STAGEROW_MANIFEST_PATH}`,
-              ],
-      })),
+      ...(forgotten.size === 0
+        ? {}
+        : { note: `${forgotten.size} older tasks are only in ${STAGEROW_MANIFEST_PATH}` }),
+      tasks: manifest.tasks
+        .filter((entry) => !forgotten.has(entry))
+        .map(({ files, reported: _reported, ...entry }) => {
+          const old = isEarlier(entry);
+          const limit = old ? EARLIER_FILES_PER_TASK : PROMPT_FILES_PER_TASK;
+          return {
+            ...entry,
+            ...(old
+              ? { earlierVersion: true, summary: entry.summary.slice(0, EARLIER_SUMMARY_LENGTH) }
+              : {}),
+            files:
+              files.length <= limit
+                ? files
+                : [
+                    ...files.slice(0, limit),
+                    `…and ${files.length - limit} more, listed in ${STAGEROW_MANIFEST_PATH}`,
+                  ],
+          };
+        }),
     },
     null,
     2,
@@ -98,6 +170,9 @@ export function taskPrompt(
   const titleOf = (id: string) => plan.tasks.find((other) => other.id === id)?.title ?? id;
   // Any task with no dependency path to this one can be writing in the folder at the same time.
   const others = plan.tasks.filter((other) => other.id !== task.id);
+  const buildsOnEarlier = manifest.tasks.some(
+    ({ taskId }) => !plan.tasks.some((other) => other.id === taskId),
+  );
   return [
     `You are the ${task.department} agent on "${plan.title}". ${plan.summary}`.trim(),
     `# Your task: ${task.title}\n\n${task.description}`,
@@ -111,7 +186,7 @@ export function taskPrompt(
     others.length === 0
       ? null
       : `## The rest of the team\n\nOther agents may be working in this folder right now. Stay within your own task and leave their files alone unless your task is to combine them.\n\n${bullets(others.map((other) => `${other.department}: ${other.title}`))}`,
-    `## Project manifest\n\nWhat finished tasks produced. Trust it for paths, names and interfaces. Stagerow keeps \`${STAGEROW_MANIFEST_PATH}\` up to date, so do not edit anything in \`.stagerow/\`.\n\n\`\`\`json\n${manifestForPrompt(manifest)}\n\`\`\``,
+    `## Project manifest\n\nWhat finished tasks produced. Trust it for paths, names and interfaces. Stagerow keeps \`${STAGEROW_MANIFEST_PATH}\` up to date, so do not edit anything in \`.stagerow/\`.${buildsOnEarlier ? " Tasks marked `earlierVersion` were done before this plan and their files may have changed since, so check those before you build on them." : ""}\n\n\`\`\`json\n${manifestForPrompt(manifest, plan)}\n\`\`\``,
     `## Reporting back\n\n${REPORT_INSTRUCTIONS}`,
   ]
     .filter((section) => section !== null)

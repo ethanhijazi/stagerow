@@ -10,6 +10,7 @@ import type { SideThreadOpenTarget } from "@t3tools/contracts/settings";
 import type { ToolCallDiffTarget } from "../diffPanelStore";
 import type { LinkedThreadTarget } from "@t3tools/client-runtime/linked-thread";
 import type { useNavigate } from "@tanstack/react-router";
+import type { ReactNode } from "react";
 
 import { getClientSettings } from "../hooks/useSettings";
 import { linkedThreadRouteParams } from "../linkedThreadSurface";
@@ -32,6 +33,8 @@ export interface SideChatParentPanel {
   readonly hostRef: ScopedThreadRef;
   readonly openToolDiff: (target: ToolCallDiffTarget) => void;
   readonly runShellCommand: (command: string) => void;
+  /** Stands where the composer would, on a chat that only shows what was said. */
+  readonly closedNote?: ReactNode;
 }
 
 /**

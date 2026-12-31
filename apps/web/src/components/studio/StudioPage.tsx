@@ -8,7 +8,9 @@ import {
 } from "@dnd-kit/core";
 import {
   assignModel,
+  canStartVersion,
   closeRun,
+  currentVersion,
   isRunOpen,
   isTaskActive,
   setPaused,
@@ -48,12 +50,14 @@ import { Toggle, ToggleGroup } from "../ui/toggle-group";
 import { WorkspaceBreadcrumb, WorkspaceBreadcrumbItem } from "../WorkspaceBreadcrumb";
 import { WorkspacePageHeader } from "../WorkspacePageHeader";
 import { DraggedModel, ModelDock } from "./ModelDock";
+import { PastVersion } from "./PastVersion";
 import { PlanBrief, PlanChat } from "./PlanPane";
 import { RunPanel } from "./RunPanel";
 import { guideStep } from "./studio.logic";
 import { StudioBoard } from "./StudioBoard";
 import { StudioGuide, StudioGuideFooter, type StudioGuideProps } from "./StudioGuide";
 import type { StudioSearch, StudioView } from "./studioSearch";
+import { useVersionTitle, VersionMenu, VersionReady } from "./StudioVersions";
 import { applyChange, shownStudioProject, studioFor, studioKey, useStudioState } from "./studios";
 import { TaskDrawer } from "./TaskDrawer";
 import { TestPane } from "./TestPane";
@@ -173,7 +177,9 @@ function Studio({
   const [controller] = useState(() => studioFor(project));
   const state = useStudioState(controller);
   const guided = useWalkthrough(studioKey(project));
-  const [composing, setComposing] = useState(false);
+  const titleOf = useVersionTitle();
+  /** A new brief: for this version's plan, or for the version after it. */
+  const [composing, setComposing] = useState<"plan" | "version" | null>(null);
   const [dragged, setDragged] = useState<ModelSelection | null>(null);
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }));
   const environment = useEnvironment(project.environmentId);
@@ -200,14 +206,23 @@ function Studio({
       project.id,
     ) === false;
   const { board } = state;
-  const { plan, run } = board;
+  const { run } = board;
+  const version = currentVersion(board);
+  // Another window may start the next version, or run this one again, while the user writes.
+  const startable = canStartVersion(board);
+  const leaving = composing === "version" && startable;
+  const plan = leaving ? null : board.plan;
+  const finished = run?.status === "completed";
+  const past = board.versions.find(
+    ({ number, finishedAt }) => number === search.version && finishedAt !== null,
+  );
   // The walkthrough shows a fresh plan before it asks for models.
   const view =
     plan === null ? "plan" : (search.view ?? (run !== null ? "run" : guided ? "plan" : "staff"));
   const openTask = plan?.tasks.find((task) => task.id === search.task) ?? null;
   const missing = unassignedTasks(board).length;
   const busy = run !== null && Object.values(run.tasks).some(isTaskActive);
-  const go = (next: Pick<StudioSearch, "view" | "task">) =>
+  const go = (next: Pick<StudioSearch, "view" | "task" | "version">) =>
     void navigate({
       to: "/studio",
       search: { env: project.environmentId, project: project.id, ...next },
@@ -227,18 +242,26 @@ function Studio({
       });
     }
   };
-  const planning = board.orchestrator === null || composing;
-  const step = guideStep({ view, board, briefing: planning, noAgent });
+  const startNext = () => {
+    setComposing("version");
+    if (past) go({});
+  };
+  const planning = board.orchestrator === null || composing === "plan" || leaving;
+  const planningVersion = leaving ? version.number + 1 : version.number;
+  const step = guideStep({ view, board, briefing: planning, version: planningVersion, noAgent });
   const guide: StudioGuideProps = {
     step,
     view,
     missing,
+    versionTitle: titleOf(version),
+    nextVersion: finished ? version.number + 1 : null,
     onBack: () => {
       if (view === "test") go({ view: "run" });
       else if (view === "run") go({ view: "staff" });
       else if (view === "staff") go({ view: "plan" });
+      else if (leaving) setComposing(null);
       else if (planning) void navigate({ to: "/" });
-      else setComposing(true);
+      else setComposing(finished ? "version" : "plan");
     },
     onNext:
       step === "connect"
@@ -254,12 +277,16 @@ function Studio({
             ? () => void start()
             : step === "done"
               ? () => go({ view: "test" })
-              : view === "plan" && plan !== null
-                ? () => {
-                    setComposing(false);
-                    go({ view: "staff" });
-                  }
-                : null,
+              : step === "test"
+                ? finished
+                  ? startNext
+                  : null
+                : view === "plan" && plan !== null
+                  ? () => {
+                      setComposing(null);
+                      go({ view: "staff" });
+                    }
+                  : null,
   };
   const closeTask = () => {
     const card = document.querySelector<HTMLElement>(`[data-task="${openTask?.id}"] h3 button`);
@@ -271,35 +298,57 @@ function Studio({
     if (event.key === "Escape" && !event.defaultPrevented && openTask) closeTask();
   };
 
-  const phases = plan ? (
-    <ToggleGroup
-      aria-label={gt`Studio phase`}
-      value={[view]}
-      onValueChange={([next]) => {
-        if (next !== undefined)
-          go({ view: next as StudioView, task: next === "test" ? undefined : search.task });
-      }}
-    >
-      <Toggle value="plan">
-        <T context="studio phase">Plan</T>
-      </Toggle>
-      <Toggle value="staff">
-        <T context="studio phase, assigning models to tasks">Staff</T>
-      </Toggle>
-      <Toggle value="run">
-        <T context="studio phase">Run</T>
-      </Toggle>
-      <Toggle value="test">
-        <T context="studio phase, trying out what was built">Test</T>
-      </Toggle>
-    </ToggleGroup>
-  ) : null;
+  // Models are on the cards, so a finished version has no Staff of its own.
+  const pastView = search.view === "plan" || search.view === "test" ? search.view : "run";
+  const phases =
+    plan || past ? (
+      <ToggleGroup
+        aria-label={gt`Studio phase`}
+        value={[past ? pastView : view]}
+        onValueChange={([next]) => {
+          if (next !== undefined)
+            go({
+              view: next as StudioView,
+              task: next === "test" ? undefined : search.task,
+              version: past?.number,
+            });
+        }}
+      >
+        <Toggle value="plan">
+          <T context="studio phase">Plan</T>
+        </Toggle>
+        {past ? null : (
+          <Toggle value="staff">
+            <T context="studio phase, assigning models to tasks">Staff</T>
+          </Toggle>
+        )}
+        <Toggle value="run">
+          <T context="studio phase">Run</T>
+        </Toggle>
+        <Toggle value="test">
+          <T context="studio phase, trying out what was built">Test</T>
+        </Toggle>
+      </ToggleGroup>
+    ) : null;
+  const versions =
+    state.phase === "ready" ? (
+      <VersionMenu
+        board={board}
+        shown={past ?? version}
+        controller={controller}
+        onShow={(number) => go(number === version.number ? {} : { view: "run", version: number })}
+        onStartNext={startNext}
+      />
+    ) : null;
   const header = (
     <>
       <StudioHeader>
-        <div className="flex min-w-0 flex-1">{picker}</div>
+        <div className="flex min-w-0 flex-1 gap-2">
+          {picker}
+          {versions ? <div className="flex min-w-0 max-md:hidden">{versions}</div> : null}
+        </div>
         <div className="flex shrink-0 justify-center max-md:hidden">{phases}</div>
-        {plan ? (
+        {plan && !past ? (
           <div className="flex flex-1 items-center justify-end gap-2">
             <Select
               value={board.runtimeMode}
@@ -349,7 +398,9 @@ function Studio({
                   {run.status === "paused" ? <T>Resume</T> : <T>Pause</T>}
                 </Button>
               </>
-            ) : guided && run === null ? null : (
+            ) : (guided && run === null) ||
+              // Finished work is tested or built on here. Running it again belongs to Staff and Run.
+              (finished && (view === "plan" || view === "test")) ? null : (
               <>
                 {missing > 0 ? (
                   <span className="text-xs text-muted-foreground max-2xl:hidden">
@@ -372,8 +423,11 @@ function Studio({
           <div className="flex-1" />
         )}
       </StudioHeader>
-      {phases && !guided ? (
-        <div className="flex justify-center border-b py-2 md:hidden">{phases}</div>
+      {versions ? (
+        <div className="flex items-center justify-between gap-2 border-b px-4 py-2 md:hidden">
+          {versions}
+          {guided && !past ? null : phases}
+        </div>
       ) : null}
     </>
   );
@@ -416,22 +470,56 @@ function Studio({
       </>
     );
 
+  if (past)
+    return (
+      <div
+        className="flex min-h-0 flex-1 flex-col bg-background"
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && !event.defaultPrevented && search.task)
+            go({ view: pastView, version: past.number });
+        }}
+      >
+        {header}
+        <PastVersion
+          key={past.number}
+          project={project}
+          environmentLabel={environment?.label ?? project.environmentId}
+          version={past}
+          board={board}
+          controller={controller}
+          entries={entries}
+          view={pastView}
+          taskId={search.task}
+          onOpenTask={(task) => go({ view: pastView, version: past.number, task })}
+          onLeave={(next) => go({ view: next })}
+        />
+      </div>
+    );
+
   const brief = planning ? (
     <PlanBrief
+      key={planningVersion}
       studioId={studioKey(project)}
       projectTitle={project.title}
+      version={planningVersion}
+      leavesVersion={leaving}
       controller={controller}
       entries={entries}
       preferred={board.orchestrator?.modelSelection ?? null}
-      onCancel={board.orchestrator === null ? null : () => setComposing(false)}
-      onStarted={() => setComposing(false)}
+      onCancel={board.orchestrator === null ? null : () => setComposing(null)}
+      onStarted={() => {
+        setComposing(null);
+        // The address may still name a view of the version before.
+        if (leaving) go({});
+      }}
     />
   ) : (
     <PlanChat
       environmentId={project.environmentId}
       state={state}
       controller={controller}
-      onStartOver={() => setComposing(true)}
+      nextVersion={finished ? version.number + 1 : null}
+      onStartOver={() => setComposing(finished ? "version" : "plan")}
     />
   );
 
@@ -440,6 +528,13 @@ function Studio({
       {header}
       {guided ? (
         <StudioGuide {...guide} onLeave={() => setWalkthrough(studioKey(project), false)} />
+      ) : finished && plan ? (
+        <VersionReady
+          version={version}
+          testing={view === "test"}
+          onTest={() => go({ view: "test" })}
+          onStartNext={startNext}
+        />
       ) : null}
       {state.error ? (
         <p role="alert" className="border-b px-4 py-2 text-xs text-destructive-foreground">
@@ -507,7 +602,6 @@ function Studio({
                     controller={controller}
                     environmentId={project.environmentId}
                     onOpenTask={(taskId) => go({ view, task: taskId })}
-                    onTest={() => go({ view: "test" })}
                   />
                 )}
               </div>

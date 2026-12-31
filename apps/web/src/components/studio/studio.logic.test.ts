@@ -9,8 +9,8 @@ it("reads the walkthrough's step off the board, so it survives a reload", () => 
   const at = (
     view: "plan" | "staff" | "run",
     board: StagerowBoard,
-    more: { briefing?: boolean; noAgent?: boolean } = {},
-  ) => guideStep({ view, board, briefing: false, noAgent: false, ...more });
+    more: { briefing?: boolean; noAgent?: boolean; version?: number } = {},
+  ) => guideStep({ view, board, briefing: false, version: 1, noAgent: false, ...more });
   const planned: StagerowBoard = {
     ...EMPTY_BOARD,
     plan: {
@@ -34,6 +34,7 @@ it("reads the walkthrough's step off the board, so it survives a reload", () => 
   const running = startRun({ runId: "run", now: "2026-01-01T00:00:00.000Z" })(staffed);
 
   expect(at("plan", EMPTY_BOARD, { briefing: true })).toBe("describe");
+  expect(at("plan", planned, { briefing: true, version: 2 })).toBe("change");
   expect(at("plan", EMPTY_BOARD, { briefing: true, noAgent: true })).toBe("connect");
   expect(at("plan", EMPTY_BOARD)).toBe("planning");
   expect(at("plan", planned)).toBe("review");
