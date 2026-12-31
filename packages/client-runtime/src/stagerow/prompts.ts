@@ -118,6 +118,17 @@ export function taskPrompt(
     .join("\n\n");
 }
 
+/** For an agent of its own: no task owns the build. */
+export function buildFixPrompt(output: string): string {
+  return `A team of agents built the app in this workspace. Testing it with Xcode failed with:
+
+\`\`\`
+${output}
+\`\`\`
+
+Find the cause and fix it. Read \`${STAGEROW_MANIFEST_PATH}\` if it exists, which records what the team made, and do not edit anything in \`.stagerow/\`. Change only what the fix needs. If Xcode is available, build the app again with \`xcodebuild\` to check the fix. Finish by saying what was wrong in plain English.`;
+}
+
 export function changeRequestPrompt(feedback: string): string {
   return `The project lead reviewed your work and wants changes before it is approved:
 

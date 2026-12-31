@@ -6,7 +6,7 @@ import { cn } from "../../lib/utils";
 import { Button } from "../ui/button";
 import type { GuideStep } from "./studio.logic";
 
-const STEP_NUMBER = { plan: 1, staff: 2, run: 3 } as const;
+const STEP_NUMBER = { plan: 1, staff: 2, run: 3, test: 4 } as const;
 
 export interface StudioGuideProps {
   readonly step: GuideStep;
@@ -29,6 +29,8 @@ function useNextLabel({ step, view, missing }: StudioGuideProps) {
         <PlayIcon />
         <T>Start</T>
       </>
+    ) : step === "done" ? (
+      <T>Next: Test</T>
     ) : view === "plan" ? (
       <T>Next: Staff</T>
     ) : (
@@ -58,7 +60,7 @@ export function StudioGuide({
   const { label, hint } = useNextLabel(props);
   const number = STEP_NUMBER[view];
   const { title, body } = useGuideText(step);
-  const finished = step === "running" || step === "done";
+  const finished = step === "running" || step === "done" || step === "test";
   return (
     <section
       aria-label={gt`Walkthrough`}
@@ -66,10 +68,10 @@ export function StudioGuide({
     >
       <div className="flex min-w-26 flex-col gap-2 max-md:flex-row max-md:items-center max-md:gap-3">
         <p className="text-xs font-semibold whitespace-nowrap text-primary">
-          {gt`Step ${{ step: number }} of ${{ total: 3 }}`}
+          {gt`Step ${{ step: number }} of ${{ total: 4 }}`}
         </p>
         <div aria-hidden className="flex gap-1 max-md:w-20">
-          {[1, 2, 3].map((segment) => (
+          {[1, 2, 3, 4].map((segment) => (
             <span
               key={segment}
               className={cn(
@@ -217,7 +219,14 @@ function useGuideText(step: GuideStep): { readonly title: string; readonly body:
     case "done":
       return {
         title: gt`Your team is done`,
-        body: <T>Open a task on the board to see what was made.</T>,
+        body: <T>Open a task on the board to see what was made, or go on to Test to try it.</T>,
+      };
+    case "test":
+      return {
+        title: gt`Try what your team built`,
+        body: (
+          <T>Stagerow builds the app and opens it, so you can use it like anyone else would.</T>
+        ),
       };
   }
 }

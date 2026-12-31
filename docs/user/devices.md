@@ -11,6 +11,16 @@ Open the right panel in a project thread and choose **Device** (first-time setup
 - **Tools drawer**: Inspect the foreground app, toggle dark mode, text size, accessibility overlays, mock location, app permissions, iOS VoiceOver / test push notifications, and Android orientation / network toggles.
 - Closing a tab stops streaming without powering off the device. Turn off **Settings → Devices → Use devices** to stop helper processes.
 
+## Test an app your Studio team built
+
+Open **Studio → Test** in a project that holds an Xcode project, a workspace or a Swift package with an app, then press **Test**. Stagerow builds it with Xcode on the environment's Mac. An iPhone app then opens in a simulator you can use right there. A Mac app opens in its own window on that Mac.
+
+- Nothing is built until you press **Test**. It runs the project's own code, so it needs permission to run commands.
+- When something is missing (Xcode, its first launch, an iOS simulator), Test says what to do next. Stagerow never installs it for you. Leave about 50 GB free for Xcode.
+- The build goes on if you leave the page. **Cancel** stops it.
+- If the build fails, **Ask an agent to fix it** starts an agent with the error.
+- Builds go to Xcode's usual `~/Library/Developer/Xcode/DerivedData` folder, which is safe to delete to free space.
+
 ## Host prerequisites
 
 Devices run on the environment's server machine (or an SSH/Simlock device host):

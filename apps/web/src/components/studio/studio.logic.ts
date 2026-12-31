@@ -170,17 +170,19 @@ export type GuideStep =
   | "unstaffed"
   | "ready"
   | "running"
-  | "done";
+  | "done"
+  | "test";
 
 /** Where the walkthrough stands, read off the studio so a reload lands on the same step. */
 export function guideStep(input: {
-  readonly view: "plan" | "staff" | "run";
+  readonly view: "plan" | "staff" | "run" | "test";
   readonly board: StagerowBoard;
   /** The user is writing a brief, the first or a new one. */
   readonly briefing: boolean;
   readonly noAgent: boolean;
 }): GuideStep {
   const { board, view } = input;
+  if (view === "test") return "test";
   if (view === "run" && board.run !== null) return isRunOpen(board) ? "running" : "done";
   if (input.noAgent) return "connect";
   if (view === "plan")

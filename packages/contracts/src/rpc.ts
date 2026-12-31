@@ -401,6 +401,7 @@ import {
   DeviceSession,
   DeviceShutdownInput,
 } from "./device.ts";
+import { AppTestError, AppTestInput, AppTestState } from "./appTest.ts";
 import {
   ServerConfigStreamEvent,
   DesktopUpdateCommitInput,
@@ -649,6 +650,9 @@ export const WS_METHODS = {
   deviceShutdown: "device.shutdown",
   deviceDetail: "device.detail",
   deviceAction: "device.action",
+  appTestCheck: "appTest.check",
+  appTestStart: "appTest.start",
+  appTestCancel: "appTest.cancel",
 
   serverProbe: "server.probe",
   serverGetConfig: "server.getConfig",
@@ -823,6 +827,7 @@ export const WS_METHODS = {
   subscribeHtmlPreviewTheme: "subscribeHtmlPreviewTheme",
   subscribeDiscoveredLocalServers: "subscribeDiscoveredLocalServers",
   subscribeDeviceState: "subscribeDeviceState",
+  subscribeAppTest: "subscribeAppTest",
   subscribeServerConfig: "subscribeServerConfig",
   subscribeServerLifecycle: "subscribeServerLifecycle",
   subscribeAuthAccess: "subscribeAuthAccess",
@@ -2386,6 +2391,28 @@ const WsSubscribeDeviceStateRpc = Rpc.make(WS_METHODS.subscribeDeviceState, {
   stream: true,
 });
 
+const WsAppTestCheckRpc = Rpc.make(WS_METHODS.appTestCheck, {
+  payload: AppTestInput,
+  error: Schema.Union([AppTestError, EnvironmentAuthorizationError]),
+});
+
+const WsAppTestStartRpc = Rpc.make(WS_METHODS.appTestStart, {
+  payload: AppTestInput,
+  error: Schema.Union([AppTestError, EnvironmentAuthorizationError]),
+});
+
+const WsAppTestCancelRpc = Rpc.make(WS_METHODS.appTestCancel, {
+  payload: AppTestInput,
+  error: Schema.Union([AppTestError, EnvironmentAuthorizationError]),
+});
+
+const WsSubscribeAppTestRpc = Rpc.make(WS_METHODS.subscribeAppTest, {
+  payload: AppTestInput,
+  success: AppTestState,
+  error: Schema.Union([AppTestError, EnvironmentAuthorizationError]),
+  stream: true,
+});
+
 const WsOrchestrationV2DispatchCommandRpc = Rpc.make(ORCHESTRATION_V2_WS_METHODS.dispatchCommand, {
   payload: OrchestrationV2RpcSchemas.dispatchCommand.input,
   success: OrchestrationV2RpcSchemas.dispatchCommand.output,
@@ -3071,6 +3098,10 @@ export const WsRpcGroup = RpcGroup.make(
   WsDeviceDetailRpc,
   WsDeviceActionRpc,
   WsSubscribeDeviceStateRpc,
+  WsAppTestCheckRpc,
+  WsAppTestStartRpc,
+  WsAppTestCancelRpc,
+  WsSubscribeAppTestRpc,
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,
   WsSubscribeAuthAccessRpc,

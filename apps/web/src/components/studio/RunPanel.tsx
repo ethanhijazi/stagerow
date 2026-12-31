@@ -16,12 +16,14 @@ export function RunPanel({
   controller,
   environmentId,
   onOpenTask,
+  onTest,
 }: {
   readonly plan: StagerowPlan;
   readonly board: StagerowBoard;
   readonly controller: StagerowController;
   readonly environmentId: EnvironmentId;
   readonly onOpenTask: (taskId: string) => void;
+  readonly onTest: () => void;
 }) {
   const gt = useGT();
   const { run } = board;
@@ -72,6 +74,11 @@ export function RunPanel({
           );
         })}
       </div>
+      {run.status === "completed" ? (
+        <Button onClick={onTest}>
+          <T>Test what was built</T>
+        </Button>
+      ) : null}
       {run.status === "paused" ? (
         <p className="text-xs text-muted-foreground">
           <T>Agents already at work finish. Nothing new starts until you resume.</T>

@@ -17,6 +17,7 @@ import {
   EMPTY_BOARD,
   applyPlan,
   approveTask,
+  assignmentOf,
   beginLaunch,
   followUpTask,
   isGated,
@@ -37,7 +38,7 @@ import {
   putManifestEntry,
 } from "./manifest.ts";
 import { parsePlan } from "./plan.ts";
-import { changeRequestPrompt, orchestratorPrompt, taskPrompt } from "./prompts.ts";
+import { buildFixPrompt, changeRequestPrompt, orchestratorPrompt, taskPrompt } from "./prompts.ts";
 import { type ThreadResult, type ThreadResultSource, readThreadResult } from "./threadResult.ts";
 
 export interface StagerowMessage {
@@ -524,6 +525,27 @@ export function createStagerowController(ports: StagerowPorts) {
         modelSelection: orchestrator.modelSelection,
         runtimeMode,
       });
+    },
+    /** Gives a failed build to a new agent, on the model that had the plan's last task. */
+    fixBuild: async (output: string): Promise<ThreadId> => {
+      const { board } = confirmed;
+      const last = board.plan?.tasks.at(-1);
+      const modelSelection =
+        (last && assignmentOf(board, last.id)) ?? board.orchestrator?.modelSelection;
+      if (!modelSelection) throw new Error("Give a task a model first.");
+      const threadId = ThreadId.make(ports.newId());
+      const sent = await ports.launch({
+        threadId,
+        commandId: CommandId.make(ports.newId()),
+        messageId: MessageId.make(ports.newId()),
+        text: buildFixPrompt(output),
+        modelSelection,
+        runtimeMode: board.runtimeMode,
+        // oxlint-disable-next-line t3code/no-untranslated-copy -- a thread title, stored on the server
+        title: "Fix the build",
+      });
+      if (!sent.ok) throw new Error(sent.error);
+      return threadId;
     },
     start: async () => {
       const { plan } = confirmed.board;

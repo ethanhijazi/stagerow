@@ -54,11 +54,13 @@ import { StudioBoard } from "./StudioBoard";
 import { StudioGuide, StudioGuideFooter, type StudioGuideProps } from "./StudioGuide";
 import { applyChange, lastStudioKey, studioFor, studioKey, useStudioState } from "./studios";
 import { TaskDrawer } from "./TaskDrawer";
+import { TestPane } from "./TestPane";
 import { UsagePanel } from "./UsagePanel";
 import { useOpenStudio } from "./useOpenStudio";
 import { setWalkthrough, useWalkthrough } from "./walkthroughs";
 
-export type StudioView = "plan" | "staff" | "run";
+export const STUDIO_VIEWS = ["plan", "staff", "run", "test"] as const;
+export type StudioView = (typeof STUDIO_VIEWS)[number];
 
 export interface StudioSearch {
   readonly env?: string | undefined;
@@ -240,7 +242,8 @@ function Studio({
     view,
     missing,
     onBack: () => {
-      if (view === "run") go({ view: "staff" });
+      if (view === "test") go({ view: "run" });
+      else if (view === "run") go({ view: "staff" });
       else if (view === "staff") go({ view: "plan" });
       else if (planning) void navigate({ to: "/" });
       else setComposing(true);
@@ -257,12 +260,14 @@ function Studio({
           ? () => go({ view: "run" })
           : step === "ready" || step === "unstaffed"
             ? () => void start()
-            : view === "plan" && plan !== null
-              ? () => {
-                  setComposing(false);
-                  go({ view: "staff" });
-                }
-              : null,
+            : step === "done"
+              ? () => go({ view: "test" })
+              : view === "plan" && plan !== null
+                ? () => {
+                    setComposing(false);
+                    go({ view: "staff" });
+                  }
+                : null,
   };
   const closeTask = () => {
     const card = document.querySelector<HTMLElement>(`[data-task="${openTask?.id}"] h3 button`);
@@ -279,7 +284,8 @@ function Studio({
       aria-label={gt`Studio phase`}
       value={[view]}
       onValueChange={([next]) => {
-        if (next !== undefined) go({ view: next as StudioView, task: search.task });
+        if (next !== undefined)
+          go({ view: next as StudioView, task: next === "test" ? undefined : search.task });
       }}
     >
       <Toggle value="plan">
@@ -290,6 +296,9 @@ function Studio({
       </Toggle>
       <Toggle value="run">
         <T context="studio phase">Run</T>
+      </Toggle>
+      <Toggle value="test">
+        <T context="studio phase, trying out what was built">Test</T>
       </Toggle>
     </ToggleGroup>
   ) : null;
@@ -355,7 +364,12 @@ function Studio({
                     {gt`Tasks without a model: ${missing}`}
                   </span>
                 ) : null}
-                <Button size="sm" disabled={missing > 0} onClick={() => void start()}>
+                <Button
+                  size="sm"
+                  variant={run === null ? "default" : "outline"}
+                  disabled={missing > 0}
+                  onClick={() => void start()}
+                >
                   <PlayIcon />
                   {run === null ? <T>Start</T> : <T>Run again</T>}
                 </Button>
@@ -463,7 +477,14 @@ function Studio({
               {brief}
             </div>
           ) : null}
-          {plan ? (
+          {plan && view === "test" ? (
+            <TestPane
+              project={project}
+              environmentLabel={environment?.label ?? project.environmentId}
+              board={board}
+              controller={controller}
+            />
+          ) : plan ? (
             <StudioBoard
               plan={plan}
               board={board}
@@ -475,7 +496,7 @@ function Studio({
               onOpenTask={openTaskById}
             />
           ) : null}
-          {plan && view !== "plan" ? (
+          {plan && view !== "plan" && view !== "test" ? (
             <aside
               aria-label={view === "staff" ? gt`Models and usage` : gt`Run and usage`}
               className="flex w-72 shrink-0 flex-col border-s max-md:h-2/5 max-md:w-full max-md:overflow-y-auto max-md:border-s-0 max-md:border-t"
@@ -494,6 +515,7 @@ function Studio({
                     controller={controller}
                     environmentId={project.environmentId}
                     onOpenTask={(taskId) => go({ view, task: taskId })}
+                    onTest={() => go({ view: "test" })}
                   />
                 )}
               </div>

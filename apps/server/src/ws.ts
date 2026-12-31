@@ -6,6 +6,7 @@ import {
 } from "@t3tools/contracts/acpRegistry";
 import { AgentToolsListError } from "@t3tools/contracts/agentTools";
 import type { ApplicationStoredEvent } from "@t3tools/contracts/applicationEvent";
+import { AppTestError, type AppTestInput } from "@t3tools/contracts/appTest";
 import {
   AssetWorkspaceContextNotFoundError,
   AssetWorkspaceContextResolutionError,
@@ -286,6 +287,7 @@ import { makePrepareTerminalLaunch } from "./workspace/restoreMissingWorktree.ts
 import { terminalOutputStream, withOutputWindow } from "./terminal/OutputProtocol.ts";
 import { withSocketHeartbeat } from "./socketHeartbeat.ts";
 import * as ServerBrowser from "./preview/ServerBrowser.ts";
+import * as AppTestService from "./appTest/AppTestService.ts";
 import * as DeviceService from "./device/DeviceService.ts";
 import { remoteSshDeviceHosts } from "./device/localSshDeviceHost.ts";
 import * as PreviewManager from "./preview/Manager.ts";
@@ -3505,6 +3507,15 @@ const layerWsRpc = (
         const reviewGuides = yield* PullRequestReviewGuideService.PullRequestReviewGuideService;
         const pullRequestSync = yield* PullRequestSyncReactor.PullRequestSyncReactor;
         const deviceService = yield* DeviceService.DeviceService;
+        const appTests = yield* AppTestService.AppTestService;
+        const appTestRoot = ({ projectId }: AppTestInput) =>
+          projectService.getById(projectId).pipe(
+            Effect.flatMap(Effect.fromOption),
+            Effect.mapBoth({
+              onFailure: () => new AppTestError({ projectId }),
+              onSuccess: (project) => project.workspaceRoot,
+            }),
+          );
         const orchestrationEngine = yield* Orchestrator.OrchestratorV2;
         const random = yield* SecureRandom.SecureRandom;
         const serverCommandId = (tag: string) =>
@@ -5130,6 +5141,14 @@ const layerWsRpc = (
           [WS_METHODS.deviceDetail]: (input) => deviceService.detail(input),
           [WS_METHODS.deviceAction]: (input) => deviceService.action(input),
           [WS_METHODS.subscribeDeviceState]: (_input) => DeviceService.stateStream(deviceService),
+          [WS_METHODS.appTestCheck]: (input) =>
+            appTestRoot(input).pipe(Effect.flatMap(appTests.check)),
+          [WS_METHODS.appTestStart]: (input) =>
+            appTestRoot(input).pipe(Effect.flatMap(appTests.start)),
+          [WS_METHODS.appTestCancel]: (input) =>
+            appTestRoot(input).pipe(Effect.flatMap(appTests.cancel)),
+          [WS_METHODS.subscribeAppTest]: (input) =>
+            Stream.unwrap(appTestRoot(input).pipe(Effect.map(appTests.watch))),
           [WS_METHODS.previewStopLocalServer]: (input) => portDiscovery.stopServer(input),
           [WS_METHODS.subscribeDiscoveredLocalServers]: (input) =>
             Stream.callback<DiscoveredLocalServerList>((queue) =>
