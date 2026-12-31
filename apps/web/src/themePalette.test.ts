@@ -6,14 +6,16 @@ import {
   getCustomThemes,
   getStoredCustomThemeCollection,
   invalidateCustomThemes,
+  isKnownThemePreference,
   installCustomTheme,
   parseThemeFile,
+  parseThemeHalves,
   removeCustomTheme,
   replaceCustomThemeCollection,
   resolveDesktopTheme,
   resolveThemeAppearance,
   serializeThemeFile,
-  T3_CHAT_THEME,
+  GROVE_THEME,
   updateCustomTheme,
   CUSTOM_THEMES_STORAGE_KEY,
   createVividThemeColors,
@@ -179,14 +181,21 @@ describe("theme files", () => {
       canvas: canonical("#101827"),
       text: canonical("#eef5ff"),
     });
-    expect(getThemeModes(T3_CHAT_THEME)).toEqual(["light", "dark"]);
-    expect(resolveThemeAppearance(T3_CHAT_THEME.id, true, true)).toBe("dark");
-    expect(resolveDesktopTheme(T3_CHAT_THEME.id, true)).toBe("system");
-    expect(resolveThemeAppearance(T3_CHAT_THEME.id, false, false, "dark")).toBe("dark");
-    expect(resolveDesktopTheme(T3_CHAT_THEME.id, false, "dark")).toBe("dark");
+    expect(getThemeModes(GROVE_THEME)).toEqual(["light", "dark"]);
+    expect(resolveThemeAppearance(GROVE_THEME.id, true, true)).toBe("dark");
+    expect(resolveDesktopTheme(GROVE_THEME.id, true)).toBe("system");
+    expect(resolveThemeAppearance(GROVE_THEME.id, false, false, "dark")).toBe("dark");
+    expect(resolveDesktopTheme(GROVE_THEME.id, false, "dark")).toBe("dark");
     expect(JSON.parse(serializeThemeFile(theme)).variants.dark).toMatchObject({
       canvas: canonical("#101827"),
       text: canonical("#eef5ff"),
+    });
+  });
+
+  it.each(["t3-chat", "t3-chat-dark"])("falls back to the default theme from %s", (themeId) => {
+    expect(isKnownThemePreference(themeId)).toBe(false);
+    expect(parseThemeHalves(JSON.stringify({ light: themeId, dark: "grove" }))).toEqual({
+      dark: "grove",
     });
   });
 

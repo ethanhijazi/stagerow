@@ -255,7 +255,7 @@ export function DraftHeroHeadline({
           {projectSelector}
         </DraftHeroProjectHeading>
       ) : (
-        <h1 className="w-full text-center font-normal text-2xl text-foreground tracking-tight sm:text-3xl">
+        <h1 className="w-full text-center font-bold text-2xl text-foreground tracking-tight sm:text-3xl">
           {isScratchDraft ? (
             <T>What should we work on?</T>
           ) : canChooseProject ? (
@@ -424,7 +424,8 @@ function DraftHeroProjectPicker({
         <TooltipTrigger
           render={
             <ComboboxTrigger
-              render={<InlineButton tone="picker" />}
+              // Without a project it sits in the small line under the heading.
+              render={<InlineButton tone={isScratchDraft ? "picker" : "headingPicker"} />}
               // A combobox is named only by attributes, never by the project name inside it.
               aria-label={triggerLabel}
               data-draft-project-trigger=""
