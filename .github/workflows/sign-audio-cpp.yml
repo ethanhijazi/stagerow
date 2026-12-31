@@ -7,7 +7,7 @@ permissions: {}
 
 jobs:
   sign:
-    if: github.repository == 'pingdotgg/t3code' && github.ref == 'refs/heads/main'
+    if: github.repository == 'ethanhijazi/stagerow' && github.ref == 'refs/heads/main'
     runs-on: windows-2022
     timeout-minutes: 15
     # Signs where the archives come from: the fork's "T3 signed release" workflow accepts no others.

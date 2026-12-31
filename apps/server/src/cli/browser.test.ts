@@ -20,7 +20,7 @@ import * as PreviewBrowserHost from "../preview/PreviewBrowserHost.ts";
 import { browserCommand, openBrowserUrl } from "./browser.ts";
 
 const USERNS_RESTRICTION = "/proc/sys/kernel/apparmor_restrict_unprivileged_userns";
-const BROWSER_ROOT = "/home/me/.t3/tools/chrome-headless-shell";
+const BROWSER_ROOT = "/home/me/.stagerow/tools/chrome-headless-shell";
 const BROWSER = `${BROWSER_ROOT}/linux64/154/chrome-headless-shell`;
 
 const notFound = (method: string, path: string) =>
@@ -115,7 +115,7 @@ const runSetup = (input: {
     yield* Command.runWith(browserCommand, { version: packageJson.version })([
       "setup",
       "--base-dir",
-      "/home/me/.t3",
+      "/home/me/.stagerow",
     ]);
     return {
       output: (yield* TestConsole.logLines).join("\n"),
@@ -170,7 +170,7 @@ it.effect.each([true, false])(
 it.effect("reports ready when the same nonroot browser starts with its sandbox", () =>
   Effect.gen(function* () {
     const result = yield* runSetup({ profile: PreviewBrowserHost.APPARMOR_PROFILE, nonroot: true });
-    expect(result.output).toContain("This host is ready for T3's browser.");
+    expect(result.output).toContain("This host is ready for Stagerow's browser.");
     expect(result.launches).toEqual([PROBE]);
     expect(result.loads).toEqual([]);
   }),
@@ -195,17 +195,17 @@ it.effect.each([
     written: PreviewBrowserHost.APPARMOR_PROFILE,
     said: "Wrote and loaded",
   },
-])("t3 browser setup as root $label", (input) =>
+])("stagerow browser setup as root $label", (input) =>
   Effect.gen(function* () {
     const result = yield* runSetup({ profile: input.profile });
     expect(result.loads).toEqual([LOAD]);
     expect(result.profile).toBe(input.written);
     expect(result.output).toContain(input.said);
-    expect(result.output).toContain("This host is ready for T3's browser.");
+    expect(result.output).toContain("This host is ready for Stagerow's browser.");
   }),
 );
 
-it.effect("t3 browser setup asks apt once, only about libraries with a t64 alternative", () =>
+it.effect("stagerow browser setup asks apt once, only about libraries with a t64 alternative", () =>
   Effect.gen(function* () {
     const result = yield* runSetup({
       profile: PreviewBrowserHost.APPARMOR_PROFILE,
@@ -222,7 +222,7 @@ it.effect("t3 browser setup asks apt once, only about libraries with a t64 alter
 
 const OAUTH_URL = "https://github.com/login/device?code=AB&next=/";
 const inThread = (url: string) =>
-  `Opened in T3 Code's browser. If the page does not load, use this URL: ${url}`;
+  `Opened in Stagerow's browser. If the page does not load, use this URL: ${url}`;
 const onHost = (url: string) =>
   `Opened in this host's default browser. If no page opens, use this URL: ${url}`;
 const nowhere = (url: string) => `No browser could open the page. Use this URL: ${url}`;
@@ -230,7 +230,7 @@ const nowhere = (url: string) => `No browser could open the page. Use this URL: 
 it.effect.each([
   {
     label: "opens a web page in the terminal's thread",
-    env: { T3CODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser" },
+    env: { T3CODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/stagerow-browser" },
     url: OAUTH_URL,
     thread: "app" as const,
     hostFails: false,
@@ -238,15 +238,15 @@ it.effect.each([
   },
   {
     label: "opens on this host when the server says links open there",
-    env: { T3CODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser" },
+    env: { T3CODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/stagerow-browser" },
     url: OAUTH_URL,
     thread: "system" as const,
     hostFails: false,
     expected: { thread: [OAUTH_URL], host: [OAUTH_URL], printed: [onHost(OAUTH_URL)] },
   },
   {
-    label: "opens on this host when T3 cannot",
-    env: { T3CODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/t3-browser", Browser: "x" },
+    label: "opens on this host when Stagerow cannot",
+    env: { T3CODE_THREAD_ID: "thread-1", BROWSER: "/t3/bin/stagerow-browser", Browser: "x" },
     url: OAUTH_URL,
     thread: "fails" as const,
     hostFails: false,
@@ -254,7 +254,7 @@ it.effect.each([
   },
   {
     label: "opens on this host outside a thread's terminal",
-    env: { BROWSER: "/t3/bin/t3-browser" },
+    env: { BROWSER: "/t3/bin/stagerow-browser" },
     url: OAUTH_URL,
     thread: "app" as const,
     hostFails: false,
@@ -276,7 +276,7 @@ it.effect.each([
     hostFails: true,
     expected: { thread: [OAUTH_URL], host: [OAUTH_URL], printed: [nowhere(OAUTH_URL)] },
   },
-])("t3 browser open $label", (input) =>
+])("stagerow browser open $label", (input) =>
   Effect.gen(function* () {
     const thread: Array<string> = [];
     const host: Array<string> = [];

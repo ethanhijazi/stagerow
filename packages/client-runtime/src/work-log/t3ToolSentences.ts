@@ -1,7 +1,7 @@
 import { msg, select, part, type Msg } from "gt-i18n";
 
 /**
- * Whole sentences for each T3 MCP tool row, keyed by the tool's labels from
+ * Whole sentences for each Stagerow MCP tool row, keyed by the tool's labels from
  * `@t3tools/shared/t3McpToolPresentation`.
  */
 export interface T3ToolSentence {
@@ -2000,8 +2000,8 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
           {
             inProgress: "Writing T3 feedback",
             completed: "Wrote T3 feedback",
-            failed: "Failed to write T3 feedback",
-            declined: "Declined to write T3 feedback",
+            failed: "Failed to write Stagerow feedback",
+            declined: "Declined to write Stagerow feedback",
             stopped: "Stopped writing T3 feedback",
             other: "Writing T3 feedback",
           },

@@ -31,29 +31,29 @@
   "f62f9e7202df8206": "O Stagerow vai usar o backend do Windows nesta execução e tentar o WSL de novo na próxima vez que o app iniciar.",
   "1d2cdba7f33a334f": "O backend do WSL não pôde iniciar",
   "41b1d9829e9994d8": "Usando o backend do Windows para que o Stagerow possa abrir. Reative o backend do WSL em Configurações > Compartilhamento e acesso quando a distro do WSL for corrigida.",
-  "5788721758329334": "Outro servidor do Stagerow, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `t3 update`. Se o inicializador mais antigo não conseguir atualizar, execute `t3 service uninstall` e, se quiser, reinstale com `t3 service install` a partir de uma CLI atual. Use `npx t3@latest` se o `t3` estiver ausente ou desatualizado e passe `--base-dir` com o Stagerow home do serviço em cada comando. Depois, reabra o Stagerow. Você também pode definir um StagerowCODE_HOME separado e parear com o servidor em execução.",
-  "123ba14d5171bc5d": [
-    "Outro servidor do Stagerow, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `t3 update`. Se o inicializador mais antigo não conseguir atualizar, execute `t3 service uninstall` e, se quiser, reinstale com `t3 service install` a partir de uma CLI atual. Use `npx t3@latest` se o `t3` estiver ausente ou desatualizado e passe `",
+  "0c142c4c2ad44019": "Outro servidor do Stagerow, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `stagerow update`. Se o inicializador mais antigo não conseguir atualizar, execute `stagerow service uninstall` e, se quiser, reinstale com `stagerow service install` a partir de uma CLI atual. Passe `--base-dir` com o Stagerow home do serviço em cada comando. Depois, reabra o Stagerow. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução.",
+  "d367cca2e2b6cc85": [
+    "Outro servidor do Stagerow, como o serviço em segundo plano, está usando este diretório de dados, ou um serviço em segundo plano mais antigo está configurado para ele. Pare esse servidor ou tente `stagerow update`. Se o inicializador mais antigo não conseguir atualizar, execute `stagerow service uninstall` e, se quiser, reinstale com `stagerow service install` a partir de uma CLI atual. Passe `",
     ["flag"],
-    "` em cada comando. Depois, reabra o Stagerow. Você também pode definir um StagerowCODE_HOME separado e parear com o servidor em execução."
+    "` em cada comando. Depois, reabra o Stagerow. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
   ],
-  "ce9d9ff0b0044831": ["O serviço em segundo plano do Stagerow está usando este Stagerow home (PID ", ["pid"], ", porta ", ["port"], ", versão ", ["version"], "). Pare-o com `", ["command"], "` e reabra o Stagerow. Você também pode definir um StagerowCODE_HOME separado e parear com o servidor em execução."],
-  "6d37868c05164242": ["O serviço em segundo plano do Stagerow está usando este Stagerow home (PID ", ["pid"], ", porta ", ["port"], "). Pare-o com `", ["command"], "` e reabra o Stagerow. Você também pode definir um StagerowCODE_HOME separado e parear com o servidor em execução."],
-  "a79afda883a3b4cf": [
-    "Outro servidor do Stagerow (por exemplo, `t3 serve` ou um iniciado por SSH) está usando este Stagerow home (PID ",
+  "ce9d9ff0b0044831": ["O serviço em segundo plano do Stagerow está usando este Stagerow home (PID ", ["pid"], ", porta ", ["port"], ", versão ", ["version"], "). Pare-o com `", ["command"], "` e reabra o Stagerow. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."],
+  "6d37868c05164242": ["O serviço em segundo plano do Stagerow está usando este Stagerow home (PID ", ["pid"], ", porta ", ["port"], "). Pare-o com `", ["command"], "` e reabra o Stagerow. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."],
+  "356748252ad1fe3f": [
+    "Outro servidor do Stagerow (por exemplo, `stagerow serve` ou um iniciado por SSH) está usando este Stagerow home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
     ", versão ",
     ["version"],
-    "). Se um app do Stagerow em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o Stagerow. Você também pode definir um StagerowCODE_HOME separado e parear com o servidor em execução."
+    "). Se um app do Stagerow em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o Stagerow. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
   ],
-  "be3a06b854590bb4": [
-    "Outro servidor do Stagerow (por exemplo, `t3 serve` ou um iniciado por SSH) está usando este Stagerow home (PID ",
+  "14eb07916fc549a1": [
+    "Outro servidor do Stagerow (por exemplo, `stagerow serve` ou um iniciado por SSH) está usando este Stagerow home (PID ",
     ["pid"],
     ", porta ",
     ["port"],
-    "). Se um app do Stagerow em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o Stagerow. Você também pode definir um StagerowCODE_HOME separado e parear com o servidor em execução."
+    "). Se um app do Stagerow em outra máquina o iniciou por SSH, esse app o reinicia: remova ou desconecte esse ambiente SSH lá ou feche esse app. Depois, pare o servidor e reabra o Stagerow. Você também pode definir um T3CODE_HOME separado e parear com o servidor em execução."
   ],
   "98f22d2462790e6b": "Desativar o ambiente local?",
   "078a6c07871987e9": "O serviço em segundo plano já está em execução, então o Stagerow não pode iniciar o próprio servidor. O serviço continua em execução, e você pode se conectar a ele em Configurações → Ambientes.",
@@ -177,7 +177,7 @@
   "d0e24bc088b596e9": "Procurar…",
   "823f1de841139edb": "Use apenas código em que você confia.",
   "bcc8af7701664bbc": "Esta interface e futuras alterações podem acessar seus ambientes conectados e executar comandos com suas permissões.",
-  "913be9aaf7c9ef7c": "Use por sua conta e risco. A responsabilidade da T3 Tools é limitada.",
+  "77a519d9f5171246": "Use por sua conta e risco. A responsabilidade dos autores é limitada.",
   "5b9857a9cd0e7a6f": "Termos de Serviço",
   "da5fddb339325f89": "Guia de interfaces personalizadas",
   "cb27bf7770f47446": "Confiar e usar",

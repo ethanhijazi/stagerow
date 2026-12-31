@@ -115,7 +115,7 @@ function tool(
   return { displayName, labels, icon, summaryAction };
 }
 
-// Codex registers "t3-code-direct" for T3 tools kept out of Code Mode.
+// Codex registers "t3-code-direct" for Stagerow tools kept out of Code Mode.
 const T3_MCP_SERVER_ALIASES = new Set([
   "t3-code",
   "t3_code",
@@ -493,7 +493,7 @@ const T3_MCP_TOOL_DEFINITIONS = {
   tool_search: tool(["Search", "Searching", "Searched", "Stagerow tools"], "tool-search"),
 } satisfies Record<string, T3McpToolDefinition>;
 
-/** Every T3 MCP tool with row and summary copy; the server type-checks its toolkits against it. */
+/** Every Stagerow MCP tool with row and summary copy; the server type-checks its toolkits against it. */
 export type T3McpToolId = keyof typeof T3_MCP_TOOL_DEFINITIONS;
 
 const T3_MCP_TOOLS: Readonly<Record<string, T3McpToolDefinition>> = T3_MCP_TOOL_DEFINITIONS;
@@ -541,7 +541,9 @@ function parseT3McpToolName(value: string): string | null {
     return namespaceMatch.groups.tool ?? null;
   }
 
-  const prefixed = /^(?:mcp[-_]{1,2})?t3[-_ ]?code(?:__|[-_.:/ ])(?<tool>.+)$/i.exec(label);
+  const prefixed = /^(?:mcp[-_]{1,2})?(?:t3[-_ ]?code|stagerow)(?:__|[-_.:/ ])(?<tool>.+)$/i.exec(
+    label,
+  );
   const candidate = prefixed?.groups?.tool ?? label;
   if (Object.hasOwn(T3_MCP_TOOLS, candidate)) return candidate;
   // OpenCode 2 thread prefixes can contain underscores; choose the longest known tool-name suffix.

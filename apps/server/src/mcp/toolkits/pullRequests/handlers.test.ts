@@ -383,13 +383,13 @@ it.layer(layerBaseSupport)("pull requests toolkit", (it) => {
           .call("pull_request_read", {}, ["pull-requests"], false)
           .pipe(Effect.flip);
         expect(direct.message).toBe(
-          "This tool requires a T3 thread: this MCP client is not running inside one.",
+          "This tool requires a Stagerow thread: this MCP client is not running inside one.",
         );
         const threaded = yield* harness
           .call("list_thread_pull_requests", {}, ["pull-requests"], false)
           .pipe(Effect.flip);
         expect(threaded.message).toBe(
-          "Pass threadId: this MCP client is not running inside a T3 thread.",
+          "Pass threadId: this MCP client is not running inside a Stagerow thread.",
         );
       }),
     );
@@ -1165,9 +1165,9 @@ it.layer(layerBaseSupport)("pull requests toolkit", (it) => {
         const asked: Array<PullRequestRef> = [];
         const linked = {
           host: "github.com",
-          repository: "pingdotgg/t3code",
+          repository: "ethanhijazi/stagerow",
           number: 55282,
-          url: "https://github.com/pingdotgg/t3code/pull/55282",
+          url: "https://github.com/ethanhijazi/stagerow/pull/55282",
           source: "agent" as const,
           linkedAt: "2026-12-13T00:00:00Z",
           snapshot: null,
@@ -1192,24 +1192,24 @@ it.layer(layerBaseSupport)("pull requests toolkit", (it) => {
           },
         });
         const byRepoAndNumber = yield* harness.call("pull_request_read", {
-          repository: "pingdotgg/t3code",
+          repository: "ethanhijazi/stagerow",
           number: 55282,
         });
         expect(byRepoAndNumber).toMatchObject({
           host: "github.com",
-          repository: "pingdotgg/t3code",
+          repository: "ethanhijazi/stagerow",
           number: 55282,
           url: linked.url,
         });
         const byNumberOnly = yield* harness.call("pull_request_read", { number: 55282 });
         expect(byNumberOnly).toMatchObject({
           host: "github.com",
-          repository: "pingdotgg/t3code",
+          repository: "ethanhijazi/stagerow",
           number: 55282,
         });
         expect(asked).toMatchObject([
-          { host: "github.com", repository: "pingdotgg/t3code", number: 55282 },
-          { host: "github.com", repository: "pingdotgg/t3code", number: 55282 },
+          { host: "github.com", repository: "ethanhijazi/stagerow", number: 55282 },
+          { host: "github.com", repository: "ethanhijazi/stagerow", number: 55282 },
         ]);
 
         // A recognised project host wins over a link to the same repository and number elsewhere.
@@ -1990,7 +1990,7 @@ it.layer(layerBaseSupport)("pull requests toolkit", (it) => {
 
       describe("in a thread whose adapter shows the request to the person", () => {
         const UNCONFIRMED =
-          "T3 Code has no approval from the person for this repository's push hooks. Nothing was pushed and no PR was opened. Call again to ask.";
+          "Stagerow has no approval from the person for this repository's push hooks. Nothing was pushed and no PR was opened. Call again to ask.";
         const QUESTION =
           "Push tools and run this repository's hook file .husky/pre-push (contents digest-1)?";
         /** The thread's requests, kept for an adapter that passes on what the person answered. */

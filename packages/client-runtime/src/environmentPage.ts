@@ -231,7 +231,7 @@ export interface EnvironmentNote {
 }
 
 export interface EnvironmentUpdateView {
-  /** The T3 Code row's value, or null before the server said its version. */
+  /** The Stagerow row's value, or null before the server said its version. */
   readonly version: string | null;
   readonly note: EnvironmentNote | null;
   /** The update section, only when there is something to do or to know about one. */
@@ -246,7 +246,7 @@ export interface EnvironmentUpdateView {
   } | null;
 }
 
-/** What an environment's page says and offers about its T3 Code version. */
+/** What an environment's page says and offers about its Stagerow version. */
 export function environmentUpdateView(
   input: {
     readonly config: Pick<ServerConfig, "environment" | "managedPolicy" | "refusedUpdates"> | null;
@@ -296,7 +296,6 @@ export function environmentUpdateView(
       ? problemNote
       : {
           ...problemNote,
-          // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
           title: problemNote?.title ?? "Stagerow",
           text: [version, problemNote?.text].filter(Boolean).join("\n\n"),
         };

@@ -4,16 +4,16 @@ For one prompt use a [scheduled task](./project-settings.md#scheduled-tasks-and-
 
 ## Enable workflows
 
-Turn on **Settings → Labs → Workflows** on the server that will run them (or set `"workflowsEnabled": true` in `~/.t3/userdata/settings.json` on headless servers). Existing runs pause while disabled and resume when re-enabled.
+Turn on **Settings → Labs → Workflows** on the server that will run them (or set `"workflowsEnabled": true` in `~/.stagerow/userdata/settings.json` on headless servers). Existing runs pause while disabled and resume when re-enabled.
 
 ## Create a workflow
 
-Place `.ts` files in `~/.t3/workflows/` (or the path in `T3CODE_WORKFLOWS`). The server watches the folder and hot-reloads valid edits.
+Place `.ts` files in `~/.stagerow/workflows/` (or the path in `T3CODE_WORKFLOWS`). The server watches the folder and hot-reloads valid edits.
 
-- **With an agent (recommended)**: Copy the [`t3-workflows` skill](https://github.com/pingdotgg/t3code/blob/main/skills/t3-workflows/SKILL.md) into your agent's skills folder (e.g. `~/.claude/skills/` or `~/.agents/skills/`) and describe what you want.
-- **Directly**: Edit files in `~/.t3/workflows/` or use **Definitions** on the Workflows page (**Open workflows** in the command palette; saving/deleting in the app requires terminal access).
+- **With an agent (recommended)**: Copy the [`t3-workflows` skill](https://github.com/ethanhijazi/stagerow/blob/main/skills/t3-workflows/SKILL.md) into your agent's skills folder (e.g. `~/.claude/skills/` or `~/.agents/skills/`) and describe what you want.
+- **Directly**: Edit files in `~/.stagerow/workflows/` or use **Definitions** on the Workflows page (**Open workflows** in the command palette; saving/deleting in the app requires terminal access).
 
-Example (`~/.t3/workflows/release.ts`):
+Example (`~/.stagerow/workflows/release.ts`):
 
 ```ts
 const { workflow, step, ask, stop, title } = T3;
@@ -45,18 +45,18 @@ Give `T3.agent` a `returns` schema and ask the agent to call `t3_submit_output` 
 ## CLI commands
 
 ```sh
-t3 workflow start <name> --input '<json>' --key <key>
-t3 workflow list [--status paused] [--tag <tag>] [--subject <url or id>]
-t3 workflow show <run>
-t3 workflow resume <run>
-t3 workflow cancel <run> [--reason '<why>']
-t3 workflow questions [--kind <kind>]
-t3 workflow signal '{"choice":"yes"}' --run <run> --wait <name>
-t3 workflow signal '<json>' --workflow <name> --channel <channel>
-t3 workflow withdraw --run <run> --wait <name> [--reason '<why>']
-t3 workflow hooks
-t3 workflow store list
-t3 workflow store set <key> '<json>'
+stagerow workflow start <name> --input '<json>' --key <key>
+stagerow workflow list [--status paused] [--tag <tag>] [--subject <url or id>]
+stagerow workflow show <run>
+stagerow workflow resume <run>
+stagerow workflow cancel <run> [--reason '<why>']
+stagerow workflow questions [--kind <kind>]
+stagerow workflow signal '{"choice":"yes"}' --run <run> --wait <name>
+stagerow workflow signal '<json>' --workflow <name> --channel <channel>
+stagerow workflow withdraw --run <run> --wait <name> [--reason '<why>']
+stagerow workflow hooks
+stagerow workflow store list
+stagerow workflow store set <key> '<json>'
 ```
 
 - `--key` deduplicates starts across retries and version bumps.
@@ -73,7 +73,7 @@ t3 workflow store set <key> '<json>'
 ## Triggers
 
 - **Schedules**: `every` runs on an interval; `daily` runs at a local time of day (skipped if missed by >10 minutes while offline).
-- **Webhooks**: Run `t3 workflow hooks` to get each hook's secret path (prepend your server URL). Deduplicates retries by delivery header (e.g. `X-GitHub-Delivery`), rejects bodies >1 MiB, and rate-limits to 60 runs/min (`429`). Blocked if managed policy disables webhooks.
+- **Webhooks**: Run `stagerow workflow hooks` to get each hook's secret path (prepend your server URL). Deduplicates retries by delivery header (e.g. `X-GitHub-Delivery`), rejects bodies >1 MiB, and rate-limits to 60 runs/min (`429`). Blocked if managed policy disables webhooks.
 - **Issues & PRs**: Triggers automatically on new issues or PRs via **Settings → Source control & issues** (polled ~every minute; only items opened after the workflow first loads).
 
 ## Follow runs and answer questions

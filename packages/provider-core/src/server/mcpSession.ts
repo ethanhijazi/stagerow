@@ -77,7 +77,7 @@ export interface McpProviderSessionConfig {
   readonly refreshGatewayTools?: (
     thread: OrchestrationV2AppThread,
   ) => Effect.Effect<McpProviderSessionConfig | undefined>;
-  /** Set while T3 can start command servers itself; see `withCommandsOnFirstUse`. */
+  /** Set while Stagerow can start command servers itself; see `withCommandsOnFirstUse`. */
   readonly relayCommands?: (
     session: McpProviderSessionConfig,
     host: McpCommandHost,

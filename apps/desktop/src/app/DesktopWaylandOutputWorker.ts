@@ -42,7 +42,7 @@ function leaveWayland(): void {
         "-p",
         "-c",
         `read -r; exec </dev/null; ${CLOSE_INHERITED_FDS_THEN_EXEC}`,
-        "t3code",
+        "stagerow",
         process.env.APPIMAGE || process.execPath,
         "--ozone-platform=x11",
         ...args.filter((arg) => !/^--?ozone-platform=/.test(arg)),

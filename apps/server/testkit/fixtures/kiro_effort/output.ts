@@ -32,7 +32,7 @@ const effortOf = (configOptions: ReadonlyArray<ConfigOption> | undefined) =>
   configOptions?.find((option) => option.id === "effortLevel")?.currentValue;
 
 /**
- * The turn runs at the thread's effort: T3 writes `effortLevel` only after
+ * The turn runs at the thread's effort: Stagerow writes `effortLevel` only after
  * Kiro has advertised it for the written model, and Kiro reports the level
  * back before the prompt goes out.
  */

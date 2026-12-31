@@ -435,7 +435,7 @@ export const make = Effect.gen(function* () {
             operation,
             reason: "failed",
             detail:
-              "Bitbucket sent a response T3 Code could not read. Check that the server URL in Settings is the address of Bitbucket itself.",
+              "Bitbucket sent a response Stagerow could not read. Check that the server URL in Settings is the address of Bitbucket itself.",
             cause,
           }),
       ),

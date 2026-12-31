@@ -122,7 +122,6 @@ function DiskTooltip({
                   {disk.displayName}
                 </span>
                 {disk.isT3Storage ? (
-                  // oxlint-disable-next-line t3code/no-untranslated-copy -- product name
                   <span className="shrink-0 text-3xs text-muted-foreground">Stagerow</span>
                 ) : null}
               </span>

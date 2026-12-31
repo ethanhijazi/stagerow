@@ -31,16 +31,16 @@
   "f62f9e7202df8206": "Stagerow will use the Windows backend for this launch and retry WSL the next time the app starts.",
   "1d2cdba7f33a334f": "WSL backend couldn't start",
   "41b1d9829e9994d8": "Falling back to the Windows backend so Stagerow can open. Re-enable the WSL backend from Settings > Sharing & access once the WSL distro is fixed.",
-  "5788721758329334": "Another Stagerow server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `--base-dir` with the service's Stagerow home to each command. Then reopen Stagerow. You can also set a separate T3CODE_HOME and pair with the running server.",
-  "123ba14d5171bc5d": [
-    "Another Stagerow server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `t3 update`. If the older launcher cannot update, run `t3 service uninstall` and optionally reinstall with `t3 service install` from a current CLI. Use `npx t3@latest` if `t3` is missing or outdated, and pass `",
+  "0c142c4c2ad44019": "Another Stagerow server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `stagerow update`. If the older launcher cannot update, run `stagerow service uninstall` and optionally reinstall with `stagerow service install` from a current CLI. Pass `--base-dir` with the service's Stagerow home to each command. Then reopen Stagerow. You can also set a separate T3CODE_HOME and pair with the running server.",
+  "d367cca2e2b6cc85": [
+    "Another Stagerow server, such as the background service, is using this data directory, or an older background service is set up for it. Stop that server or try `stagerow update`. If the older launcher cannot update, run `stagerow service uninstall` and optionally reinstall with `stagerow service install` from a current CLI. Pass `",
     ["flag"],
     "` to each command. Then reopen Stagerow. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
   "ce9d9ff0b0044831": ["The Stagerow background service is using this Stagerow home (PID ", ["pid"], ", port ", ["port"], ", version ", ["version"], "). Stop it with `", ["command"], "` and reopen Stagerow. You can also set a separate T3CODE_HOME and pair with the running server."],
   "6d37868c05164242": ["The Stagerow background service is using this Stagerow home (PID ", ["pid"], ", port ", ["port"], "). Stop it with `", ["command"], "` and reopen Stagerow. You can also set a separate T3CODE_HOME and pair with the running server."],
-  "a79afda883a3b4cf": [
-    "Another Stagerow server (for example `t3 serve`, or one started over SSH) is using this Stagerow home (PID ",
+  "356748252ad1fe3f": [
+    "Another Stagerow server (for example `stagerow serve`, or one started over SSH) is using this Stagerow home (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -48,8 +48,8 @@
     ["version"],
     "). If a Stagerow app on another machine started it over SSH, that app restarts it: remove or disconnect that SSH environment there, or quit that app. Then stop the server, and reopen Stagerow. You can also set a separate T3CODE_HOME and pair with the running server."
   ],
-  "be3a06b854590bb4": [
-    "Another Stagerow server (for example `t3 serve`, or one started over SSH) is using this Stagerow home (PID ",
+  "14eb07916fc549a1": [
+    "Another Stagerow server (for example `stagerow serve`, or one started over SSH) is using this Stagerow home (PID ",
     ["pid"],
     ", port ",
     ["port"],
@@ -177,7 +177,7 @@
   "d0e24bc088b596e9": "Browse…",
   "823f1de841139edb": "Only use code you trust.",
   "bcc8af7701664bbc": "This frontend and future edits can access your connected environments and run commands with your permissions.",
-  "913be9aaf7c9ef7c": "Use at your own risk. T3 Tools’ liability is limited.",
+  "77a519d9f5171246": "Use at your own risk. The authors’ liability is limited.",
   "5b9857a9cd0e7a6f": "Terms of Service",
   "da5fddb339325f89": "Custom frontend guide",
   "cb27bf7770f47446": "Trust and Use",

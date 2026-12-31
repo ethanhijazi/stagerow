@@ -3,18 +3,18 @@
 ## Local traces and event-loop stalls
 
 Choose the server's state directory first. Local traces are always on. Stdout is ephemeral
-except for SSH launches (`~/.t3/ssh-launch/<state>/server.log`).
+except for SSH launches (`~/.stagerow/ssh-launch/<state>/server.log`).
 
-| Server                      | State directory                        |
-| --------------------------- | -------------------------------------- |
-| Linked worktree             | `$PWD/.t3/userdata` from the repo root |
-| Plain dev                   | `$HOME/.t3/dev`                        |
-| Production or explicit home | `<home>/userdata`                      |
+| Server                      | State directory                              |
+| --------------------------- | -------------------------------------------- |
+| Linked worktree             | `$PWD/.stagerow/userdata` from the repo root |
+| Plain dev                   | `$HOME/.stagerow/dev`                        |
+| Production or explicit home | `<home>/userdata`                            |
 
 To summarize a linked worktree offline, even if the server is stalled, run
 
 ```sh
-T3CODE_TRACE_FILE="$PWD/.t3/userdata/logs/server.trace.ndjson" t3 trace summary --since 30m --limit 40
+T3CODE_TRACE_FILE="$PWD/.stagerow/userdata/logs/server.trace.ndjson" stagerow trace summary --since 30m --limit 40
 ```
 
 - Stalls over two seconds produce `server.eventLoop.stall` spans and `event-loop-stalls.ndjson`
@@ -53,7 +53,7 @@ On macOS or Linux, choose the state directory above. For a linked worktree, veri
 before sending anything. Never signal Electron or the launcher.
 
 ```sh
-state="$PWD/.t3/userdata"
+state="$PWD/.stagerow/userdata"
 pid="$(jq -er '.pid' "$state/server-runtime.json")" && ps -p "$pid" -o command=
 ```
 

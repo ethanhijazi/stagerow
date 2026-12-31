@@ -657,7 +657,7 @@ const SETTINGS_ROWS = [
     title: msg("Guest links"),
     to: "/settings/labs",
     scope: "environment-defaults",
-    searchTerms: [msg("beta share guest invite link teammate watch t3 connect tunnel")],
+    searchTerms: [msg("beta share guest invite link teammate watch stagerow connect tunnel")],
   },
   {
     id: "shared-threads",
@@ -936,17 +936,6 @@ const SETTINGS_ROWS = [
     searchTerms: [msg("notification toast popup completion input approval failure")],
   },
   {
-    id: "telemetry",
-    title: msg("Telemetry"),
-    to: "/settings/general",
-    searchTerms: [
-      msg("Privacy & telemetry"),
-      msg(
-        "privacy analytics usage data tracking opt out diagnostics crash reports off minimal full",
-      ),
-    ],
-  },
-  {
     id: "language",
     title: msg("Language"),
     to: "/settings/general",
@@ -1217,16 +1206,10 @@ const SETTINGS_ROWS = [
   },
   {
     id: "cli-command",
-    title: msg("t3 command"),
+    title: msg("stagerow command"),
     to: "/settings/about",
     searchTerms: [msg("cli terminal shell path install command line")],
     desktopOnly: true,
-  },
-  {
-    id: "mobile-app",
-    title: msg("Mobile app"),
-    to: "/settings/about",
-    searchTerms: [msg("phone tablet iPhone iPad iOS Android App Store Google Play QR")],
   },
   {
     id: "welcome-page",
@@ -1234,12 +1217,6 @@ const SETTINGS_ROWS = [
     to: "/settings/about",
     primaryEnvironmentOnly: true,
     searchTerms: [msg("onboarding setup first run getting started agents import projects")],
-  },
-  {
-    id: "privacy-policy",
-    title: msg("Privacy policy"),
-    to: "/settings/about",
-    searchTerms: [msg("Legal"), msg("telemetry analytics usage data tracking legal opt out")],
   },
   {
     id: "telemetry-export",
@@ -1736,7 +1713,7 @@ const SETTINGS_ROWS = [
     to: "/settings/access",
     targetId: "access-settings",
     searchTerms: [
-      msg("t3 connect devices approve deny trust revoke pairing code security account"),
+      msg("stagerow connect devices approve deny trust revoke pairing code security account"),
     ],
     cloudOnly: true,
     managedTunnelOnly: true,
@@ -1747,7 +1724,7 @@ const SETTINGS_ROWS = [
     title: msg("Hold webhooks while offline"),
     to: "/settings/access",
     targetId: "access-settings",
-    searchTerms: [msg("webhook automations offline queue mailbox t3 connect")],
+    searchTerms: [msg("webhook automations offline queue mailbox stagerow connect")],
     cloudOnly: true,
     managedTunnelOnly: true,
   },
@@ -1791,7 +1768,7 @@ const SETTINGS_ROWS = [
     id: "remote-environments",
     title: msg("Environments"),
     to: "/settings/connections",
-    searchTerms: [msg("add pair backend host code ssh config agent tunnel saved t3 connect")],
+    searchTerms: [msg("add pair backend host code ssh config agent tunnel saved stagerow connect")],
   },
   {
     id: "load-balancing",
@@ -2044,7 +2021,7 @@ const SETTINGS_SUBSECTIONS = {
   "hidden-settings": { title: hiddenSettingsTitle, rows: ["fold-background-updates"] },
   about: {
     title: msg("App"),
-    rows: ["app-version", "update-track", "cli-command", "mobile-app", "welcome-page"],
+    rows: ["app-version", "update-track", "cli-command", "welcome-page"],
   },
 } satisfies Record<string, { title: string | Msg; rows: SettingsSearchItemId[] }>;
 

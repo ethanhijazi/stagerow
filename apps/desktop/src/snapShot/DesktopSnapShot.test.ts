@@ -487,9 +487,9 @@ const layerTest = (
           DesktopEnvironment.DesktopEnvironment,
           DesktopEnvironment.DesktopEnvironment.of({
             platform,
-            displayName: "T3 Code (Dev)",
+            displayName: "Stagerow (Dev)",
             stateDir: "/state",
-            linuxDesktopEntryName: "com.t3tools.T3Code.desktop",
+            linuxDesktopEntryName: "app.stagerow.Stagerow.desktop",
             appRoot: "/repo",
             rootDir: "/repo",
             processArch: "arm64",
@@ -1188,7 +1188,7 @@ it.each([["darwin", "", "value", 650]] as const)(
 it.each([["com.google.Chrome", "Google Chrome – Profile"]])(
   "reads macOS %s page context with an accessibility title suffix",
   async (bundleId, suffix) => {
-    const title = "Issues · pingdotgg/t3code";
+    const title = "Issues · ethanhijazi/stagerow";
     const bounds = { x: 0, y: 33, width: 1470, height: 857 };
     const window = {
       role: "window",

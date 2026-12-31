@@ -113,7 +113,7 @@ const runningConfig = {
     mode: "desktop",
     noBrowser: true,
     port: 3774,
-    t3Home: "/tmp/t3",
+    t3Home: "/tmp/stagerow",
     host: "127.0.0.1",
     desktopBootstrapToken: "token",
     tailscaleServeEnabled: false,
@@ -436,12 +436,12 @@ describe("DesktopBackendPool", () => {
       yield* Effect.gen(function* () {
         yield* (yield* (yield* DesktopBackendPool.DesktopBackendPool).primary).start;
         const message = yield* Deferred.await(errorBox);
-        assert.include(message, '--base-dir "/home/me/.t3"');
+        assert.include(message, '--base-dir "/home/me/.stagerow"');
         assert.notInclude(message, "/test-home");
       }).pipe(
         Effect.provide(
           layerPool(Ref.makeUnsafe("WSL (Ubuntu)"), {
-            config: { ...runningConfig, runningDistro: "Ubuntu", wslT3Home: "/home/me/.t3" },
+            config: { ...runningConfig, runningDistro: "Ubuntu", wslT3Home: "/home/me/.stagerow" },
             fileSystem: {
               exists: () => Effect.succeed(true),
               readFileString: (path) => Effect.die(`read the desktop home's ${path}`),
@@ -514,7 +514,7 @@ describe("DesktopBackendPool", () => {
                   return { response: buttons.indexOf(choice), checkboxChecked: false };
                 }),
               onErrorBox: (_title, content) => {
-                assert.include(content, `t3 service uninstall --base-dir "${homeDirectory}"`);
+                assert.include(content, `stagerow service uninstall --base-dir "${homeDirectory}"`);
                 return Deferred.succeed(ended, "uninstall advice").pipe(Effect.asVoid);
               },
               onQuit: Deferred.succeed(ended, "quit").pipe(Effect.asVoid),

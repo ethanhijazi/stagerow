@@ -149,9 +149,9 @@ describe("VcsProcess.run", () => {
       }),
   );
 
-  it("stops Git discovery at the T3 home and keeps the user's own ceilings", () => {
-    expect(VcsProcess.ceilingDirectoriesEnv({}, "/home/me/.t3", "linux")).toEqual({
-      GIT_CEILING_DIRECTORIES: "/home/me/.t3",
+  it("stops Git discovery at the Stagerow home and keeps the user's own ceilings", () => {
+    expect(VcsProcess.ceilingDirectoriesEnv({}, "/home/me/.stagerow", "linux")).toEqual({
+      GIT_CEILING_DIRECTORIES: "/home/me/.stagerow",
     });
     expect(
       VcsProcess.ceilingDirectoriesEnv({ GIT_CEILING_DIRECTORIES: "D:\\work" }, "C:\\t3", "win32"),

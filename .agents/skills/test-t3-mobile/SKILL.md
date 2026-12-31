@@ -1,6 +1,6 @@
 ---
 name: test-t3-mobile
-description: Test T3 Code's native iOS and Android app through its Device panel and returned AgentDevice command. Use for mobile verification, native-client builds, Metro launch, and mobile pairing against isolated development state.
+description: Test Stagerow's native iOS and Android app through its Device panel and returned AgentDevice command. Use for mobile verification, native-client builds, Metro launch, and mobile pairing against isolated development state.
 ---
 
 # Test T3 Mobile
@@ -28,7 +28,7 @@ and stop verification. Do not install or switch to another automation system.
 Reuse this task's healthy backend if it uses the checkout's isolated `.t3` home.
 Otherwise run `vp run dev --home-dir .t3` from the repo root and keep its terminal
 session. Read the backend port from the output. Use `.t3` for `<base-dir>` below.
-Never run against `~/.t3/userdata`. The Browser panel is optional.
+Never run against `~/.stagerow/userdata`. The Browser panel is optional.
 
 Test with meaningful project and thread data. Read the shared
 [SQLite fixture reference](../test-t3-app/references/sqlite-fixtures.md) only
@@ -62,11 +62,11 @@ credentials out of captures and replies.
 ### Expo (`apps/mobile`)
 
 Run `vp run dev:client` in `apps/mobile` or reuse this checkout's Metro. Open its printed URL
-with `open com.t3tools.t3code.dev <url>` and all returned target arguments.
+with `open app.stagerow.dev <url>` and all returned target arguments.
 Append `&disableAutoLaunch=1&disableFab=1` if developer chrome obscures the UI.
 
 From the repo root, pass the returned executable and target arguments to the
-Expo pairing helper. It creates a fresh credential and opens T3 Code Dev.
+Expo pairing helper. It creates a fresh credential and opens Stagerow Dev.
 
 ```bash
 .agents/skills/test-t3-mobile/scripts/pair-client.sh \

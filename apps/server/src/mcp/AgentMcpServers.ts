@@ -1,6 +1,6 @@
 /**
  * Reads the MCP servers agents load from their own config files, so Settings → Tools can offer
- * to add them to T3's list. Read-only: T3 never writes a provider's config.
+ * to add them to Stagerow's list. Read-only: Stagerow never writes a provider's config.
  */
 import {
   type AgentMcpServer,
@@ -132,7 +132,7 @@ function jsonEntry(name: string, entry: unknown, project?: string): FoundMcpServ
   const url = stringOf(entry.url) ?? stringOf(entry.serverUrl) ?? stringOf(entry.httpUrl);
   if (url === undefined) return undefined;
   if (entry.type === "sse") return found(name, undefined, { ...common, unsupported: "sse" });
-  // Claude's WebSocket servers aren't HTTP ones, and T3 has no transport for them.
+  // Claude's WebSocket servers aren't HTTP ones, and Stagerow has no transport for them.
   if (entry.type === "ws") return undefined;
   const headers = variables(
     entry.headers,
@@ -208,7 +208,7 @@ export function parseCodexToml(text: string): ReadonlyArray<FoundMcpServer> {
     // Names Codex passes through from its own environment, skipping unset ones: an empty default
     // keeps T3 from leaving the whole server out over one.
     const passedThrough = (Array.isArray(entry.env_vars) ? entry.env_vars : []).flatMap((item) => {
-      // Codex also takes `{ name, source }`; T3 starts the server on its own host either way.
+      // Codex also takes `{ name, source }`; Stagerow starts the server on its own host either way.
       const variable = (
         typeof item === "string" ? item : isRecord(item) ? stringOf(item.name) : undefined
       )?.trim();
@@ -271,7 +271,7 @@ const configFiles = Effect.fn("AgentMcpServers.configFiles")(function* (
     const value = env[variable]?.trim();
     return value === undefined || value.length === 0 ? path.join(home, fallback) : value;
   };
-  // An instance's own environment can move its home, as it does when T3 starts the agent.
+  // An instance's own environment can move its home, as it does when Stagerow starts the agent.
   const variable = (instance: ProviderInstanceConfig, name: string) => {
     const value = instance.environment?.findLast((entry) => entry.name === name)?.value;
     return (

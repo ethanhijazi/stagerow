@@ -466,9 +466,9 @@ export function resolveDirectPairingUrl(endpointUrl: string, credential: string)
 export function resolveHostedPairingUrl(
   endpointUrl: string,
   credential: string,
-  hostedAppUrl: string,
+  hostedAppUrl: string | null,
 ): string | null {
-  if (new URL(endpointUrl).protocol !== "https:") {
+  if (hostedAppUrl === null || new URL(endpointUrl).protocol !== "https:") {
     return null;
   }
   const url = new URL("/pair", hostedAppUrl);
@@ -479,7 +479,7 @@ export function resolveHostedPairingUrl(
 export function resolveAdvertisedEndpointPairingUrl(
   endpoint: AdvertisedEndpoint,
   credential: string,
-  hostedAppUrl: string,
+  hostedAppUrl: string | null,
 ): string {
   if (endpoint.compatibility.hostedHttpsApp === "compatible") {
     return (
@@ -492,7 +492,7 @@ export function resolveAdvertisedEndpointPairingUrl(
 
 /** Whether `url` names the same machine on another device, rather than that device itself. */
 function namesThisMachineElsewhere(url: URL): boolean {
-  // The packaged desktop window loads from t3code://app, which no other device can open.
+  // The packaged desktop window loads from stagerow://app, which no other device can open.
   if (
     (url.protocol !== "http:" && url.protocol !== "https:") ||
     isLocalLoopbackHost(url.hostname) ||
@@ -555,7 +555,7 @@ export function pairingShareOptions(
   input: {
     readonly endpoints: ReadonlyArray<AdvertisedEndpoint>;
     readonly credential: string;
-    readonly hostedAppUrl: string;
+    readonly hostedAppUrl: string | null;
   },
   resolve: M = mSource,
 ): ReadonlyArray<PairingShareOption> {

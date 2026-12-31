@@ -125,7 +125,7 @@ const isAcpErrorDetails = Schema.is(Schema.Struct({ details: Schema.String }));
 /**
  * Threads that agree on this share a process. While agy connects a session's HTTP MCP servers it
  * starts no turn in any session, for up to 10 seconds, so a dead server only slows its own users.
- * T3's own address for a server differs per worktree, so its name counts there.
+ * Stagerow's own address for a server differs per worktree, so its name counts there.
  */
 const sharedProcessKey = (
   executable: AntigravityInstallation.AntigravityExecutable,
@@ -766,7 +766,7 @@ export const AntigravityDriver: ProviderDriver<
         return new ProviderSetupError({
           instanceId,
           operation: "runtime",
-          detail: `Antigravity ${version} only serves allowlisted editors, not T3 Code. ${action} to ${OPEN_MODEL_ACCESS_RELEASE.join(".")} or newer, then retry.`,
+          detail: `Antigravity ${version} only serves allowlisted editors, not Stagerow. ${action} to ${OPEN_MODEL_ACCESS_RELEASE.join(".")} or newer, then retry.`,
         });
       }
     });
@@ -982,7 +982,7 @@ export const AntigravityDriver: ProviderDriver<
       };
     });
 
-    // The agy CLI ignores T3's browser helper during ACP `authenticate`, so Google sign-in runs its
+    // The agy CLI ignores Stagerow's browser helper during ACP `authenticate`, so Google sign-in runs its
     // remote-friendly `--login`, which stores the sign-in where the ACP process reads it.
     const codeLogin = Effect.fn("AntigravityDriver.codeLogin")(function* (input: {
       readonly onAuthorizationUrl: (url: string) => Effect.Effect<void, AcpErrors.AcpError>;

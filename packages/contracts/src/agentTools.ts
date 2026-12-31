@@ -13,7 +13,7 @@ import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
  * MCP servers and skill switches that T3 applies to every provider session.
  *
  * A server here is injected into each session next to the built-in `t3-code`
- * server; T3 never writes a provider's own config files. Servers a provider
+ * server; Stagerow never writes a provider's own config files. Servers a provider
  * already loads from its own config keep working untouched.
  */
 
@@ -24,9 +24,9 @@ import { ProviderDriverKind, ProviderInstanceId } from "./providerInstance.ts";
  */
 const MCP_SERVER_NAME_PATTERN = /^[a-z][a-z0-9_-]*$/;
 const MCP_SERVER_NAME_MAX_CHARS = 48;
-/** T3's own server, which every session already gets. */
+/** Stagerow's own server, which every session already gets. */
 const T3_MCP_SERVER_NAME = "t3-code";
-/** Reserved for T3's own servers: Codex also gets a direct-only `t3-code-direct`. */
+/** Reserved for Stagerow's own servers: Codex also gets a direct-only `t3-code-direct`. */
 const RESERVED_MCP_SERVER_NAMES: ReadonlySet<string> = new Set([
   T3_MCP_SERVER_NAME,
   "t3-code-direct",
@@ -36,7 +36,7 @@ export const McpServerName = TrimmedNonEmptyString.check(
   Schema.isMaxLength(MCP_SERVER_NAME_MAX_CHARS),
   Schema.isPattern(MCP_SERVER_NAME_PATTERN),
   Schema.makeFilter((name: string) =>
-    RESERVED_MCP_SERVER_NAMES.has(name) ? `"${name}" is reserved for T3 Code.` : true,
+    RESERVED_MCP_SERVER_NAMES.has(name) ? `"${name}" is reserved for Stagerow.` : true,
   ),
 );
 export type McpServerName = typeof McpServerName.Type;
@@ -256,12 +256,12 @@ export type AgentMcpServerSource = typeof AgentMcpServerSource.Type;
 export const AgentMcpServer = Schema.Struct({
   /** The agent's name for it, which T3 may not accept as is. */
   name: Schema.String,
-  /** Absent when T3 can't run it: `sse` servers predate the HTTP transport T3 speaks. */
+  /** Absent when Stagerow can't run it: `sse` servers predate the HTTP transport T3 speaks. */
   transport: Schema.optionalKey(McpServerTransport),
   unsupported: Schema.optionalKey(Schema.Literal("sse")),
   /** Variables and headers whose written values the user enters again. */
   valuesToEnter: Schema.Array(Schema.String),
-  /** Settings T3 keeps no place for, such as a working folder or timeouts. */
+  /** Settings Stagerow keeps no place for, such as a working folder or timeouts. */
   dropped: Schema.Array(Schema.String),
   sources: Schema.Array(AgentMcpServerSource),
   /** Its icon as a small data URL: the one it advertises, else its site's favicon. */

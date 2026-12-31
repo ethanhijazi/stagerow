@@ -63,7 +63,7 @@ import * as McpInvocationContext from "./McpInvocationContext.ts";
 import * as SpawnGroup from "./spawnGroup.ts";
 
 // A linked environment's session drives this one's real orchestrator through
-// its real T3 tools. What the link starts carries its origin, and the link
+// its real Stagerow tools. What the link starts carries its origin, and the link
 // changes only that.
 
 const instanceId = ProviderInstanceId.make("codex");
@@ -223,7 +223,7 @@ const clientScope = (
   environmentId: EnvironmentId.make("environment:box"),
   requestNamespace: `client:${sessionId}`,
   thread: undefined,
-  client: { sessionId, label: `T3 Code · ${sessionId}`, access, linked },
+  client: { sessionId, label: `Stagerow · ${sessionId}`, access, linked },
   capabilities: new Set(["orchestration", "worktree", "pull-requests"]),
   issuedAt: 0,
 });
@@ -339,7 +339,7 @@ it.layer(makeTestLayer())("work a link starts", (it) => {
       const shell = yield* projections.getThreadShell(launched);
       assert.deepEqual(shell?.linkOrigin, {
         sessionId: "laptop",
-        label: "T3 Code · laptop",
+        label: "Stagerow · laptop",
         access: "auto",
       });
 
@@ -427,7 +427,7 @@ it.layer(makeTestLayer())("work a link starts", (it) => {
       assert.isDefined(first);
       assert.equal(
         withMessageSenderNote(first!, first!.text),
-        '[T3 Code: the agent in T3 thread "thread:laptop-parent" on linked environment "environment-laptop" sent this message, not the user. You are running on the machine it was sent to, not on that environment.]\n\nDo the work.',
+        '[Stagerow: the agent in Stagerow thread "thread:laptop-parent" on linked environment "environment-laptop" sent this message, not the user. You are running on the machine it was sent to, not on that environment.]\n\nDo the work.',
       );
     }),
   );
@@ -764,7 +764,7 @@ it.layer(makeTestLayer())("work a link starts", (it) => {
       const launched = yield* launch(trusted, "Started from the desk");
       assert.deepEqual((yield* projections.getThreadShell(launched))?.linkOrigin, {
         sessionId: "trusted",
-        label: "T3 Code · trusted",
+        label: "Stagerow · trusted",
         access: "full-access",
       });
 

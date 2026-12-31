@@ -99,7 +99,7 @@ export class ProviderRegistry extends Context.Service<
       value: string,
     ) => Effect.Effect<ReadonlyArray<ServerProvider>>;
 
-    /** Runs each instance's `beforeUpdate` so nothing T3 keeps idle holds the binary being replaced. */
+    /** Runs each instance's `beforeUpdate` so nothing Stagerow keeps idle holds the binary being replaced. */
     readonly prepareUpdate: (instanceIds: ReadonlyArray<ProviderInstanceId>) => Effect.Effect<void>;
 
     /** Only refreshed instances can verify an update; the published list still includes every row. */
@@ -119,7 +119,7 @@ export class ProviderRegistry extends Context.Service<
     }) => Effect.Effect<ReadonlyArray<ServerProvider>>;
 
     /**
-     * Queues a rescan of `cwd` for every instance that already scanned it, for when T3 itself
+     * Queues a rescan of `cwd` for every instance that already scanned it, for when Stagerow itself
      * changed its skills (a worktree setup script). Clients refetch when the result differs.
      */
     readonly rescanWorkspace: (cwd: string) => Effect.Effect<void>;

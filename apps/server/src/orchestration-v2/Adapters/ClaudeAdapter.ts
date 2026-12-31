@@ -1265,7 +1265,7 @@ function claudeRuleToolPatterns(
 
 /**
  * Whether the rules may cover a tool of this server. Claude matches a tool's full name, then again under
- * server aliases T3 can't list. An alias has no `__` and keeps the tool part, so a rule is ruled out only
+ * server aliases Stagerow can't list. An alias has no `__` and keeps the tool part, so a rule is ruled out only
  * by its tool part or by naming another listed server. A false match only refuses a card's call, or asks first.
  */
 function claudeRulesMayCoverMcpTool(input: {
@@ -1305,7 +1305,7 @@ function claudeRulesMayCoverMcpTool(input: {
 
 /**
  * Claude reports `annotations` as `readOnly`/`destructive`/`openWorld`; apps expect MCP's `*Hint` names.
- * Card calls skip Claude's permission check, so `readOnlyHint`, which skips T3's prompt, needs readable
+ * Card calls skip Claude's permission check, so `readOnlyHint`, which skips Stagerow's prompt, needs readable
  * rules with no ask or deny rule that may cover the tool.
  */
 function claudeMcpToolForApps(
@@ -2815,7 +2815,7 @@ export const makeClaudeQueryRunner = (
         const servers = input.options.mcpServers ?? {};
         const userServers = Object.keys(servers).filter((name) => name !== CLAUDE_T3_MCP_SERVER);
         // Claude answers no request while it retries one server's connect, so which server
-        // held registration twice is unknown; the last reopen keeps only T3's own server.
+        // held registration twice is unknown; the last reopen keeps only Stagerow's own server.
         const withoutUserServers = reopen({
           ...input,
           mcpSession: undefined,
@@ -2988,7 +2988,7 @@ export function claudeQueryEnvironment(
 }
 
 // Claude Code's auto tool search sends every MCP schema in full while they fit under a share of the
-// context window, which T3's tools do on 1M models. auto:0 already means on and auto:100 off.
+// context window, which Stagerow's tools do on 1M models. auto:0 already means on and auto:100 off.
 function claudeToolSearchOverride(value: string | undefined): "true" | undefined {
   if (value === undefined) return undefined;
   if (value === "auto") return "true";
@@ -3093,7 +3093,7 @@ To wait for background work (not dev servers), call \`t3_background_wait\` befor
 // Claude Code words every `Query.backgroundTasks` move as the user's, and only T3 calls it.
 const CLAUDE_BACKGROUND_MOVE_INSTRUCTIONS = `
 
-"Manually backgrounded by user" means T3 Code moved it to deliver a message, not the user.`;
+"Manually backgrounded by user" means Stagerow moved it to deliver a message, not the user.`;
 
 // Claude 5.1+ returns text written before a tool call as a progress update, which the API
 // returns only as a summary.
@@ -3134,9 +3134,9 @@ export function makeClaudeQueryOptions(input: {
   readonly environment?: NodeJS.ProcessEnv;
   readonly mcpServers?: ClaudeQueryOptions["mcpServers"];
   readonly agentFeedback?: AgentFeedbackMode;
-  /** The thread's T3 MCP session holds the `preview` capability. */
+  /** The thread's Stagerow MCP session holds the `preview` capability. */
   readonly browserToolsAvailable?: boolean;
-  /** The thread's T3 MCP session holds the `device` capability. */
+  /** The thread's Stagerow MCP session holds the `device` capability. */
   readonly deviceToolsAvailable?: boolean;
   readonly homeWidgetsAvailable?: boolean;
   readonly tools?: ClaudeAgentSdkQueryTools;
@@ -3444,13 +3444,13 @@ export const CLAUDE_READ_ONLY_T3_MCP_ALLOWED_TOOLS: ReadonlyArray<string> = [
   "mcp__t3-code__t3_submit_output",
 ];
 
-// The name this adapter registers T3's MCP server under, and so the one Claude gives for it.
+// The name this adapter registers Stagerow's MCP server under, and so the one Claude gives for it.
 const CLAUDE_T3_MCP_SERVER = "t3-code";
 
 // request_secret can wait an hour; exceed Claude's default 60 s timeout.
 export const CLAUDE_T3_MCP_TOOL_TIMEOUT_MS = 65 * 60 * 1_000;
 
-// allowedTools pre-approves calls; tools controls availability. Pre-approve T3 tools for headless modes,
+// allowedTools pre-approves calls; tools controls availability. Pre-approve Stagerow tools for headless modes,
 // limited to annotated read-only tools in read-only sandboxes.
 
 export function claudeMcpQueryOverrides(input: {
@@ -5775,7 +5775,7 @@ export function permissionResultFromDecision(input: {
   readonly toolUseID: string;
   readonly suggestions?: Parameters<CanUseTool>[2]["suggestions"];
   readonly feedback?: string;
-  /** Under an administrator's ceiling, T3 Code's mode is the only one; Claude cannot switch it. */
+  /** Under an administrator's ceiling, Stagerow's mode is the only one; Claude cannot switch it. */
   readonly managedCeiling?: boolean;
 }): PermissionResult {
   if (input.decision === "accept" || input.decision === "acceptForSession") {
@@ -6245,7 +6245,7 @@ function claudeRewrittenVersion(
     : undefined;
 }
 
-/** T3's own wording names Claude already, and so does some of Claude Code's. */
+/** Stagerow's own wording names Claude already, and so does some of Claude Code's. */
 const claudeQuoteSource = (text: string) => (/^\s*Claude\b/.test(text) ? undefined : "Claude Code");
 
 function providerFailureFromResult(
@@ -6787,7 +6787,7 @@ function claudeCommandName(message: SDKUserMessage): string | undefined {
   return /^\/(\S+)/u.exec(text)?.[1];
 }
 
-// Once T3 stops the process or its output ends, it takes no further input.
+// Once Stagerow stops the process or its output ends, it takes no further input.
 const hasClaudeQueryEnded = (query: ClaudeLiveQueryContext): boolean =>
   query.stopping || query.streamEnded;
 
@@ -7051,7 +7051,7 @@ function claudeTaskString(value: unknown, key: string): string | undefined {
 }
 
 // A Claude Code mod can hold a tool call until the user acts in its terminal
-// pane. T3 cannot provide the requested pane interaction.
+// pane. Stagerow cannot provide the requested pane interaction.
 // Passive panes never request focus and keep working.
 function claudeFocusRequestedPanePlugin(message: SDKMessage): string | null {
   if (message.type !== "system" || claudeTaskField(message, "subtype") !== "ui_panes") return null;
@@ -7329,7 +7329,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
   const currentSettings = Option.isSome(serverSettings)
     ? serverSettings.value.getSettings.pipe(Effect.orElseSucceed(() => undefined))
     : Effect.undefined;
-  // `onElicitation` shows T3 Code's own requests and passes on the person's answer to each.
+  // `onElicitation` shows Stagerow's own requests and passes on the person's answer to each.
   yield* mcpSessions.showsApprovalRequests(adapterOptions.instanceId);
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const { attachmentsDir, fileSystem, path, random, idAllocator, queryRunner } = adapterOptions;
@@ -8074,7 +8074,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
         );
         const goalsByNativeThread = new Map<string, OrchestrationV2ProviderGoal | null>();
         // The title T3 last applied to each native session, so a turn renames it only when the
-        // thread title changed. A native `/rename` T3 never applied survives later turns.
+        // thread title changed. A native `/rename` Stagerow never applied survives later turns.
         const appliedSessionTitles = new Map<string, string>();
         // Claude's compaction point for sessions with no window configured, read from the live
         // session once per turn. Only background compaction uses it: token usage leaves it out.
@@ -12605,7 +12605,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             liveQuery !== null &&
             !liveQuery.stopping &&
             liveQuery.lastTurn === input.context;
-          // Agents do not outlive a stalled turn, whose process T3 is closing, or a replayed failure
+          // Agents do not outlive a stalled turn, whose process Stagerow is closing, or a replayed failure
           // from a process that has since exited.
           const resultSource = input.result && bufferedWakeSources.get(input.result);
           const agentsContinue =
@@ -14411,7 +14411,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               failure: makeProviderFailure({
                 class: "provider_error",
                 code: "claude_mod_ui_unsupported",
-                message: `The Claude Code mod "${focusedPlugin}" is waiting for input in its terminal pane, which T3 Code cannot show. Disable the mod for sessions run from T3 Code, or run the task in the Claude Code terminal.`,
+                message: `The Claude Code mod "${focusedPlugin}" is waiting for input in its terminal pane, which Stagerow cannot show. Disable the mod for sessions run from Stagerow, or run the task in the Claude Code terminal.`,
               }),
             });
             // Closing ends the CLI process and abandons the held tool call
@@ -16830,8 +16830,8 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             return { action: "cancel" } satisfies ElicitationResult;
           }
           const { context } = asker;
-          // T3's own tools leave what they ask with the thread's MCP session while they wait.
-          // A request is T3's when it is one of those, whatever a server calls itself.
+          // Stagerow's own tools leave what they ask with the thread's MCP session while they wait.
+          // A request is Stagerow's when it is one of those, whatever a server calls itself.
           const ownRequest =
             request.serverName === CLAUDE_T3_MCP_SERVER
               ? yield* mcpSessions.findApprovalRequest(context.input.threadId, request.message)
@@ -16844,7 +16844,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
               requestedSchema: request.requestedSchema,
             });
           // Only forms that advertise a session choice can reuse or store a session grant;
-          // T3 Code's own requests never do either.
+          // Stagerow's own requests never do either.
           if (sessionGrantOffered && (yield* Ref.get(mcpElicitationSessionGrants)).has(grantKey)) {
             return acceptance;
           }
@@ -16864,7 +16864,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
             nativeRequestId,
             requestKind: "mcp-elicitation",
             prompt: request.message,
-            // T3 Code asking is the app itself, so there is no other app to name.
+            // Stagerow asking is the app itself, so there is no other app to name.
             ...(ownRequest === undefined
               ? { appName: request.displayName ?? request.title ?? request.serverName }
               : { pushHooks: ownRequest.pushHooks }),
@@ -16918,7 +16918,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
           if (resolved === "cancel" && callbackOptions.signal.aborted) {
             yield* cancelWithdrawnRequest(artifacts);
           }
-          // The person's answer in the app is what T3 Code's own request goes by, so it is
+          // The person's answer in the app is what Stagerow's own request goes by, so it is
           // left with the request before the CLI carries a reply back.
           if (ownRequest !== undefined) {
             yield* mcpSessions.answerApprovalRequests(
@@ -18328,7 +18328,7 @@ export const makeClaudeAdapter = Effect.fn("makeClaudeAdapter")(function* (
                 }
                 const nativeItemId = `bypass-policy-downgrade:${context.providerTurnId}`;
                 const notice =
-                  "T3 could not confirm Claude bypass permissions here, so Full access is running with approval checks.";
+                  "Stagerow could not confirm Claude bypass permissions here, so Full access is running with approval checks.";
                 yield* emitProviderEvent({
                   type: "turn_item.updated",
                   driver: CLAUDE_PROVIDER,

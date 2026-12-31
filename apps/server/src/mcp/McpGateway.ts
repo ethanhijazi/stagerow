@@ -1,4 +1,4 @@
-// Agents reach the HTTP MCP servers T3 signed in to through T3's own endpoint,
+// Agents reach the HTTP MCP servers T3 signed in to through Stagerow's own endpoint,
 // /mcp/up/<name>. Provider config holds only that URL and the session's T3 bearer; T3 adds
 // the upstream's token on the last hop (McpGatewayHttp).
 import type { McpHttpTransport, ResolvedMcpServer } from "@t3tools/contracts/agentTools";
@@ -49,7 +49,7 @@ export interface McpGatewayRouteInput {
   readonly providerInstanceId: ProviderInstanceId;
   readonly threadId: ThreadId;
   readonly credentialId: string;
-  /** T3's own MCP endpoint, `…/mcp`, as the session reaches it. */
+  /** Stagerow's own MCP endpoint, `…/mcp`, as the session reaches it. */
   readonly endpoint: string;
   readonly authorizationHeader: string;
   readonly tools: McpProviderSessionTools;
@@ -81,7 +81,7 @@ export class McpGateway extends Context.Service<
       threadId: ThreadId,
       credentialId: string,
     ) => Effect.Effect<StdioRoutes | undefined>;
-    /** A server T3 itself signs in to for this thread's gateway sessions on this provider. */
+    /** A server Stagerow itself signs in to for this thread's gateway sessions on this provider. */
     readonly signInTarget: (
       threadId: ThreadId,
       providerInstanceId: ProviderInstanceId,

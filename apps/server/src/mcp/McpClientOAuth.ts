@@ -1,4 +1,4 @@
-// T3 Code signs agents' MCP servers in itself and keeps the tokens in its secret store.
+// Stagerow signs agents' MCP servers in itself and keeps the tokens in its secret store.
 // Only the MCP gateway reads them, to add them to the upstream request; they never reach
 // provider config, logs, transcripts or tool output.
 import type { ResolvedMcpServer } from "@t3tools/contracts/agentTools";
@@ -105,7 +105,7 @@ const OAUTH_ERROR_CODES: ReadonlySet<string> = new Set([
   "temporarily_unavailable",
 ]);
 const DISCOVERY_TTL_MS = 10 * 60_000;
-/** Metadata and token responses are small JSON; a larger body is not one T3 will hold. */
+/** Metadata and token responses are small JSON; a larger body is not one Stagerow will hold. */
 const MAX_RESPONSE_BYTES = 256 * 1024;
 /**
  * Token errors that mean the grant itself is gone. A refused client (`invalid_client`,
@@ -269,7 +269,7 @@ export class McpClientOAuth extends Context.Service<
       refused?: string,
     ) => Effect.Effect<string | undefined>;
     readonly holdsToken: (server: ResolvedMcpServer) => Effect.Effect<boolean>;
-    /** Forgets T3's sign-in to the server, and any sign-in still waiting for its address. */
+    /** Forgets Stagerow's sign-in to the server, and any sign-in still waiting for its address. */
     readonly signOut: (server: ResolvedMcpServer) => Effect.Effect<void, McpClientOAuthError>;
   }
 >()("t3/mcp/McpClientOAuth") {}
@@ -486,7 +486,7 @@ const make = Effect.gen(function* () {
     redirectUri: string,
   ) {
     const body = yield* encodeRegistration({
-      client_name: "T3 Code",
+      client_name: "Stagerow",
       redirect_uris: [redirectUri],
       grant_types: ["authorization_code", "refresh_token"],
       response_types: ["code"],
@@ -497,7 +497,7 @@ const make = Effect.gen(function* () {
     ).pipe(Effect.mapError(() => fail(server, `Couldn't reach ${server.name}'s sign-in server.`)));
     const clientId = stringOf(response.body?.client_id);
     if (clientId === undefined) {
-      return yield* fail(server, `${server.name} didn't register T3 Code as a client.`);
+      return yield* fail(server, `${server.name} didn't register Stagerow as a client.`);
     }
     return { clientId, issuedClientSecret: stringOf(response.body?.client_secret) };
   });

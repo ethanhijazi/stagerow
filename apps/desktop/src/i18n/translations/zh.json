@@ -31,29 +31,29 @@
   "f62f9e7202df8206": "本次启动 Stagerow 将使用 Windows 后端，并在下次启动应用时重试 WSL。",
   "1d2cdba7f33a334f": "WSL 后端无法启动",
   "41b1d9829e9994d8": "正在回退到 Windows 后端，以便打开 Stagerow。修复 WSL 发行版后，请在“设置 > 共享与访问”中重新启用 WSL 后端。",
-  "5788721758329334": "另一个 Stagerow 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `t3 update`。如果旧版启动器无法更新，请运行 `t3 service uninstall`，并可使用当前 CLI 运行 `t3 service install` 重新安装。如果 `t3` 缺失或过旧，请使用 `npx t3@latest`，并在每条命令中通过 `--base-dir` 指定该服务的 Stagerow 主目录。然后重新打开 Stagerow。你也可以设置单独的 StagerowCODE_HOME，并与正在运行的服务器配对。",
-  "123ba14d5171bc5d": [
-    "另一个 Stagerow 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `t3 update`。如果旧版启动器无法更新，请运行 `t3 service uninstall`，并可使用当前 CLI 运行 `t3 service install` 重新安装。如果 `t3` 缺失或过旧，请使用 `npx t3@latest`，并在每条命令中传入 `",
+  "0c142c4c2ad44019": "另一个 Stagerow 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `stagerow update`。如果旧版启动器无法更新，请运行 `stagerow service uninstall`，并可使用当前 CLI 运行 `stagerow service install` 重新安装。在每条命令中通过 `--base-dir` 指定该服务的 Stagerow 主目录。然后重新打开 Stagerow。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。",
+  "d367cca2e2b6cc85": [
+    "另一个 Stagerow 服务器（例如后台服务）正在使用此数据目录，或此目录已配置旧版后台服务。请停止该服务器，或尝试 `stagerow update`。如果旧版启动器无法更新，请运行 `stagerow service uninstall`，并可使用当前 CLI 运行 `stagerow service install` 重新安装。在每条命令中传递 `",
     ["flag"],
-    "`。然后重新打开 Stagerow。你也可以设置单独的 StagerowCODE_HOME，并与正在运行的服务器配对。"
+    "`。然后重新打开 Stagerow。你也可以设置单独的 T3CODE_HOME，并与正在运行的服务器配对。"
   ],
-  "ce9d9ff0b0044831": ["Stagerow 后台服务正在使用此 Stagerow 主目录（PID ", ["pid"], "，端口 ", ["port"], "，版本 ", ["version"], "）。请使用 `", ["command"], "` 停止它，然后重新打开 Stagerow。你也可以设置单独的 StagerowCODE_HOME 并与正在运行的服务器配对。"],
-  "6d37868c05164242": ["Stagerow 后台服务正在使用此 Stagerow 主目录（PID ", ["pid"], "，端口 ", ["port"], "）。请使用 `", ["command"], "` 停止它，然后重新打开 Stagerow。你也可以设置单独的 StagerowCODE_HOME 并与正在运行的服务器配对。"],
-  "a79afda883a3b4cf": [
-    "另一个 Stagerow 服务器（例如 `t3 serve`，或通过 SSH 启动的服务器）正在使用此 Stagerow 主目录（PID ",
+  "ce9d9ff0b0044831": ["Stagerow 后台服务正在使用此 Stagerow 主目录（PID ", ["pid"], "，端口 ", ["port"], "，版本 ", ["version"], "）。请使用 `", ["command"], "` 停止它，然后重新打开 Stagerow。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"],
+  "6d37868c05164242": ["Stagerow 后台服务正在使用此 Stagerow 主目录（PID ", ["pid"], "，端口 ", ["port"], "）。请使用 `", ["command"], "` 停止它，然后重新打开 Stagerow。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"],
+  "356748252ad1fe3f": [
+    "另一个 Stagerow 服务器（例如 `stagerow serve`，或通过 SSH 启动的服务器）正在使用此 Stagerow 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
     "，版本 ",
     ["version"],
-    "）。如果是另一台机器上的 Stagerow 应用通过 SSH 启动了它，该应用会重新启动它：请在那里移除或断开该 SSH 环境，或退出该应用。然后停止该服务器，并重新打开 Stagerow。你也可以设置单独的 StagerowCODE_HOME 并与正在运行的服务器配对。"
+    "）。如果是另一台机器上的 Stagerow 应用通过 SSH 启动了它，该应用会重新启动它：请在那里移除或断开该 SSH 环境，或退出该应用。然后停止该服务器，并重新打开 Stagerow。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
-  "be3a06b854590bb4": [
-    "另一个 Stagerow 服务器（例如 `t3 serve`，或通过 SSH 启动的服务器）正在使用此 Stagerow 主目录（PID ",
+  "14eb07916fc549a1": [
+    "另一个 Stagerow 服务器（例如 `stagerow serve`，或通过 SSH 启动的服务器）正在使用此 Stagerow 主目录（PID ",
     ["pid"],
     "，端口 ",
     ["port"],
-    "）。如果是另一台机器上的 Stagerow 应用通过 SSH 启动了它，该应用会重新启动它：请在那里移除或断开该 SSH 环境，或退出该应用。然后停止该服务器，并重新打开 Stagerow。你也可以设置单独的 StagerowCODE_HOME 并与正在运行的服务器配对。"
+    "）。如果是另一台机器上的 Stagerow 应用通过 SSH 启动了它，该应用会重新启动它：请在那里移除或断开该 SSH 环境，或退出该应用。然后停止该服务器，并重新打开 Stagerow。你也可以设置单独的 T3CODE_HOME 并与正在运行的服务器配对。"
   ],
   "98f22d2462790e6b": "关闭本地环境？",
   "078a6c07871987e9": "后台服务已在运行，因此 Stagerow 无法启动自己的服务器。服务会继续运行，你可以在“设置 → 环境”中连接到它。",
@@ -177,7 +177,7 @@
   "d0e24bc088b596e9": "浏览…",
   "823f1de841139edb": "请仅使用你信任的代码。",
   "bcc8af7701664bbc": "此前端及其后续修改可以访问已连接的环境，并以你的权限执行命令。",
-  "913be9aaf7c9ef7c": "使用风险由你自行承担。T3 Tools 的责任有限。",
+  "77a519d9f5171246": "使用风险自负。作者的责任有限。",
   "5b9857a9cd0e7a6f": "服务条款",
   "da5fddb339325f89": "自定义前端指南",
   "cb27bf7770f47446": "信任并使用",

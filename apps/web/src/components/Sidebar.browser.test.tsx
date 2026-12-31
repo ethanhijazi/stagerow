@@ -1461,9 +1461,9 @@ describe("sidebar thread card layout", () => {
           pullRequests: [
             {
               host: "github.com",
-              repository: "pingdotgg/t3code",
+              repository: "ethanhijazi/stagerow",
               number: 4242,
-              url: "https://github.com/pingdotgg/t3code/pull/4242",
+              url: "https://github.com/ethanhijazi/stagerow/pull/4242",
               source: "manual" as const,
               linkedAt: "2026-01-01T00:00:00.000Z",
               snapshot: null,

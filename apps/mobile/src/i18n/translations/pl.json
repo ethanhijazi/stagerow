@@ -3392,6 +3392,10 @@
   "d3a26798256de86d": [["count", "plural", { "few": ["Próbowano wyrenderować ", ["count"], " strony HTML"], "many": ["Próbowano wyrenderować ", ["count"], " stron HTML"], "one": ["Próbowano wyrenderować ", ["count"], " stronę HTML"], "other": ["Próbowano wyrenderować ", ["count"], " stron HTML"] }]],
   "2fdb19ea67ff5c1b": [["count", "plural", { "few": ["Wysłano ", ["count"], " wiadomości"], "many": ["Wysłano ", ["count"], " wiadomości"], "one": ["Wysłano ", ["count"], " wiadomość"], "other": ["Wysłano ", ["count"], " wiadomości"] }]],
   "d614e1263207ab30": [["count", "plural", { "few": ["Próbowano wysłać ", ["count"], " wiadomości"], "many": ["Próbowano wysłać ", ["count"], " wiadomości"], "one": ["Próbowano wysłać ", ["count"], " wiadomość"], "other": ["Próbowano wysłać ", ["count"], " wiadomości"] }]],
+  "a98f48572e7e6dbd": [["count", "plural", { "one": ["Napisano ", ["count"], " raport opinii Stagerow"], "few": ["Napisano ", ["count"], " raporty opinii Stagerow"], "many": ["Napisano ", ["count"], " raportów opinii Stagerow"], "other": ["Napisano ", ["count"], " raportu opinii Stagerow"] }]],
+  "abdf02bc9604b475": [
+    ["count", "plural", { "one": ["Próbowano napisać ", ["count"], " raport opinii Stagerow"], "few": ["Próbowano napisać ", ["count"], " raporty opinii Stagerow"], "many": ["Próbowano napisać ", ["count"], " raportów opinii Stagerow"], "other": ["Próbowano napisać ", ["count"], " raportu opinii Stagerow"] }]
+  ],
   "8c1d2bab52241228": [["count", "plural", { "few": ["Wypisano wątki ", ["count"], " razy"], "many": ["Wypisano wątki ", ["count"], " razy"], "one": ["Wypisano wątki ", ["count"], " raz"], "other": ["Wypisano wątki ", ["count"], " razy"] }]],
   "5939640a1b139c05": [["count", "plural", { "few": ["Próbowano wypisać wątki ", ["count"], " razy"], "many": ["Próbowano wypisać wątki ", ["count"], " razy"], "one": ["Próbowano wypisać wątki ", ["count"], " raz"], "other": ["Próbowano wypisać wątki ", ["count"], " razy"] }]],
   "231ec63090e5651e": [["count", "plural", { "few": ["Sprawdzono status zadania ", ["count"], " razy"], "many": ["Sprawdzono status zadania ", ["count"], " razy"], "one": ["Sprawdzono status zadania ", ["count"], " raz"], "other": ["Sprawdzono status zadania ", ["count"], " razy"] }]],
@@ -3864,14 +3868,13 @@
   "c987a6d0235cc6c4": "To urządzenie nie może się połączyć z T3 Connect",
   "8f820ec6dbabefd2": ["To urządzenie nie może się połączyć z tunelem ", ["host"]],
   "5ec39810fe974f5c": ["T3 Connect nie mógł połączyć się z tunelem ", ["host"]],
-  "bb54c41bcdcd711b": ["Na ", ["host"], " sprawdź Ustawienia > Udostępnianie i dostęp lub uruchom `t3 connect status`."],
   "ba7bafcf9fde4ae9": "Połącz to urządzenie z internetem. Stagerow połączy się ponownie sam.",
   "8bd7245cc10b0b62": "Odczekaj chwilę. Stagerow ponowi próbę sam.",
   "b2ff3ec4c89e76b2": "Jeśli będzie dalej czekać, odśwież lub zrestartuj Stagerow na tym urządzeniu.",
   "b93803f79bd89ad8": "Odśwież lub uruchom ponownie Stagerow na tym urządzeniu.",
   "d8acbd125d2486c5": ["Na urządzeniu już połączonym z ", ["host"], " otwórz Ustawienia > Udostępnianie i dostęp i zatwierdź urządzenie pokazujące ", ["code"], "."],
   "da67210520c11ad7": ["Na urządzeniu już połączonym z ", ["host"], " otwórz Ustawienia > Udostępnianie i dostęp i zatwierdź to urządzenie."],
-  "f3e316ff9ac84c8f": ["Albo uruchom `t3 auth connect-device approve ", ["code"], "` na ", ["host"], "."],
+  "cbc128cee3ac35fa": ["Albo uruchom `stagerow auth connect-device approve ", ["code"], "` na ", ["host"], "."],
   "ed23be1ad6ed552e": ["Zaktualizuj Stagerow na ", ["host"], "."],
   "1bac9f2b328d0f1a": ["Włącz automatyczną datę i godzinę na tym urządzeniu oraz na ", ["host"], ", a potem spróbuj ponownie."],
   "959db46811a67482": "Sprawdź, czy to urządzenie jest zalogowane do tego samego konta T3 Connect co host.",
@@ -4118,7 +4121,7 @@
   "805d4132c9755233": "Wersje nie zostały sprawdzone. Połącz hosta ponownie i sprawdź wersje.",
   "ee8f10f9673d9aa2": "Aktualizacja oczekuje. Wymagane narzędzia zainstalują się automatycznie przy następnym użyciu. Host potrzebuje dostępu do sieci; starsza instalacja nie jest używana jako zapas.",
   "97ecf466ac79272d": "Wymagane narzędzia instalują się automatycznie w razie potrzeby. Sprawdzanie wersji niczego nie instaluje ani nie uruchamia.",
-  "6f99299bcc321604": "Serwer T3 tego środowiska wybiera wersje narzędzi urządzeń dla siebie i swoich hostów SSH. Zaktualizuj ten serwer, aby otrzymać nowsze wersje narzędzi; aktualizacja samej przeglądarki lub aplikacji mobilnej nie aktualizuje zdalnego serwera.",
+  "5d3d4e6ed328eb27": "Serwer Stagerow tego środowiska wybiera wersje narzędzi urządzeń dla siebie i swoich hostów SSH. Zaktualizuj ten serwer, aby otrzymać nowsze wersje narzędzi; aktualizacja samej przeglądarki lub aplikacji mobilnej nie aktualizuje zdalnego serwera.",
   "eb6ece736b73c30b": "Brak podpisującego DPoP do autoryzacji żądania środowiska.",
   "1cc3606699b32265": "Nie udało się utworzyć dowodu autoryzacji żądania środowiska.",
   "b99d23b1147d1483": "Brak usługi autoryzacji relaya dla żądania środowiska.",
@@ -4292,12 +4295,12 @@
   "bc5b3e98befaf0e5": ["Środowisko ", ["environmentId"], " jest offline."],
   "a73d2c3ed489108b": ["Środowisko ", ["environmentId"], " jest zablokowane."],
   "c1600e511e771dce": ["Środowisko ", ["environmentId"], " nie jest połączone."],
-  "90164b8a5bf68c9f": ["Nie udało się potwierdzić, że serwer wznowił działanie na t3@", ["version"], ". Połącz się ponownie, aby sprawdzić wynik aktualizacji."],
-  "0c081aa150cccda2": ["Aktualizacja t3@", ["version"], " zakończyła się, zanim serwer przyjął ponowne uruchomienie."],
+  "2acab125f332476d": ["Nie udało się potwierdzić, że serwer wznowił działanie na stagerow@", ["version"], ". Połącz się ponownie, aby sprawdzić wynik aktualizacji."],
+  "d8fd9d15068e1250": ["Aktualizacja stagerow@", ["version"], " zakończyła się, zanim serwer przyjął ponowne uruchomienie."],
   "a21dc78925a16ea3": "Aplikacja desktopowa wznowiła działanie bez zainstalowania przygotowanej aktualizacji.",
-  "a39fc2719a7760d6": ["Aktualizacja t3@", ["version"], " została zacommitowana."],
-  "94a4108f41bb9fa7": ["Aktualizacja t3@", ["version"], " została wycofana."],
-  "b0e78051d0f50f7d": ["Aktualizacja t3@", ["version"], " nie powiodła się."],
+  "af2d03bf22428856": ["Aktualizacja stagerow@", ["version"], " została zacommitowana."],
+  "e4d6ce7e8ff5c9e6": ["Aktualizacja stagerow@", ["version"], " została wycofana."],
+  "1a91e4ad38e1033e": ["Aktualizacja stagerow@", ["version"], " nie powiodła się."],
   "271334d88b8554f9": "Aktualizacja serwera nie powiodła się.",
   "65a0c52354e19a48": [
     "Ten build ",
@@ -5555,6 +5558,7 @@
     ["status", "select", { "completed": "Wyrenderowano stronę HTML", "declined": "Odmówiono renderowania strony HTML", "failed": "Nie udało się wyrenderować strony HTML", "inProgress": "Renderowanie strony HTML", "other": "Renderowanie strony HTML", "stopped": "Zatrzymano renderowanie strony HTML" }]
   ],
   "cee760b7b971a842": [["status", "select", { "completed": "Wysłano wiadomość", "declined": "Odmówiono wysłania wiadomości", "failed": "Nie udało się wysłać wiadomości", "inProgress": "Wysyłanie wiadomości", "other": "Wysyłanie wiadomości", "stopped": "Zatrzymano wysyłanie wiadomości" }]],
+  "d48282b5aef2142d": [["status", "select", { "completed": "Napisano opinię Stagerow", "declined": "Odrzucono pisanie opinii Stagerow", "failed": "Nie udało się napisać opinii Stagerow", "inProgress": "Pisanie opinii Stagerow", "other": "Pisanie opinii Stagerow", "stopped": "Zatrzymano pisanie opinii Stagerow" }]],
   "e9425ec49c42b470": "Myśl",
   "547f96861c267f10": "Przeczytano plik",
   "7e2c9d593ebbeb07": [["path"], " +", ["count"], " więcej"],
@@ -7804,6 +7808,7 @@
   "99764ff16fb386f2": ["To urządzenie nie ma uprawnień do dostępu do ", ["host"]],
   "9deb6ffa22c93160": ["Stagerow na ", ["host"], " nie zaakceptował tego urządzenia"],
   "ede9460fb8c7aafc": ["Stagerow na ", ["host"], " nie odpowiedział"],
+  "f431ebd83638e772": ["Na ", ["host"], " sprawdź Ustawienia > Udostępnianie i dostęp lub uruchom `stagerow connect status`."],
   "f121312ffb55e385": ["Sesja tego urządzenia na ", ["host"], " wygasła. Spróbuj ponownie albo wyloguj się z T3 Connect i zaloguj się ponownie."],
   "296de0abdaad2844": ["Sesja tego urządzenia na ", ["host"], " wygasła. Sparuj je ponownie z nowym linkiem parowania z ", ["host"], "."],
   "055014fc8f5555d6": ["Dostęp tego urządzenia do ", ["host"], " został odwołany. Spróbuj ponownie albo zatwierdź to urządzenie ponownie na ", ["host"], "."],
@@ -8110,8 +8115,6 @@
   "3b2d9ef9d4799c03": "Otwieranie wątków",
   "a4b4399b75cd2179": "Pokazuje Twoją ostatnią wiadomość u góry, a odpowiedź pod nią, zamiast przewijać na koniec.",
   "b7a6a8d6c37949f6": ["Przenieś ", ["name"], " na inną maszynę"],
-  "d181b3bad4079daa": [["count", "plural", { "one": ["Napisano ", ["count"], " raport opinii T3"], "few": ["Napisano ", ["count"], " raporty opinii T3"], "many": ["Napisano ", ["count"], " raportów opinii T3"], "other": ["Napisano ", ["count"], " raportu opinii T3"] }]],
-  "e7c9da1231bedb7a": [["count", "plural", { "one": ["Próbowano napisać ", ["count"], " raport opinii T3"], "few": ["Próbowano napisać ", ["count"], " raporty opinii T3"], "many": ["Próbowano napisać ", ["count"], " raportów opinii T3"], "other": ["Próbowano napisać ", ["count"], " raportu opinii T3"] }]],
   "40129726ab242210": [["count", "plural", { "one": ["Przeszukano narzędzia Stagerow ", ["count"], " raz"], "few": ["Przeszukano narzędzia Stagerow ", ["count"], " razy"], "many": ["Przeszukano narzędzia Stagerow ", ["count"], " razy"], "other": ["Przeszukano narzędzia Stagerow ", ["count"], " razy"] }]],
   "02d67887392c77cf": [
     [
@@ -8120,7 +8123,6 @@
       { "one": ["Próbowano przeszukać narzędzia Stagerow ", ["count"], " raz"], "few": ["Próbowano przeszukać narzędzia Stagerow ", ["count"], " razy"], "many": ["Próbowano przeszukać narzędzia Stagerow ", ["count"], " razy"], "other": ["Próbowano przeszukać narzędzia Stagerow ", ["count"], " razy"] }
     ]
   ],
-  "99d5c1ebf7b55fa5": [["status", "select", { "completed": "Napisano opinię T3", "declined": "Odrzucono pisanie opinii T3", "failed": "Nie udało się napisać opinii T3", "inProgress": "Pisanie opinii T3", "other": "Pisanie opinii T3", "stopped": "Zatrzymano pisanie opinii T3" }]],
   "e3a77d10be0f6835": [
     [
       "status",
@@ -8326,7 +8328,7 @@
   "2d911c334e9f2a0d": "Sprawdzanie Codex.",
   "ea8734f5d6d3f373": "Stagerow downloads and manages Codex for you.",
   "cbbe7293960a5d6f": ["Twój zainstalowany Codex · v", ["version"], "."],
-  "8ab39dcbb580141d": ["Zarządzany przez T3 Code · v", ["version"], "."],
+  "9d948f77decb718a": ["Zarządzany przez Stagerow · v", ["version"], "."],
   "b9c862d60252ffbd": "Zaktualizuj Codex",
   "1f6bf8c7cb64883d": "Ładowanie ustawień dostawcy",
   "716c9edf77921ec7": "Sprawdzanie, co ta sesja może zmieniać.",

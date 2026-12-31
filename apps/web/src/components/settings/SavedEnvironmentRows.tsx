@@ -150,7 +150,7 @@ function useCopyMcpUrl() {
       toastManager.add({
         type: "success",
         title: gt`MCP URL copied`,
-        description: gt`Add it to an agent, e.g. claude mcp add --transport http t3 ${{ url }}`,
+        description: gt`Add it to an agent, e.g. claude mcp add --transport http stagerow ${{ url }}`,
       });
     },
     onError: (error) => {
@@ -908,12 +908,12 @@ function ConfiguredCloudLinkRow({
       ) : linkRevoked ? (
         <SettingsRow
           title={setting("t3-connect").title}
-          description={gt`This environment was removed from T3 Connect. Run \`t3 connect link\` on the host to link it again.`}
+          description={gt`This environment was removed from T3 Connect. Run \`stagerow connect link\` on the host to link it again.`}
         />
       ) : (
         <SettingsRow
           title={setting("t3-connect").title}
-          description={gt`Run \`t3 connect link\` on the host, then restart Stagerow there.`}
+          description={gt`Run \`stagerow connect link\` on the host, then restart Stagerow there.`}
         />
       )}
       {signedOut && showSwitch ? null : (

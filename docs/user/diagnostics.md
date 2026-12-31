@@ -21,14 +21,14 @@ Open **Settings → Maintenance → Diagnostics** (select an environment) to ins
 
 On mobile, startup crashes from the last 7 days are recorded under **Settings → Diagnostics** for bug reports.
 
-## Inspect local trace files (`t3 trace`)
+## Inspect local trace files (`stagerow trace`)
 
 Summarize latency, rates, interrupts, and failures from the server's rotated trace files directly from the host terminal:
 
 ```sh
-t3 trace summary                    # Top 25 busiest spans
-t3 trace summary --since 30m        # Spans ended in the last 30 minutes
-t3 trace summary --since 2h --limit 50
+stagerow trace summary                    # Top 25 busiest spans
+stagerow trace summary --since 30m        # Spans ended in the last 30 minutes
+stagerow trace summary --since 2h --limit 50
 ```
 
 Pass `--base-dir <path>` (or set `T3CODE_HOME`) for a non-default data directory.
@@ -40,10 +40,10 @@ Open the command palette (`Cmd/Ctrl+K`) → **Triage an issue**. Describe the pr
 If the app won't start or in-app triage fails, run:
 
 ```sh
-npx t3 triage
+stagerow triage
 # Or choose a specific CLI agent and model:
-npx t3 triage --agent codex --model <model-id>
-npx t3 triage --agent antigravity
+stagerow triage --agent codex --model <model-id>
+stagerow triage --agent antigravity
 ```
 
 Supports Claude Code, Codex, and standalone Antigravity (`agy` on `PATH` with its own sign-in; T3's managed ACP runtime does not include the standalone terminal CLI).

@@ -210,7 +210,6 @@ function SidebarBrandMark({ onBackdrop }: { onBackdrop: boolean }) {
         aria-hidden
         className={cn("h-3 w-auto shrink-0", onBackdrop ? "text-white/80" : "text-foreground")}
       />
-      {/* oxlint-disable-next-line t3code/no-untranslated-copy -- product name */}
       <span className="truncate">{"Stagerow"}</span>
     </span>
   );

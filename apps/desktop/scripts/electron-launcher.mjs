@@ -17,7 +17,7 @@ const APP_DISPLAY_NAME = isDevelopment ? "Stagerow (Dev)" : "Stagerow (Beta)";
 const APP_BUNDLE_ID = isDevelopment
   ? `app.stagerow.desktop.dev.${devBundleIdSuffix || "local"}`
   : "app.stagerow.desktop";
-const APP_PROTOCOL_SCHEMES = isDevelopment ? ["t3code-dev"] : ["t3code"];
+const APP_PROTOCOL_SCHEMES = isDevelopment ? ["stagerow-dev"] : ["stagerow"];
 const LAUNCHER_VERSION = 23;
 const developmentMacIconPngPath = NodePath.join(
   repoRoot,

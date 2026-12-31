@@ -2574,9 +2574,9 @@ it.effect("a pull request watch started by the current run counts as a pending w
                 pullRequests: [
                   {
                     host: "github.com",
-                    repository: "pingdotgg/t3code",
+                    repository: "ethanhijazi/stagerow",
                     number: 1,
-                    url: "https://github.com/pingdotgg/t3code/pull/1",
+                    url: "https://github.com/ethanhijazi/stagerow/pull/1",
                     source: "agent",
                     linkedAt: later,
                     snapshot: null,

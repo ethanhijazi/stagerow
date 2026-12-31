@@ -2,11 +2,11 @@
 
 ## What do I pay for?
 
-T3 Code is free. Use your existing Claude Code subscription or another [provider account](./install.md#providers). T3 Connect includes [three host machines](./remote-access.md#more-machines-with-t3-chat). A phone or browser controls a host and doesn't count toward this limit.
+Stagerow is free. Use your existing Claude Code subscription or another [provider account](./install.md#providers). T3 Connect includes [three host machines](./remote-access.md#more-machines-with-t3-chat). A phone or browser controls a host and doesn't count toward this limit.
 
 ## Can I add a bunch of accounts for one provider?
 
-Add separate work and personal accounts for [Codex](./providers-codex.md#use-multiple-accounts) or [Claude](./providers-claude.md#multiple-accounts-and-presets). T3 Code can [show pooled limits](./usage.md#connect-a-cliproxyapi-hub) but won't rotate accounts for you. Check your provider's terms.
+Add separate work and personal accounts for [Codex](./providers-codex.md#use-multiple-accounts) or [Claude](./providers-claude.md#multiple-accounts-and-presets). Stagerow can [show pooled limits](./usage.md#connect-a-cliproxyapi-hub) but won't rotate accounts for you. Check your provider's terms.
 
 ## Can I use local models or an API key?
 
@@ -22,4 +22,4 @@ Check the CLI and sign-in on the host. Set its [Command](./install.md#providers)
 
 ## Open source licenses
 
-Open **Settings → About → Legal → Open source licenses → View licenses** or **Settings → About T3 Code → Open source licenses** on mobile. The [MIT license](https://github.com/pingdotgg/t3code/blob/main/LICENSE) covers source code. Public forks need [their own branding](https://github.com/pingdotgg/t3code/blob/main/TRADEMARK.md).
+Open **Settings → About → Legal → Open source licenses → View licenses** or **Settings → About Stagerow → Open source licenses** on mobile. The [MIT license](https://github.com/ethanhijazi/stagerow/blob/main/LICENSE) covers source code. Public forks need [their own branding](https://github.com/ethanhijazi/stagerow/blob/main/TRADEMARK.md).

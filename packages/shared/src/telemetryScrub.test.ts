@@ -11,9 +11,9 @@ describe("scrubFeedback", () => {
     ],
     [
       "known values only as whole words",
-      "t3_feedback failed for t3 and Bob, not bobcat",
+      "t3_feedback failed for stagerow and Bob, not bobcat",
       ["t3", "Bob", "x"],
-      "t3_feedback failed for t3 and [redacted], not bobcat",
+      "t3_feedback failed for stagerow and [redacted], not bobcat",
     ],
     [
       "URLs with credentials before emails inside them",
@@ -47,9 +47,9 @@ describe("scrubFeedback", () => {
     ],
     [
       "nothing that only looks like a path",
-      "See https://github.com/org/repo for t3 thread send and t3_thread_read: 3/10 and/or a / b /mcp /compact /secret.env",
+      "See https://github.com/org/repo for stagerow thread send and t3_thread_read: 3/10 and/or a / b /mcp /compact /secret.env",
       [],
-      "See https://github.com/org/repo for t3 thread send and t3_thread_read: 3/10 and/or a / b /mcp /compact /secret.env",
+      "See https://github.com/org/repo for stagerow thread send and t3_thread_read: 3/10 and/or a / b /mcp /compact /secret.env",
     ],
     [
       "quoted paths with spaces",
@@ -141,7 +141,7 @@ describe("extractAppStackFrames", () => {
       "    at C:\\Users\\sam\\t3code\\packages\\shared\\src\\model.ts:8:2",
       "    at run (/Users/sam/Code/t3code/node_modules/effect/dist/Effect.js:10:1)",
       "    at main (/usr/lib/node_modules/t3/dist/bin.mjs:4411:9)",
-      "    at render (https://app.t3.codes/assets/index-Ab12.js:1:9920)",
+      "    at render (https://ethanhijazi.github.io/assets/index-Ab12.js:1:9920)",
       "    at /Users/sam/notes/apps/../../etc/passwd:1:1",
     ].join("\n");
     const failure = (text: string) => Object.assign(new TypeError(message), { stack: text });

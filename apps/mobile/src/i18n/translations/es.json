@@ -3280,6 +3280,8 @@
   "d3a26798256de86d": [["count", "plural", { "one": ["Intentó renderizar ", ["count"], " página HTML"], "other": ["Intentó renderizar ", ["count"], " páginas HTML"] }]],
   "2fdb19ea67ff5c1b": [["count", "plural", { "one": ["Envió ", ["count"], " mensaje"], "other": ["Envió ", ["count"], " mensajes"] }]],
   "d614e1263207ab30": [["count", "plural", { "one": ["Intentó enviar ", ["count"], " mensaje"], "other": ["Intentó enviar ", ["count"], " mensajes"] }]],
+  "a98f48572e7e6dbd": [["count", "plural", { "one": ["Redactó ", ["count"], " informe de comentarios de Stagerow"], "other": ["Redactó ", ["count"], " informes de comentarios de Stagerow"] }]],
+  "abdf02bc9604b475": [["count", "plural", { "one": ["Intentó redactar ", ["count"], " informe de comentarios de Stagerow"], "other": ["Intentó redactar ", ["count"], " informes de comentarios de Stagerow"] }]],
   "8c1d2bab52241228": [["count", "plural", { "one": ["Listó hilos ", ["count"], " vez"], "other": ["Listó hilos ", ["count"], " veces"] }]],
   "5939640a1b139c05": [["count", "plural", { "one": ["Intentó listar hilos ", ["count"], " vez"], "other": ["Intentó listar hilos ", ["count"], " veces"] }]],
   "231ec63090e5651e": [["count", "plural", { "one": ["Consultó el estado de tareas ", ["count"], " vez"], "other": ["Consultó el estado de tareas ", ["count"], " veces"] }]],
@@ -3567,14 +3569,13 @@
   "c987a6d0235cc6c4": "Este dispositivo no puede acceder a T3 Connect",
   "8f820ec6dbabefd2": ["Este dispositivo no puede acceder al túnel de ", ["host"]],
   "5ec39810fe974f5c": ["T3 Connect no pudo acceder al túnel de ", ["host"]],
-  "bb54c41bcdcd711b": ["En ", ["host"], ", revisa Ajustes > Compartir y acceso o ejecuta `t3 connect status`."],
   "ba7bafcf9fde4ae9": "Conecta este dispositivo a internet. Stagerow se vuelve a conectar solo.",
   "8bd7245cc10b0b62": "Espera un momento. Stagerow lo reintenta solo.",
   "b2ff3ec4c89e76b2": "Si sigue esperando, recarga o reinicia Stagerow en este dispositivo.",
   "b93803f79bd89ad8": "Recarga o reinicia Stagerow en este dispositivo.",
   "d8acbd125d2486c5": ["En un dispositivo ya conectado a ", ["host"], ", abre Ajustes > Compartir y acceso y aprueba el dispositivo que muestra ", ["code"], "."],
   "da67210520c11ad7": ["En un dispositivo ya conectado a ", ["host"], ", abre Ajustes > Compartir y acceso y aprueba este dispositivo."],
-  "f3e316ff9ac84c8f": ["O ejecuta `t3 auth connect-device approve ", ["code"], "` en ", ["host"], "."],
+  "cbc128cee3ac35fa": ["O ejecuta `stagerow auth connect-device approve ", ["code"], "` en ", ["host"], "."],
   "ed23be1ad6ed552e": ["Actualiza Stagerow en ", ["host"], "."],
   "1bac9f2b328d0f1a": ["Activa la fecha y hora automáticas en este dispositivo y en ", ["host"], ", y vuelve a intentarlo."],
   "959db46811a67482": "Comprueba que este dispositivo ha iniciado sesión en la misma cuenta de T3 Connect que el host.",
@@ -3829,7 +3830,7 @@
   "805d4132c9755233": "No se han comprobado las versiones. Vuelve a conectar el host y comprueba las versiones.",
   "ee8f10f9673d9aa2": "Actualización pendiente. Las herramientas requeridas se instalarán automáticamente la próxima vez que se usen. El host necesita acceso a la red; no se usa una instalación anterior como alternativa.",
   "97ecf466ac79272d": "Las herramientas requeridas se instalan automáticamente cuando hacen falta. Comprobar las versiones no instala ni inicia nada.",
-  "6f99299bcc321604": "El servidor T3 de este entorno elige las versiones de las herramientas del dispositivo para sí mismo y sus hosts SSH. Actualiza ese servidor para recibir versiones más recientes; actualizar solo el navegador o la app móvil no actualiza un servidor remoto.",
+  "5d3d4e6ed328eb27": "El servidor Stagerow de este entorno elige las versiones de las herramientas del dispositivo para sí mismo y sus hosts SSH. Actualiza ese servidor para recibir versiones más recientes; actualizar solo el navegador o la app móvil no actualiza un servidor remoto.",
   "eb6ece736b73c30b": "No hay ningún firmante DPoP disponible para autorizar la solicitud al entorno.",
   "1cc3606699b32265": "No se pudo crear la prueba de autorización de la solicitud al entorno.",
   "b99d23b1147d1483": "No hay ningún servicio de autorización del relay disponible para la solicitud al entorno.",
@@ -3977,12 +3978,12 @@
   "bc5b3e98befaf0e5": ["El entorno ", ["environmentId"], " está sin conexión."],
   "a73d2c3ed489108b": ["El entorno ", ["environmentId"], " está bloqueado."],
   "c1600e511e771dce": ["El entorno ", ["environmentId"], " no está conectado."],
-  "90164b8a5bf68c9f": ["No se pudo confirmar que el servidor se reanudara en t3@", ["version"], ". Vuelve a conectar para comprobar el resultado de la actualización."],
-  "0c081aa150cccda2": ["La actualización a t3@", ["version"], " terminó antes de que el servidor aceptara el reinicio."],
+  "2acab125f332476d": ["No se pudo confirmar que el servidor se reanudara en stagerow@", ["version"], ". Vuelve a conectar para comprobar el resultado de la actualización."],
+  "d8fd9d15068e1250": ["La actualización a stagerow@", ["version"], " terminó antes de que el servidor aceptara el reinicio."],
   "a21dc78925a16ea3": "La app de escritorio se reanudó sin instalar la actualización preparada.",
-  "a39fc2719a7760d6": ["La actualización a t3@", ["version"], " se aplicó."],
-  "94a4108f41bb9fa7": ["La actualización a t3@", ["version"], " se revirtió."],
-  "b0e78051d0f50f7d": ["La actualización a t3@", ["version"], " falló."],
+  "af2d03bf22428856": ["La actualización a stagerow@", ["version"], " se aplicó."],
+  "e4d6ce7e8ff5c9e6": ["La actualización a stagerow@", ["version"], " se revirtió."],
+  "1a91e4ad38e1033e": ["La actualización a stagerow@", ["version"], " falló."],
   "271334d88b8554f9": "Falló la actualización del servidor.",
   "65a0c52354e19a48": [
     "Esta compilación ",
@@ -5182,6 +5183,20 @@
     ["status", "select", { "completed": "Renderizó una página HTML", "declined": "Se rechazó renderizar una página HTML", "failed": "No se pudo renderizar una página HTML", "inProgress": "Renderizando una página HTML", "other": "Renderizando una página HTML", "stopped": "Se dejó de renderizar una página HTML" }]
   ],
   "cee760b7b971a842": [["status", "select", { "completed": "Envió un mensaje", "declined": "Se rechazó enviar un mensaje", "failed": "No se pudo enviar un mensaje", "inProgress": "Enviando un mensaje", "other": "Enviando un mensaje", "stopped": "Se dejó de enviar un mensaje" }]],
+  "d48282b5aef2142d": [
+    [
+      "status",
+      "select",
+      {
+        "completed": "Redactó comentarios de Stagerow",
+        "declined": "Se rechazó redactar comentarios de Stagerow",
+        "failed": "No se pudieron redactar comentarios de Stagerow",
+        "inProgress": "Redactando comentarios de Stagerow",
+        "other": "Redactando comentarios de Stagerow",
+        "stopped": "Se dejó de redactar comentarios de Stagerow"
+      }
+    ]
+  ],
   "e9425ec49c42b470": "Razonamiento",
   "547f96861c267f10": "Archivo leído",
   "7e2c9d593ebbeb07": [["path"], " y ", ["count"], " más"],
@@ -7295,6 +7310,7 @@
   "99764ff16fb386f2": ["Este dispositivo no tiene permiso para acceder a ", ["host"]],
   "9deb6ffa22c93160": ["Stagerow en ", ["host"], " no aceptó este dispositivo"],
   "ede9460fb8c7aafc": ["Stagerow en ", ["host"], " no respondió"],
+  "f431ebd83638e772": ["En ", ["host"], ", revisa Ajustes > Compartir y acceso o ejecuta `stagerow connect status`."],
   "f121312ffb55e385": ["La sesión de este dispositivo en ", ["host"], " caducó. Reintenta o cierra sesión en T3 Connect y vuelve a iniciar sesión."],
   "296de0abdaad2844": ["La sesión de este dispositivo en ", ["host"], " caducó. Emparéjalo de nuevo con un enlace de emparejamiento nuevo de ", ["host"], "."],
   "055014fc8f5555d6": ["El acceso de este dispositivo a ", ["host"], " fue revocado. Reintenta o aprueba este dispositivo de nuevo en ", ["host"], "."],
@@ -7555,13 +7571,8 @@
   "3b2d9ef9d4799c03": "Abrir hilos",
   "a4b4399b75cd2179": "Muestra tu último mensaje arriba con la respuesta debajo, en lugar de saltar al final.",
   "b7a6a8d6c37949f6": ["Mover ", ["name"], " a otra máquina"],
-  "d181b3bad4079daa": [["count", "plural", { "one": ["Redactó ", ["count"], " informe de comentarios de T3"], "other": ["Redactó ", ["count"], " informes de comentarios de T3"] }]],
-  "e7c9da1231bedb7a": [["count", "plural", { "one": ["Intentó redactar ", ["count"], " informe de comentarios de T3"], "other": ["Intentó redactar ", ["count"], " informes de comentarios de T3"] }]],
   "40129726ab242210": [["count", "plural", { "one": ["Buscó herramientas de Stagerow ", ["count"], " vez"], "other": ["Buscó herramientas de Stagerow ", ["count"], " veces"] }]],
   "02d67887392c77cf": [["count", "plural", { "one": ["Intentó buscar herramientas de Stagerow ", ["count"], " vez"], "other": ["Intentó buscar herramientas de Stagerow ", ["count"], " veces"] }]],
-  "99d5c1ebf7b55fa5": [
-    ["status", "select", { "completed": "Redactó comentarios de T3", "declined": "Se rechazó redactar comentarios de T3", "failed": "No se pudieron redactar comentarios de T3", "inProgress": "Redactando comentarios de T3", "other": "Redactando comentarios de T3", "stopped": "Se dejó de redactar comentarios de T3" }]
-  ],
   "e3a77d10be0f6835": [
     [
       "status",
@@ -7719,7 +7730,7 @@
   "2d911c334e9f2a0d": "Comprobando Codex.",
   "ea8734f5d6d3f373": "Stagerow downloads and manages Codex for you.",
   "cbbe7293960a5d6f": ["Usando tu Codex instalado · v", ["version"], "."],
-  "8ab39dcbb580141d": ["Gestionado por T3 Code · v", ["version"], "."],
+  "9d948f77decb718a": ["Gestionado por Stagerow · v", ["version"], "."],
   "b9c862d60252ffbd": "Actualizar Codex",
   "1f6bf8c7cb64883d": "Cargando ajustes del proveedor",
   "716c9edf77921ec7": "Comprobando qué puede cambiar esta sesión.",

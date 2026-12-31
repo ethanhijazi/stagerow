@@ -481,7 +481,7 @@ function GateScreen({
             <p className="text-sm text-muted-foreground">{turnOnHere.reason}</p>
           ) : (
             <div className="space-y-2 text-sm">
-              <CommandBlock command="t3 connect link" />
+              <CommandBlock command="stagerow connect link" />
               <p>
                 <T>
                   Restart Stagerow on <Var>{name}</Var>.

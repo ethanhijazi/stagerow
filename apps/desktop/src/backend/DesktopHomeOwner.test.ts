@@ -202,14 +202,14 @@ describe("DesktopHomeOwner.homeOwnedMessage", () => {
       Option.some({ pid: 24684, port: 3773, serviceManaged: true, serverVersion: "0.1.16" }),
       "C:\\Users\\me\\.t3",
     );
-    assert.match(message, /t3 service uninstall --base-dir \S+/);
-    assert.include(message, 't3 service uninstall --base-dir "C:\\Users\\me\\.t3"');
+    assert.match(message, /stagerow service uninstall --base-dir \S+/);
+    assert.include(message, 'stagerow service uninstall --base-dir "C:\\Users\\me\\.t3"');
   });
 
   it("names a known home when no owner is recorded, and stays generic when the home is unknown", () => {
     assert.include(
-      DesktopHomeOwner.unknownHomeOwnerMessage("/home/me/.t3"),
-      '`--base-dir "/home/me/.t3"`',
+      DesktopHomeOwner.unknownHomeOwnerMessage("/home/me/.stagerow"),
+      '`--base-dir "/home/me/.stagerow"`',
     );
     assert.notInclude(DesktopHomeOwner.unknownHomeOwnerMessage(null), '--base-dir "');
   });

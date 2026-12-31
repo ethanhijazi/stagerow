@@ -1203,8 +1203,8 @@ export function summarizeT3ToolCalls(
             msg`${plural(
               { count },
               {
-                one: part`Wrote ${{ count }} T3 feedback report`,
-                other: part`Wrote ${{ count }} T3 feedback reports`,
+                one: part`Wrote ${{ count }} Stagerow feedback report`,
+                other: part`Wrote ${{ count }} Stagerow feedback reports`,
               },
             )}`,
           )
@@ -1212,8 +1212,8 @@ export function summarizeT3ToolCalls(
             msg`${plural(
               { count },
               {
-                one: part`Tried to write ${{ count }} T3 feedback report`,
-                other: part`Tried to write ${{ count }} T3 feedback reports`,
+                one: part`Tried to write ${{ count }} Stagerow feedback report`,
+                other: part`Tried to write ${{ count }} Stagerow feedback reports`,
               },
             )}`,
           );

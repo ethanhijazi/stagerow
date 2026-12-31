@@ -153,8 +153,8 @@ export interface McpToolSession {
 }
 
 /**
- * One initialized MCP session over T3 Code's HTTP endpoint, terminated when
- * the scope closes. Used by the ACP terminal fallback and `t3 thread`.
+ * One initialized MCP session over Stagerow's HTTP endpoint, terminated when
+ * the scope closes. Used by the ACP terminal fallback and `stagerow thread`.
  */
 export const mcpToolSession = (
   options: McpToolSessionOptions,
@@ -189,9 +189,9 @@ export const mcpToolSession = (
       const errorEnvelope = yield* readJsonRpcErrorResponse(response);
       return yield* new AcpMcpBridgeError(
         errorEnvelope === null
-          ? { message: `T3 Code MCP endpoint responded with HTTP ${response.status}.` }
+          ? { message: `Stagerow MCP endpoint responded with HTTP ${response.status}.` }
           : {
-              message: `T3 Code MCP endpoint responded with HTTP ${response.status}: ${errorEnvelope.error.message}`,
+              message: `Stagerow MCP endpoint responded with HTTP ${response.status}: ${errorEnvelope.error.message}`,
               cause: errorEnvelope,
               rpcError: { code: errorEnvelope.error.code, message: errorEnvelope.error.message },
             },
@@ -220,7 +220,7 @@ export const mcpToolSession = (
     if (envelope === null || envelope.error !== undefined) {
       const rpcError = Option.getOrUndefined(decodeRpcError(envelope?.error));
       return yield* new AcpMcpBridgeError({
-        message: `T3 Code MCP ${method} failed${envelope?.error === undefined ? "." : `: ${JSON.stringify(envelope.error)}`}`,
+        message: `Stagerow MCP ${method} failed${envelope?.error === undefined ? "." : `: ${JSON.stringify(envelope.error)}`}`,
         ...(rpcError === undefined ? {} : { rpcError }),
       });
     }
@@ -380,7 +380,7 @@ export function runAcpMcpStdioBridge(options: AcpMcpStdioBridgeOptions): Effect.
             ? deliverReply({ ...errorEnvelope, id: envelope.id }, batchReply)
             : respondWithError(
                 envelope.id,
-                `T3 Code MCP endpoint responded with HTTP ${response.status}.`,
+                `Stagerow MCP endpoint responded with HTTP ${response.status}.`,
                 -32603,
                 batchReply,
               );
@@ -406,7 +406,7 @@ export function runAcpMcpStdioBridge(options: AcpMcpStdioBridgeOptions): Effect.
           const error = Cause.squash(cause);
           return respondWithError(
             envelope.id,
-            `T3 Code MCP bridge request failed: ${error instanceof Error ? error.message : String(error)}`,
+            `Stagerow MCP bridge request failed: ${error instanceof Error ? error.message : String(error)}`,
             -32603,
             batchReply,
           );
@@ -630,7 +630,7 @@ export async function runAcpMcpCliFastPath(
     const missing = rpcError?.code === -32602 && rpcError.message === `Tool '${tool}' not found`;
     process.stderr.write(
       missing
-        ? `acp-mcp-call: Tool '${tool}' not found. This command reaches only T3 Code's own tools; tools of other MCP servers are not served here.\n`
+        ? `acp-mcp-call: Tool '${tool}' not found. This command reaches only Stagerow's own tools; tools of other MCP servers are not served here.\n`
         : `acp-mcp-call ${tool} failed: ${message.replaceAll(/\s*\n\s*/g, " ")}\n`,
     );
     process.exitCode = 1;

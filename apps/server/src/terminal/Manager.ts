@@ -2113,7 +2113,7 @@ function shouldExcludeTerminalEnvKey(key: string): boolean {
   return TERMINAL_ENV_BLOCKLIST.has(normalizedKey);
 }
 
-// `npx t3` exports the launching Node's own prefix as npm_config_prefix. In a terminal it makes nvm
+// `stagerow` exports the launching Node's own prefix as npm_config_prefix. In a terminal it makes nvm
 // refuse to switch, or sends global installs to that Node. Any other prefix is the user's choice.
 function launcherNpmPrefix(
   baseEnv: NodeJS.ProcessEnv,
@@ -2162,8 +2162,8 @@ function createTerminalSpawnEnv(
     spawnEnv[key] = value;
   }
   // The server inherits its launcher's identity (e.g. Apple_Terminal); shells
-  // and tools inside the integrated terminal should see T3 Code instead.
-  spawnEnv.TERM_PROGRAM = "t3code";
+  // and tools inside the integrated terminal should see Stagerow instead.
+  spawnEnv.TERM_PROGRAM = "stagerow";
   spawnEnv.TERM_PROGRAM_VERSION = packageJson.version;
   if (runtimeEnv) {
     for (const [key, value] of Object.entries(runtimeEnv)) {
@@ -2179,7 +2179,7 @@ function createTerminalSpawnEnv(
     }
   }
   spawnEnv[PortScanner.AGENT_THREAD_ENV] = threadId;
-  // A BROWSER the user or provider set, even an empty one, wins over T3's browser,
+  // A BROWSER the user or provider set, even an empty one, wins over Stagerow's browser,
   // and so does a provider instance that removes BROWSER.
   if (
     browserCommand !== undefined &&

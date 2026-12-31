@@ -266,7 +266,7 @@ function antigravityEnvironment(
 
 /**
  * Separates what belongs to one thread, which a process that serves several must not carry. That is
- * every T3 Code variable the thread adds: one left in would also keep each thread from sharing.
+ * every Stagerow variable the thread adds: one left in would also keep each thread from sharing.
  */
 export const splitSessionEnvironment = (
   environment: NodeJS.ProcessEnv,
@@ -698,7 +698,7 @@ export const prepareAntigravityProfile = Effect.fn("prepareAntigravityProfile")(
     helperExecutable.includes("%s")
   ) {
     return yield* authSupportError(
-      "The T3 runtime path cannot be used to suppress Antigravity browser launches.",
+      "The Stagerow runtime path cannot be used to suppress Antigravity browser launches.",
     );
   }
 

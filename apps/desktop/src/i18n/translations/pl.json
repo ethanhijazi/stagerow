@@ -31,11 +31,11 @@
   "f62f9e7202df8206": "Przy tym uruchomieniu Stagerow użyje backendu Windows i spróbuje ponownie z WSL przy następnym starcie aplikacji.",
   "1d2cdba7f33a334f": "Nie udało się uruchomić backendu WSL",
   "41b1d9829e9994d8": "Przechodzimy na backend Windows, aby Stagerow mógł się otworzyć. Po naprawieniu dystrybucji WSL włącz ponownie backend WSL w Ustawienia > Udostępnianie i dostęp.",
-  "5788721758329334": "Inny serwer Stagerow, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `--base-dir` z katalogiem domowym Stagerow usługi. Następnie otwórz Stagerow ponownie. Możesz też ustawić oddzielne StagerowCODE_HOME i sparować się z uruchomionym serwerem.",
-  "123ba14d5171bc5d": [
-    "Inny serwer Stagerow, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `t3 update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `t3 service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `t3 service install` z aktualnego interfejsu CLI. Użyj `npx t3@latest`, jeśli polecenie `t3` nie istnieje lub jest nieaktualne, i do każdego polecenia przekaż `",
+  "0c142c4c2ad44019": "Inny serwer Stagerow, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `stagerow update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `stagerow service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `stagerow service install` z aktualnego interfejsu CLI. Do każdego polecenia przekaż `--base-dir` z katalogiem domowym Stagerow usługi. Następnie otwórz Stagerow ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem.",
+  "d367cca2e2b6cc85": [
+    "Inny serwer Stagerow, na przykład usługa w tle, korzysta z tego katalogu danych albo jest dla niego skonfigurowana starsza usługa w tle. Zatrzymaj ten serwer lub wykonaj `stagerow update`. Jeśli starszy program uruchamiający nie może się zaktualizować, wykonaj `stagerow service uninstall`, a opcjonalnie zainstaluj ponownie poleceniem `stagerow service install` z aktualnego interfejsu CLI. Do każdego polecenia przekaż `",
     ["flag"],
-    "`. Następnie otwórz Stagerow ponownie. Możesz też ustawić oddzielne StagerowCODE_HOME i sparować się z uruchomionym serwerem."
+    "`. Następnie otwórz Stagerow ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
   "ce9d9ff0b0044831": [
     "Usługa w tle Stagerow korzysta z tego katalogu domowego Stagerow (PID ",
@@ -46,24 +46,24 @@
     ["version"],
     "). Zatrzymaj ją poleceniem `",
     ["command"],
-    "`, a następnie otwórz Stagerow ponownie. Możesz też ustawić oddzielne StagerowCODE_HOME i sparować się z uruchomionym serwerem."
+    "`, a następnie otwórz Stagerow ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "6d37868c05164242": ["Usługa w tle Stagerow korzysta z tego katalogu domowego Stagerow (PID ", ["pid"], ", port ", ["port"], "). Zatrzymaj ją poleceniem `", ["command"], "`, a następnie otwórz Stagerow ponownie. Możesz też ustawić oddzielne StagerowCODE_HOME i sparować się z uruchomionym serwerem."],
-  "a79afda883a3b4cf": [
-    "Inny serwer Stagerow (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Stagerow (PID ",
+  "6d37868c05164242": ["Usługa w tle Stagerow korzysta z tego katalogu domowego Stagerow (PID ", ["pid"], ", port ", ["port"], "). Zatrzymaj ją poleceniem `", ["command"], "`, a następnie otwórz Stagerow ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."],
+  "356748252ad1fe3f": [
+    "Inny serwer Stagerow (na przykład `stagerow serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Stagerow (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", wersja ",
     ["version"],
-    "). Jeśli aplikacja Stagerow na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Stagerow ponownie. Możesz też ustawić oddzielne StagerowCODE_HOME i sparować się z uruchomionym serwerem."
+    "). Jeśli aplikacja Stagerow na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Stagerow ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
-  "be3a06b854590bb4": [
-    "Inny serwer Stagerow (na przykład `t3 serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Stagerow (PID ",
+  "14eb07916fc549a1": [
+    "Inny serwer Stagerow (na przykład `stagerow serve` albo serwer uruchomiony przez SSH) korzysta z tego katalogu domowego Stagerow (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Jeśli aplikacja Stagerow na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Stagerow ponownie. Możesz też ustawić oddzielne StagerowCODE_HOME i sparować się z uruchomionym serwerem."
+    "). Jeśli aplikacja Stagerow na innym komputerze uruchomiła go przez SSH, ta aplikacja zrestartuje go ponownie: usuń lub rozłącz tam to środowisko SSH albo zamknij tę aplikację. Następnie zatrzymaj serwer i otwórz Stagerow ponownie. Możesz też ustawić oddzielne T3CODE_HOME i sparować się z uruchomionym serwerem."
   ],
   "98f22d2462790e6b": "Wyłączyć środowisko lokalne?",
   "078a6c07871987e9": "Usługa w tle już działa, więc Stagerow nie może uruchomić własnego serwera. Usługa będzie nadal działać i możesz się z nią połączyć w sekcji Ustawienia → Środowiska.",
@@ -187,7 +187,7 @@
   "d0e24bc088b596e9": "Przeglądaj…",
   "823f1de841139edb": "Używaj tylko zaufanego kodu.",
   "bcc8af7701664bbc": "Ten interfejs i jego przyszłe wersje mogą uzyskiwać dostęp do połączonych środowisk i uruchamiać polecenia z Twoimi uprawnieniami.",
-  "913be9aaf7c9ef7c": "Używasz na własne ryzyko. Odpowiedzialność T3 Tools jest ograniczona.",
+  "77a519d9f5171246": "Używasz na własne ryzyko. Odpowiedzialność autorów jest ograniczona.",
   "5b9857a9cd0e7a6f": "Warunki korzystania z usługi",
   "da5fddb339325f89": "Przewodnik po własnych interfejsach",
   "cb27bf7770f47446": "Zaufaj i użyj",

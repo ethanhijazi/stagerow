@@ -27,7 +27,7 @@ export function compareAntigravityVersions(
 // `agy acp` 1.5.1 offers every model to every ACP client; older runtimes allowlist editors.
 export const OPEN_MODEL_ACCESS_RELEASE = [1, 5, 1] as const;
 
-/** Whether a runtime that reported its version serves T3 Code, not only allowlisted editors. */
+/** Whether a runtime that reported its version serves Stagerow, not only allowlisted editors. */
 export const antigravityServesT3Code = (version: string) => {
   const parsed = parseAntigravityVersion(version);
   return parsed === undefined || compareAntigravityVersions(parsed, OPEN_MODEL_ACCESS_RELEASE) >= 0;
@@ -54,7 +54,7 @@ export const antigravitySharesProcess = (input: {
     // Its credentials once stopped working an hour after sign-in. Idle release hides that
     // in a process of one thread, but not in a shared one, and nobody has tried it there yet.
     input.authMethod !== "agent-platform" &&
-    // agy runs a command server until its process ends, not until the session closes. T3 runs most
+    // agy runs a command server until its process ends, not until the session closes. Stagerow runs most
     // of them itself, behind a URL. Those that start with every session stay with agy.
     !input.mcpServers.some((server) => "command" in server) &&
     parsed !== undefined &&

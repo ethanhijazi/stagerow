@@ -1,9 +1,9 @@
 ---
 name: test-t3-app
-description: Test T3 Code's web and desktop UI through its built-in Browser panel against isolated development state. Use for browser verification, browser pairing recovery, and test fixtures. Use test-t3-mobile for native mobile verification.
+description: Test Stagerow's web and desktop UI through its built-in Browser panel against isolated development state. Use for browser verification, browser pairing recovery, and test fixtures. Use test-t3-mobile for native mobile verification.
 ---
 
-# Test T3 web and desktop
+# Test Stagerow web and desktop
 
 Use T3's built-in Browser panel for verification. Follow the recovery steps
 below before declaring it unavailable. Do not install or switch to another
@@ -15,7 +15,7 @@ automation system. For native mobile testing, use
 Reuse this task's healthy dev server if it uses the checkout's isolated `.t3`
 home. Otherwise run `vp run dev --home-dir .t3` from the repo root and keep
 its terminal session. Read the actual ports and pairing URL from the output.
-Never run against `~/.t3/userdata` or set `VITE_HTTP_URL` or `VITE_WS_URL`.
+Never run against `~/.stagerow/userdata` or set `VITE_HTTP_URL` or `VITE_WS_URL`.
 
 Test with meaningful project and thread data. Read
 [references/sqlite-fixtures.md](references/sqlite-fixtures.md) only when

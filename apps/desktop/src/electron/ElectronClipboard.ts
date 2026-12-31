@@ -77,7 +77,7 @@ const releaseDroppedWrite = Effect.fn("ElectronClipboard.releaseDroppedWrite")(f
 
 /**
  * Wayland compositors silently drop a clipboard write from an app without the keyboard focus, and
- * wlroots ones also drop it from XWayland. Chromium still believes it owns the clipboard, so T3 Code
+ * wlroots ones also drop it from XWayland. Chromium still believes it owns the clipboard, so Stagerow
  * then pastes the dropped copy over anything copied later in another app.
  */
 const writeFocused = Effect.fn("ElectronClipboard.writeFocused")(function* (

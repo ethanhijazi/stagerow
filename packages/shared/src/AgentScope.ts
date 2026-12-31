@@ -31,7 +31,7 @@ export interface AgentScopeShape {
   /**
    * Reaps processes left after the owning agent exits, including setsid
    * descendants outside its process group. `sigkill` says the agent died of a SIGKILL
-   * T3 did not send, which `oomKilled` reports if the kernel counted an OOM kill.
+   * Stagerow did not send, which `oomKilled` reports if the kernel counted an OOM kill.
    */
   readonly stop: (
     unit: string,
@@ -122,7 +122,7 @@ export function createScopeStopper(agentScope: AgentScopeShape, unit: string | u
 }
 
 export interface AgentControlGroups {
-  /** Relative to the cgroup root, such as `/user.slice/.../app-t3code-agents.slice`. */
+  /** Relative to the cgroup root, such as `/user.slice/.../app-stagerow-agents.slice`. */
   readonly slice: string;
   readonly scopes: ReadonlyArray<{
     readonly path: string;

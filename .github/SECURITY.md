@@ -1,8 +1,8 @@
 # Security policy
 
-Report security vulnerabilities affecting T3 Code or T3 Tools-operated infrastructure to
-[security@t3.codes](mailto:security@t3.codes). Please do not disclose them publicly until we have had
-a reasonable opportunity to investigate and remediate them.
+Report security problems in Stagerow privately through the
+[Security tab](https://github.com/ethanhijazi/stagerow/security) of this repository. Please do not
+open a public issue for one.
 
-See the [full security policy](https://t3.codes/security-policy) for reporting details, scope,
-and safe harbor terms for good-faith research.
+If the problem also exists in [T3 Code](https://github.com/pingdotgg/t3code), which Stagerow is
+built from, report it to that project as well.

@@ -31,29 +31,29 @@
   "f62f9e7202df8206": "Stagerow använder Windows-backend för den här starten och försöker med WSL igen nästa gång appen startar.",
   "1d2cdba7f33a334f": "WSL-backend kunde inte starta",
   "41b1d9829e9994d8": "Faller tillbaka på Windows-backend så att Stagerow kan öppnas. Aktivera WSL-backend igen i Inställningar > Delning och åtkomst när WSL-distributionen är åtgärdad.",
-  "5788721758329334": "En annan Stagerow-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `t3 update`. Om den äldre startaren inte kan uppdatera kör du `t3 service uninstall` och installerar eventuellt om med `t3 service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `--base-dir` med tjänstens Stagerow-hemkatalog till varje kommando. Öppna sedan Stagerow igen. Du kan också ange en separat StagerowCODE_HOME och parkoppla med servern som körs.",
-  "123ba14d5171bc5d": [
-    "En annan Stagerow-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `t3 update`. Om den äldre startaren inte kan uppdatera kör du `t3 service uninstall` och installerar eventuellt om med `t3 service install` från ett aktuellt CLI. Använd `npx t3@latest` om `t3` saknas eller är inaktuellt, och skicka med `",
+  "0c142c4c2ad44019": "En annan Stagerow-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `stagerow update`. Om den äldre startaren inte kan uppdatera kör du `stagerow service uninstall` och installerar eventuellt om med `stagerow service install` från ett aktuellt CLI. Skicka med `--base-dir` med tjänstens Stagerow-hemkatalog till varje kommando. Öppna sedan Stagerow igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs.",
+  "d367cca2e2b6cc85": [
+    "En annan Stagerow-server, till exempel bakgrundstjänsten, använder den här datakatalogen, eller så är en äldre bakgrundstjänst konfigurerad för den. Stoppa den servern eller prova `stagerow update`. Om den äldre startaren inte kan uppdatera kör du `stagerow service uninstall` och installerar eventuellt om med `stagerow service install` från ett aktuellt CLI. Skicka med `",
     ["flag"],
-    "` till varje kommando. Öppna sedan Stagerow igen. Du kan också ange en separat StagerowCODE_HOME och parkoppla med servern som körs."
+    "` till varje kommando. Öppna sedan Stagerow igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
-  "ce9d9ff0b0044831": ["Stagerows bakgrundstjänst använder den här Stagerow-hemkatalogen (PID ", ["pid"], ", port ", ["port"], ", version ", ["version"], "). Stoppa den med `", ["command"], "` och öppna Stagerow igen. Du kan också ange en separat StagerowCODE_HOME och parkoppla med servern som körs."],
-  "6d37868c05164242": ["Stagerows bakgrundstjänst använder den här Stagerow-hemkatalogen (PID ", ["pid"], ", port ", ["port"], "). Stoppa den med `", ["command"], "` och öppna Stagerow igen. Du kan också ange en separat StagerowCODE_HOME och parkoppla med servern som körs."],
-  "a79afda883a3b4cf": [
-    "En annan Stagerow-server (till exempel `t3 serve` eller en som startats över SSH) använder den här Stagerow-hemkatalogen (PID ",
+  "ce9d9ff0b0044831": ["Stagerows bakgrundstjänst använder den här Stagerow-hemkatalogen (PID ", ["pid"], ", port ", ["port"], ", version ", ["version"], "). Stoppa den med `", ["command"], "` och öppna Stagerow igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."],
+  "6d37868c05164242": ["Stagerows bakgrundstjänst använder den här Stagerow-hemkatalogen (PID ", ["pid"], ", port ", ["port"], "). Stoppa den med `", ["command"], "` och öppna Stagerow igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."],
+  "356748252ad1fe3f": [
+    "En annan Stagerow-server (till exempel `stagerow serve` eller en som startats över SSH) använder den här Stagerow-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Om en Stagerow-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Stagerow igen. Du kan också ange en separat StagerowCODE_HOME och parkoppla med servern som körs."
+    "). Om en Stagerow-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Stagerow igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
-  "be3a06b854590bb4": [
-    "En annan Stagerow-server (till exempel `t3 serve` eller en som startats över SSH) använder den här Stagerow-hemkatalogen (PID ",
+  "14eb07916fc549a1": [
+    "En annan Stagerow-server (till exempel `stagerow serve` eller en som startats över SSH) använder den här Stagerow-hemkatalogen (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Om en Stagerow-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Stagerow igen. Du kan också ange en separat StagerowCODE_HOME och parkoppla med servern som körs."
+    "). Om en Stagerow-app på en annan dator startade den över SSH startar den appen om den: ta bort eller koppla från SSH-miljön där, eller avsluta appen. Stoppa sedan servern och öppna Stagerow igen. Du kan också ange en separat T3CODE_HOME och parkoppla med servern som körs."
   ],
   "98f22d2462790e6b": "Stänga av den lokala miljön?",
   "078a6c07871987e9": "Bakgrundstjänsten körs redan, så Stagerow kan inte starta sin egen server. Tjänsten fortsätter köras och du kan ansluta till den under Inställningar → Miljöer.",
@@ -177,7 +177,7 @@
   "d0e24bc088b596e9": "Bläddra…",
   "823f1de841139edb": "Använd bara kod du litar på.",
   "bcc8af7701664bbc": "Gränssnittet och framtida ändringar kan komma åt dina anslutna miljöer och köra kommandon med dina behörigheter.",
-  "913be9aaf7c9ef7c": "Använd på egen risk. T3 Tools har begränsat ansvar.",
+  "77a519d9f5171246": "Använd på egen risk. Upphovspersonernas ansvar är begränsat.",
   "5b9857a9cd0e7a6f": "Användarvillkor",
   "da5fddb339325f89": "Guide till anpassade gränssnitt",
   "cb27bf7770f47446": "Lita på och använd",

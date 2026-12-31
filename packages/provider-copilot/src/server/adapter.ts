@@ -131,7 +131,7 @@ const CONSENT_OPTIONS = [
 
 // Copilot ends this with "update the plan based on this feedback and try again".
 const PLAN_REVIEW_FEEDBACK =
-  "The plan was submitted and the user will review it in T3 Code. It needs no changes now, so do not update or submit it again. Do not start on it. End your turn without calling more tools.";
+  "The plan was submitted and the user will review it in Stagerow. It needs no changes now, so do not update or submit it again. Do not start on it. End your turn without calling more tools.";
 
 type RequestItem =
   | Pick<
@@ -249,7 +249,7 @@ interface ModelRetry {
   readonly retry: OrchestrationV2ProviderRetry;
 }
 
-/** Work Copilot began by itself, held until T3 starts the run that shows it. */
+/** Work Copilot began by itself, held until Stagerow starts the run that shows it. */
 interface CopilotWake {
   readonly held: Array<ThreadInput>;
   offered: boolean;
@@ -1718,7 +1718,7 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
         );
       });
 
-      /** Copilot settled a request without T3's answer, so nobody waits for one any more. */
+      /** Copilot settled a request without Stagerow's answer, so nobody waits for one any more. */
       const dismissRequest = Effect.fnUntraced(function* (state: ThreadState, nativeId: string) {
         yield* cancelRequests(({ request }) => request.nativeRequestId === nativeId);
         const held = state.wake?.held ?? [];
@@ -2128,7 +2128,7 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
             onElicitationRequest: async (
               request: CopilotElicitation,
             ): Promise<CopilotElicitationResult> => {
-              // T3 Code's own tools ask for approval this way, and only the user can give it.
+              // Stagerow's own tools ask for approval this way, and only the user can give it.
               const own = await runPromise(
                 mcpSessions.findApprovalRequest(state.appThreadId, request.message),
               );
@@ -2276,7 +2276,7 @@ export const makeCopilotAdapter = Effect.fn("makeCopilotAdapter")(function* (
 
       /** The runtime lets two processes write one session, and each then misses the other's turns. */
       const awaitClosedElsewhere = Effect.fnUntraced(function* (state: ThreadState) {
-        // T3's own previous process for this thread can still be closing.
+        // Stagerow's own previous process for this thread can still be closing.
         const open = yield* isOpenElsewhere(state).pipe(
           Effect.repeat({
             while: (inUse) => inUse,

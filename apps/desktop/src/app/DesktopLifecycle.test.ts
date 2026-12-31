@@ -274,8 +274,8 @@ describe("DesktopLifecycle", () => {
         Effect.provideService(HostProcess.Arguments, [
           "/opt/Stagerow/t3code",
           "--no-sandbox",
-          "T3CODE://pair?token=spent",
-          "t3code://new?prompt=hello",
+          "STAGEROW://pair?token=spent",
+          "stagerow://new?prompt=hello",
         ]),
       );
 

@@ -10,7 +10,7 @@ Text can steer a turn. Attachments or mode changes restart it. Full access disab
 
 ## Sandbox blocked on Ubuntu
 
-Ubuntu 23.10 and later use AppArmor to block the sandbox that restricted modes need, so turns fail with "Grok Build could not start its command sandbox on this host". Allow it once on the machine that runs T3 Code:
+Ubuntu 23.10 and later use AppArmor to block the sandbox that restricted modes need, so turns fail with "Grok Build could not start its command sandbox on this host". Allow it once on the machine that runs Stagerow:
 
 1. Save this as `/etc/apparmor.d/t3-cursor-sandbox`:
 
@@ -24,15 +24,15 @@ Ubuntu 23.10 and later use AppArmor to block the sandbox that restricted modes n
    ```
 
 2. Load it: `sudo apparmor_parser -r /etc/apparmor.d/t3-cursor-sandbox`
-3. Restart T3 Code. Until then, turns keep failing.
+3. Restart Stagerow. Until then, turns keep failing.
 
-The profile keeps working after T3 Code updates and leaves Ubuntu's restriction on for other programs. It matches by path, so any program saved at a matching path is allowed too.
+The profile keeps working after Stagerow updates and leaves Ubuntu's restriction on for other programs. It matches by path, so any program saved at a matching path is allowed too.
 
 ## MCP servers and plugins
 
 The SDK loads MCP servers and plugins from `~/.cursor/mcp.json`, `~/.cursor/plugins`, and (in **Full access** only) the project's `.cursor/mcp.json`.
 
-Grok Build sign-in in T3 Code does not need a CLI. Only an OAuth MCP server needs one extra step: install the [Cursor Agent CLI](https://cursor.com/install), add the server to an `mcp.json` above, then log in from the project root before starting a session. `<server>` is the server's name in `mcp.json`:
+Grok Build sign-in in Stagerow does not need a CLI. Only an OAuth MCP server needs one extra step: install the [Cursor Agent CLI](https://cursor.com/install), add the server to an `mcp.json` above, then log in from the project root before starting a session. `<server>` is the server's name in `mcp.json`:
 
 ```bash
 agent mcp login <server>

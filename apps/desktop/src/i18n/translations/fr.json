@@ -31,11 +31,11 @@
   "f62f9e7202df8206": "Stagerow utilisera le backend Windows pour ce lancement et réessaiera WSL au prochain démarrage de l’app.",
   "1d2cdba7f33a334f": "Le backend WSL n’a pas pu démarrer",
   "41b1d9829e9994d8": "Retour au backend Windows pour que Stagerow puisse s’ouvrir. Réactivez le backend WSL depuis Paramètres > Partage et accès une fois la distribution WSL réparée.",
-  "5788721758329334": "Un autre serveur Stagerow, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `t3 update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `t3 service uninstall` puis, si besoin, réinstallez avec `t3 service install` depuis une CLI à jour. Utilisez `npx t3@latest` si `t3` est absent ou obsolète, et passez `--base-dir` avec le home Stagerow du service à chaque commande. Rouvrez ensuite Stagerow. Vous pouvez aussi définir un StagerowCODE_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
-  "123ba14d5171bc5d": [
-    "Un autre serveur Stagerow, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `t3 update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `t3 service uninstall` puis, si besoin, réinstallez avec `t3 service install` depuis une CLI à jour. Utilisez `npx t3@latest` si `t3` est absent ou obsolète, et passez `",
+  "0c142c4c2ad44019": "Un autre serveur Stagerow, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `stagerow update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `stagerow service uninstall` puis, si besoin, réinstallez avec `stagerow service install` depuis une CLI à jour. Passez `--base-dir` avec le home Stagerow du service à chaque commande. Rouvrez ensuite Stagerow. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
+  "d367cca2e2b6cc85": [
+    "Un autre serveur Stagerow, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `stagerow update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `stagerow service uninstall` puis, si besoin, réinstallez avec `stagerow service install` depuis une CLI à jour. Passez `",
     ["flag"],
-    "` à chaque commande. Rouvrez ensuite Stagerow. Vous pouvez aussi définir un StagerowCODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "` à chaque commande. Rouvrez ensuite Stagerow. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
   "ce9d9ff0b0044831": [
     "Le service en arrière-plan de Stagerow utilise ce home Stagerow (PID ",
@@ -46,24 +46,24 @@
     ["version"],
     "). Arrêtez-le avec `",
     ["command"],
-    "`, puis rouvrez Stagerow. Vous pouvez aussi définir un StagerowCODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "`, puis rouvrez Stagerow. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "6d37868c05164242": ["Le service en arrière-plan de Stagerow utilise ce home Stagerow (PID ", ["pid"], ", port ", ["port"], "). Arrêtez-le avec `", ["command"], "`, puis rouvrez Stagerow. Vous pouvez aussi définir un StagerowCODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."],
-  "a79afda883a3b4cf": [
-    "Un autre serveur Stagerow (par exemple `t3 serve`, ou un serveur démarré via SSH) utilise ce home Stagerow (PID ",
+  "6d37868c05164242": ["Le service en arrière-plan de Stagerow utilise ce home Stagerow (PID ", ["pid"], ", port ", ["port"], "). Arrêtez-le avec `", ["command"], "`, puis rouvrez Stagerow. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."],
+  "356748252ad1fe3f": [
+    "Un autre serveur Stagerow (par exemple `stagerow serve`, ou un serveur démarré via SSH) utilise ce home Stagerow (PID ",
     ["pid"],
     ", port ",
     ["port"],
     ", version ",
     ["version"],
-    "). Si une app Stagerow sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Stagerow. Vous pouvez aussi définir un StagerowCODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Si une app Stagerow sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Stagerow. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "be3a06b854590bb4": [
-    "Un autre serveur Stagerow (par exemple `t3 serve`, ou un serveur démarré via SSH) utilise ce home Stagerow (PID ",
+  "14eb07916fc549a1": [
+    "Un autre serveur Stagerow (par exemple `stagerow serve`, ou un serveur démarré via SSH) utilise ce home Stagerow (PID ",
     ["pid"],
     ", port ",
     ["port"],
-    "). Si une app Stagerow sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Stagerow. Vous pouvez aussi définir un StagerowCODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
+    "). Si une app Stagerow sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Stagerow. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
   "98f22d2462790e6b": "Désactiver l’environnement local ?",
   "078a6c07871987e9": "Le service en arrière-plan fonctionne déjà, donc Stagerow ne peut pas démarrer son propre serveur. Le service continue de fonctionner et vous pouvez vous y connecter dans Paramètres → Environnements.",
@@ -187,7 +187,7 @@
   "d0e24bc088b596e9": "Parcourir…",
   "823f1de841139edb": "N’utilisez que du code de confiance.",
   "bcc8af7701664bbc": "Cette interface et ses futures modifications peuvent accéder à vos environnements connectés et exécuter des commandes avec vos droits.",
-  "913be9aaf7c9ef7c": "Utilisation à vos risques et périls. La responsabilité de T3 Tools est limitée.",
+  "77a519d9f5171246": "Utilisation à vos propres risques. La responsabilité des auteurs est limitée.",
   "5b9857a9cd0e7a6f": "Conditions d’utilisation",
   "da5fddb339325f89": "Guide des interfaces personnalisées",
   "cb27bf7770f47446": "Faire confiance et utiliser",
