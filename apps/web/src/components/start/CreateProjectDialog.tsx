@@ -48,6 +48,7 @@ import { textDirection } from "../../textDirection";
 import { getEnvironmentBrowsePlatform } from "../CommandPalette.logic";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { rememberKnownStudio } from "../studio/knownStudios";
+import { studioBriefs } from "../studio/studioBriefs";
 import { studioKey } from "../studio/studios";
 import { useOpenStudio } from "../studio/useOpenStudio";
 import { setWalkthrough } from "../studio/walkthroughs";
@@ -65,15 +66,21 @@ import { Input } from "../ui/input";
 import { Label } from "../ui/label";
 import { Radio, RadioGroup } from "../ui/radio-group";
 import { Select, SelectItem, SelectPopup, SelectTrigger, SelectValue } from "../ui/select";
-import { closeCreateProject, useCreateProjectDialog } from "./createProjectDialogStore";
+import {
+  closeCreateProject,
+  type ProjectIdea,
+  useCreateProjectDialog,
+} from "./createProjectDialogStore";
 import { homeRelativePath } from "./start.logic";
 
 const NAME_MAX_LENGTH = 200;
 const FOLDERS_SHOWN = 100;
 
 export function CreateProjectDialogHost() {
-  const session = useCreateProjectDialog((state) => state.session);
-  return session === null ? null : <CreateProjectDialog key={session} session={session} />;
+  const { session, idea } = useCreateProjectDialog();
+  return session === null ? null : (
+    <CreateProjectDialog key={session} session={session} idea={idea} />
+  );
 }
 
 /** The connected computers this browser may add a project to, this one first. */
@@ -93,10 +100,16 @@ function useProjectComputers(): ReadonlyArray<EnvironmentPresentation> {
     .toSorted((left, right) => rank(left) - rank(right) || left.label.localeCompare(right.label));
 }
 
-function CreateProjectDialog({ session }: { readonly session: number }) {
+function CreateProjectDialog({
+  session,
+  idea,
+}: {
+  readonly session: number;
+  readonly idea: ProjectIdea | null;
+}) {
   const computers = useProjectComputers();
   const [pickedId, setPickedId] = useState<EnvironmentId | null>(null);
-  const [name, setName] = useState("");
+  const [name, setName] = useState(idea?.name ?? "");
   const computer =
     computers.find((environment) => environment.environmentId === pickedId) ?? computers[0];
 
@@ -115,6 +128,7 @@ function CreateProjectDialog({ session }: { readonly session: number }) {
             // Folders belong to one computer.
             key={computer.environmentId}
             session={session}
+            brief={idea?.brief ?? null}
             computer={computer}
             name={name}
             onName={setName}
@@ -224,12 +238,15 @@ function ComputerField({
 
 function CreateProjectForm({
   session,
+  brief,
   computer,
   name,
   onName,
   computerField,
 }: {
   readonly session: number;
+  /** The example's brief, which waits in the plan step of a new project. */
+  readonly brief: string | null;
   readonly computer: EnvironmentPresentation;
   readonly name: string;
   readonly onName: (name: string) => void;
@@ -274,6 +291,7 @@ function CreateProjectForm({
   const openWalkthrough = async (projectRef: ScopedProjectRef) => {
     const key = studioKey({ environmentId, id: projectRef.projectId });
     rememberKnownStudio(key);
+    if (brief !== null && known === undefined) studioBriefs.set(key, brief);
     setWalkthrough(key, true);
     // Closed while the project was being made: it is there, but the user went elsewhere.
     if (useCreateProjectDialog.getState().session !== session) return;
@@ -346,6 +364,11 @@ function CreateProjectForm({
               value={known?.title ?? name}
               onChange={(event) => onName(event.currentTarget.value)}
             />
+            {brief === null || known !== undefined ? null : (
+              <p className="text-xs text-muted-foreground">
+                <T>Next, you can read and change what the team will build.</T>
+              </p>
+            )}
           </div>
           {computerField}
           <div className="flex flex-col gap-2">

@@ -84,9 +84,6 @@ const subscribeBoards = (listener: () => void) => {
   return () => void boardListeners.delete(listener);
 };
 
-/** Whether this browser is keeping a run or a plan of the project going. */
-export const isStudioBusy = (key: string) => readOpenRuns().includes(key);
-
 /** Picks up runs that were open when the page last closed. */
 export function resumeOpenRuns(projects: ReadonlyArray<StudioProject>) {
   const open = new Set(readOpenRuns());

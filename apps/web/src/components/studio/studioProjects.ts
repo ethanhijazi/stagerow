@@ -1,10 +1,15 @@
 import { useAtomValue } from "@effect/atom-react";
-import { unmarkedBoardThreads } from "@t3tools/client-runtime/stagerow/agent-threads";
+import {
+  parseBoardFile,
+  unmarkedBoardThreads,
+} from "@t3tools/client-runtime/stagerow/agent-threads";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
-import { STAGEROW_BOARD_PATH } from "@t3tools/contracts/stagerow";
+import { STAGEROW_BOARD_PATH, type StagerowBoard } from "@t3tools/contracts/stagerow";
 import { useLocation } from "@tanstack/react-router";
 
 import { useAgentThreadShells, useProjects } from "../../state/entities";
+import { projectEnvironment } from "../../state/projects";
+import { useEnvironmentQuery } from "../../state/query";
 import {
   isStudioRead,
   knownStudiosAtom,
@@ -12,7 +17,7 @@ import {
   rememberUnmarkedAgentThreads,
 } from "./knownStudios";
 import { createStudioPorts } from "./studioPorts";
-import { shownStudioProject, studioKey } from "./studios";
+import { shownStudioProject, studioKey, useOpenedBoard } from "./studios";
 
 /** The projects the team works in, and the one whose studio is on screen. */
 export function useStudioProjects(): {
@@ -85,4 +90,27 @@ async function findBoards(projects: ReadonlyArray<EnvironmentProject>) {
       looked.delete(key);
     }
   }
+}
+
+/**
+ * The project's board to look at, without opening its studio, which would carry on its run here.
+ * Null when it has none, undefined while that is not known.
+ */
+export function useBoardPreview(project: EnvironmentProject): StagerowBoard | null | undefined {
+  const opened = useOpenedBoard(studioKey(project));
+  const { data } = useEnvironmentQuery(
+    opened === null
+      ? projectEnvironment.readFile({
+          environmentId: project.environmentId,
+          input: {
+            cwd: project.workspaceRoot,
+            relativePath: STAGEROW_BOARD_PATH,
+            allowMissing: true,
+          },
+        })
+      : null,
+  );
+  if (opened !== null) return opened;
+  if (data === null) return undefined;
+  return data.exists === false ? null : (parseBoardFile(data.contents) ?? undefined);
 }

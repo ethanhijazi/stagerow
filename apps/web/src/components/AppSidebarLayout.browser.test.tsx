@@ -66,15 +66,17 @@ describe("sidebar toggle shortcut", () => {
         </AppSidebarLayout>,
       );
 
-      const triggerIcon = screen.container.querySelector<SVGElement>(
-        '[data-sidebar="trigger"] svg',
-      )!;
+      // Read each time, since the icon changes as the sidebar opens and closes.
+      const triggerIconRect = () =>
+        screen.container
+          .querySelector<SVGElement>('[data-sidebar="trigger"] svg')!
+          .getBoundingClientRect();
       const footerIcon = screen.container.querySelector<SVGElement>('[data-testid="footer-icon"]')!;
 
       for (const fontSize of [16, 18]) {
         document.documentElement.style.fontSize = `${fontSize}px`;
         await vi.waitFor(() => {
-          const triggerRect = triggerIcon.getBoundingClientRect();
+          const triggerRect = triggerIconRect();
           const footerRect = footerIcon.getBoundingClientRect();
           expect(triggerRect.left + triggerRect.width / 2).toBeCloseTo(
             footerRect.left + footerRect.width / 2,
@@ -86,7 +88,7 @@ describe("sidebar toggle shortcut", () => {
       document.documentElement.style.fontSize = "16px";
       await page.viewport(375, 800);
       await vi.waitFor(() => {
-        const mobileTriggerRect = triggerIcon.getBoundingClientRect();
+        const mobileTriggerRect = triggerIconRect();
         const mobileFooterRect = footerIcon.getBoundingClientRect();
         expect(mobileTriggerRect.left + mobileTriggerRect.width / 2).toBeCloseTo(
           mobileFooterRect.left + mobileFooterRect.width / 2,

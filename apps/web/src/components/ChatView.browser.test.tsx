@@ -2049,8 +2049,12 @@ it("opens to the start screen, whose Create project and Open chat both work", as
     history.subscribe(() => (path = history.location.pathname));
   });
 
+  expect(document.querySelector('[data-sidebar-state="expanded"]')).not.toBeNull();
   await userEvent.click(page.getByRole("main").getByRole("button", { name: /^Create project/ }));
   await expect.element(page.getByRole("dialog", { name: "Create a project" })).toBeVisible();
+  await userEvent.keyboard("{Escape}");
+  await userEvent.click(page.getByRole("button", { name: /^Browser game/ }));
+  await expect.element(page.getByRole("textbox", { name: "Name" })).toHaveValue("Browser game");
   await userEvent.keyboard("{Escape}");
   await userEvent.click(page.getByRole("button", { name: "Open chat" }));
   await expect.element(page.getByTestId("composer-editor")).toBeVisible();

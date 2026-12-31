@@ -26,7 +26,7 @@ To change a project's picture, open its **…** menu (or right-click it) and cho
 
 ## Find and organize work
 
-- Search by title, branch, PR, project or message with `Cmd/Ctrl+K`. Quote an exact phrase. Missing results? On web or desktop check **Projects → All environments** beside Search. Drag the left window edge to restore a hidden sidebar.
+- Search by title, branch, PR, project or message with `Cmd/Ctrl+K`. Quote an exact phrase. Missing results? On web or desktop check **Projects → All environments** beside Search. Drag the left window edge to restore a hidden sidebar. It is open again each time Stagerow starts.
 - **Copy reference** prefers the PR. Use **Copy link** for the conversation or **Copy other → Thread ID** for scripts.
 - Pin or drag threads to reorder them. **Settings → General → Working section** moves busy threads out of Active until they finish or need you. **Boring sidebar (group by project)** disables this and manual thread ordering.
 - Enable **Settings → Labs → Thread groups** on each machine. From the thread menu choose **Add to group**, **Move to group** or **Remove from group**. Use the group menu to start a thread, edit or ungroup. Reopen a settled member to find a fully settled group. Joining an entirely snoozed group can snooze the new member too.

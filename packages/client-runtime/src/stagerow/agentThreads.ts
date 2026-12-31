@@ -13,9 +13,13 @@ const decodeBoard = Schema.decodeUnknownOption(Schema.fromJsonString(StagerowBoa
  */
 export type UnmarkedAgentThreads = ReadonlyMap<string, ReadonlySet<string>>;
 
+/** The board in a board file, or null when the file cannot be read. */
+export const parseBoardFile = (contents: string): StagerowBoard | null =>
+  Option.getOrNull(decodeBoard(contents));
+
 /** The unmarked threads a board file still names, or null when the file cannot be read. */
 export function unmarkedBoardThreads(contents: string): ReadonlyArray<ThreadId> | null {
-  const board = Option.getOrNull(decodeBoard(contents));
+  const board = parseBoardFile(contents);
   if (board === null) return null;
   const ids = new Set([
     ...(board.orchestrator === null ? [] : [board.orchestrator.threadId]),

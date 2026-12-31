@@ -16,11 +16,9 @@ import { Menu, MenuTrigger } from "../ui/menu";
 import { Textarea } from "../ui/textarea";
 import { toastManager } from "../ui/toast";
 import { describeSelection } from "./studio.logic";
+import { studioBriefs } from "./studioBriefs";
 import { StudioModelIcon, StudioModelMenu } from "./StudioModelMenu";
 import { StudioThread } from "./StudioThread";
-
-/** Half-written briefs, kept while the user looks elsewhere. */
-const briefs = new Map<string, string>();
 
 export function PlanBrief({
   studioId,
@@ -40,7 +38,7 @@ export function PlanBrief({
   readonly onStarted: () => void;
 }) {
   const gt = useGT();
-  const [brief, setBrief] = useState(() => briefs.get(studioId) ?? "");
+  const [brief, setBrief] = useState(() => studioBriefs.get(studioId) ?? "");
   const [picked, setPicked] = useState<ModelSelection | null>(preferred);
   const [sending, setSending] = useState(false);
   const first = entries.find((entry) => entry.models.length > 0);
@@ -69,7 +67,7 @@ export function PlanBrief({
       });
       return;
     }
-    briefs.delete(studioId);
+    studioBriefs.delete(studioId);
     onStarted();
   };
 
@@ -101,7 +99,7 @@ export function PlanBrief({
         placeholder={gt`A landing page for a trailer rental company: hero, pricing table, booking form that emails us, and a short launch video script.`}
         onChange={(event) => {
           setBrief(event.target.value);
-          briefs.set(studioId, event.target.value);
+          studioBriefs.set(studioId, event.target.value);
         }}
         onKeyDown={(event) => {
           if (event.key !== "Enter" || !(event.metaKey || event.ctrlKey)) return;
