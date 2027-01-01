@@ -1,10 +1,12 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import type { StagerowController } from "@t3tools/client-runtime/stagerow/controller";
 import { currentVersion, versionActivity } from "@t3tools/client-runtime/stagerow/engine";
+import { parseNotes } from "@t3tools/client-runtime/stagerow/notes";
 import { parseVersionRecord } from "@t3tools/client-runtime/stagerow/versions";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import {
   type StagerowBoard,
+  stagerowNotesPath,
   type StagerowVersion,
   stagerowVersionPath,
 } from "@t3tools/contracts/stagerow";
@@ -19,6 +21,7 @@ import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "
 import { RunPanel } from "./RunPanel";
 import { StudioBoard } from "./StudioBoard";
 import { StudioThread } from "./StudioThread";
+import { studioKey } from "./studios";
 import type { StudioView } from "./studioSearch";
 import { useVersionDate, useVersionTitle } from "./StudioVersions";
 import { TaskDrawer } from "./TaskDrawer";
@@ -72,6 +75,17 @@ export function PastVersion({
       },
     }),
   );
+  const notes = useEnvironmentQuery(
+    projectEnvironment.readFile({
+      environmentId: project.environmentId,
+      input: {
+        cwd: project.workspaceRoot,
+        relativePath: stagerowNotesPath(version.number),
+        allowMissing: true,
+      },
+    }),
+  );
+  const pastNotes = notes.data === null ? null : parseNotes(notes.data.contents);
   const record =
     data === null || data.exists === false ? null : (parseVersionRecord(data.contents) ?? null);
   const past = record && {
@@ -176,11 +190,17 @@ export function PastVersion({
                 </EmptyContent>
               </Empty>
             )
+          ) : notes.data === null && notes.error === null ? (
+            // The board opens on all there is, so it waits to know what that is.
+            <div className="flex-1" />
           ) : (
             <StudioBoard
+              id={studioKey(project)}
+              version={version.number}
               plan={past.plan}
               board={past}
               controller={null}
+              {...(pastNotes ? { pastNotes } : {})}
               environmentId={project.environmentId}
               entries={entries}
               openTaskId={openTask?.id ?? null}

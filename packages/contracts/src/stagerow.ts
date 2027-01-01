@@ -24,6 +24,15 @@ export const STAGEROW_BOARD_PATH = ".stagerow/board.json";
 export const stagerowVersionPath = (version: number) =>
   `${STAGEROW_DIRECTORY}/versions/${version}.json`;
 
+/**
+ * The user's sticky notes, one file per version. Apart from the version records, which agents are
+ * told to read in full, so that no agent is ever pointed at a private note.
+ */
+export const STAGEROW_NOTES_DIRECTORY = ".stagerow/notes";
+export const stagerowNotesPath = (version: number) => `${STAGEROW_NOTES_DIRECTORY}/${version}.json`;
+/** Only the notes the user shared, written out for the orchestrator to read while it plans. */
+export const STAGEROW_SHARED_NOTES_PATH = ".stagerow/shared-notes.md";
+
 export const STAGEROW_MAX_TASKS = 40;
 
 /**
@@ -243,3 +252,26 @@ export const StagerowVersionRecord = Schema.Struct({
   manifest: Schema.NullOr(StagerowManifest),
 });
 export type StagerowVersionRecord = typeof StagerowVersionRecord.Type;
+
+export const STAGEROW_NOTE_COLORS = ["yellow", "pink", "blue", "green", "purple"] as const;
+export const STAGEROW_NOTE_MAX_LENGTH = 4_000;
+
+export const StagerowNote = Schema.Struct({
+  id: TrimmedNonEmptyString,
+  /** Where its top left corner is, from the top left of the plan. */
+  x: Schema.Finite,
+  y: Schema.Finite,
+  text: Schema.String,
+  color: Schema.Literals(STAGEROW_NOTE_COLORS),
+  /** Whether the orchestrator is given it. Private until the user says otherwise. */
+  shared: Schema.Boolean.pipe(Schema.withDecodingDefault(Effect.succeed(false))),
+  createdAt: IsoDateTime,
+});
+export type StagerowNote = typeof StagerowNote.Type;
+
+/** At `stagerowNotesPath`. */
+export const StagerowNotes = Schema.Struct({
+  version: Schema.Literal(1),
+  notes: Schema.Array(StagerowNote),
+});
+export type StagerowNotes = typeof StagerowNotes.Type;

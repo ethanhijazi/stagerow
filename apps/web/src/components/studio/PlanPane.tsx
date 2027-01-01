@@ -6,8 +6,8 @@ import type {
 import { planFixPrompt } from "@t3tools/client-runtime/stagerow/prompts";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ModelSelection } from "@t3tools/contracts/modelSelection";
-import { T, useGT } from "gt-react";
-import { ChevronDownIcon } from "lucide-react";
+import { part, plural, T, useGT } from "gt-react";
+import { ChevronDownIcon, StickyNoteIcon } from "lucide-react";
 import { useState } from "react";
 
 import type { ProviderInstanceEntry } from "../../providerInstances";
@@ -18,6 +18,7 @@ import { toastManager } from "../ui/toast";
 import { describeSelection } from "./studio.logic";
 import { studioBriefs } from "./studioBriefs";
 import { StudioModelIcon, StudioModelMenu } from "./StudioModelMenu";
+import { useStudioNotes } from "./studios";
 import { StudioThread } from "./StudioThread";
 
 export function PlanBrief({
@@ -55,6 +56,10 @@ export function PlanBrief({
     (first && firstModel ? { instanceId: first.instanceId, model: firstModel.slug } : null);
   const described = selection && describeSelection(entries, selection);
   const ready = selection !== null && brief.trim() !== "" && !sending;
+
+  const sharedNotes =
+    useStudioNotes(controller)?.notes.filter(({ shared, text }) => shared && text.trim() !== "")
+      .length ?? 0;
 
   const submit = async () => {
     if (!ready || selection === null) return;
@@ -130,6 +135,18 @@ export function PlanBrief({
           void submit();
         }}
       />
+      {sharedNotes > 0 ? (
+        <p className="-mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <StickyNoteIcon aria-hidden className="size-3.5 shrink-0" />
+          {gt`${plural(
+            { count: sharedNotes },
+            {
+              one: part`The note you shared on the board goes with it.`,
+              other: part`The ${{ count: sharedNotes }} notes you shared on the board go with it.`,
+            },
+          )}`}
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-center gap-2">
         <Menu>
           <MenuTrigger

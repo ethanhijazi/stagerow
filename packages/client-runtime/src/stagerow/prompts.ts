@@ -4,7 +4,51 @@ import {
   STAGEROW_DIRECTORY,
   STAGEROW_MANIFEST_PATH,
   STAGEROW_MAX_TASKS,
+  STAGEROW_NOTES_DIRECTORY,
+  STAGEROW_SHARED_NOTES_PATH,
 } from "@t3tools/contracts/stagerow";
+
+const bullets = (items: ReadonlyArray<string>) => items.map((item) => `- ${item}`).join("\n");
+
+const HANDS_OFF = `do not edit anything in \`${STAGEROW_DIRECTORY}/\`, and do not open \`${STAGEROW_NOTES_DIRECTORY}/\`, which is private to the user`;
+
+const NOTES_RULE = `- The user can pin notes for you on the board at any time. Stagerow writes them to \`${STAGEROW_SHARED_NOTES_PATH}\`: read it, if it exists, before every plan you send. Notes under \`${STAGEROW_NOTES_DIRECTORY}/\` are private to the user, so do not open that folder.`;
+
+/** Kept as one list item each, whatever a note's own lines look like. */
+const noteBullets = (notes: ReadonlyArray<string>) =>
+  bullets(notes.map((note) => note.trim().replace(/\n/g, "\n  ")));
+
+const NOTES_MEANING =
+  "The user pinned these for the orchestrator. They are background, not requests: where one disagrees with what the user asks for, the request wins, and a newer note wins over an older one.";
+
+/** Characters. Beyond it the oldest notes stay in their file. */
+const MAX_NOTES = 12_000;
+
+function notesSection(notes: ReadonlyArray<string>): string {
+  if (notes.length === 0) return "";
+  const kept: string[] = [];
+  let room = MAX_NOTES;
+  for (const note of [...notes].reverse()) {
+    room -= note.length;
+    if (room < 0) break;
+    kept.unshift(note);
+  }
+  const left = notes.length - kept.length;
+  return `
+# Notes from the user
+
+${NOTES_MEANING}
+
+${noteBullets(kept)}${left === 0 ? "" : `\n- …and ${left} older, in \`${STAGEROW_SHARED_NOTES_PATH}\``}
+`;
+}
+
+/** What `STAGEROW_SHARED_NOTES_PATH` holds, oldest note first. */
+export const sharedNotesFile = (notes: ReadonlyArray<string>): string =>
+  `# Notes from the user
+
+${notes.length === 0 ? "The user shares none right now." : `${NOTES_MEANING}\n\n${noteBullets(notes)}`}
+`;
 
 const PLANNING_RULES = `- Agents never see this conversation or each other's. Each description must stand alone: the goal, constraints, style, file locations and naming, and what "done" means.
 - Tasks with no dependency between them run at the same time in the same folder. Give each its own directory and never let two of them own the same file.
@@ -35,7 +79,7 @@ const PLAN_FORMAT = `When the plan is ready, summarize it in a few sentences and
 The board is drawn from that block. Whenever the plan changes, send the whole block again and keep the ids of tasks that stay.`;
 
 /** The brief comes first so the planning chat opens on the user's words. */
-export function orchestratorPrompt(brief: string): string {
+export function orchestratorPrompt(brief: string, notes: ReadonlyArray<string>): string {
   return `${brief.trim()}
 
 ---
@@ -45,9 +89,11 @@ You are the Orchestrator of a Stagerow studio. Plan the project above as a set o
 How to plan:
 - Give each discipline its own task (for a game: 3D modeling, SFX, VFX, backend, UI frontend, world creation, integration). Use between 3 and 12 tasks unless the project calls for more, and never more than ${STAGEROW_MAX_TASKS}.
 ${PLANNING_RULES}
+${NOTES_RULE}
 - If the brief leaves out something that would change the plan, ask at most three short questions first. Otherwise choose sensibly and say what you assumed.
 
-${PLAN_FORMAT}`;
+${PLAN_FORMAT}
+${notesSection(notes)}`;
 }
 
 /** For the fresh orchestrator of every version after the first. The user's words come first here too. */
@@ -56,7 +102,7 @@ export function nextVersionPrompt(input: {
   readonly version: number;
   /** What `projectHistory` says of the versions before. */
   readonly history: string;
-  /** What the user pinned for the orchestrator to know, in their words. */
+  /** What the user shared with the orchestrator on the board, oldest first. */
   readonly notes: ReadonlyArray<string>;
 }): string {
   const { version } = input;
@@ -74,19 +120,12 @@ How to plan:
 - Say in each description which existing files the task builds on, what must keep working, and which interfaces and decisions from the record it has to respect. Agents do not know what earlier versions were for.
 - Work listed as failed or unfinished is not part of this version unless the request needs it. When you leave some out, tell the user in a sentence.
 ${PLANNING_RULES}
+${NOTES_RULE}
 - Give new tasks ids that no task in the record has. Keep the project's own name as the plan's title, and say in its summary what Version ${version} changes.
 - If the request leaves out something that would change the plan, ask at most three short questions first. Otherwise choose sensibly and say what you assumed.
 
 ${PLAN_FORMAT}
-${
-  input.notes.length === 0
-    ? ""
-    : `
-# Notes from the user
-
-${bullets(input.notes)}
-`
-}
+${notesSection(input.notes)}
 # Record of the project so far
 
 ${input.history}`;
@@ -160,8 +199,6 @@ function manifestForPrompt(manifest: StagerowManifest, plan: StagerowPlan): stri
   );
 }
 
-const bullets = (items: ReadonlyArray<string>) => items.map((item) => `- ${item}`).join("\n");
-
 export function taskPrompt(
   plan: StagerowPlan,
   task: StagerowTask,
@@ -186,7 +223,7 @@ export function taskPrompt(
     others.length === 0
       ? null
       : `## The rest of the team\n\nOther agents may be working in this folder right now. Stay within your own task and leave their files alone unless your task is to combine them.\n\n${bullets(others.map((other) => `${other.department}: ${other.title}`))}`,
-    `## Project manifest\n\nWhat finished tasks produced. Trust it for paths, names and interfaces. Stagerow keeps \`${STAGEROW_MANIFEST_PATH}\` up to date, so do not edit anything in \`.stagerow/\`.${buildsOnEarlier ? " Tasks marked `earlierVersion` were done before this plan and their files may have changed since, so check those before you build on them." : ""}\n\n\`\`\`json\n${manifestForPrompt(manifest, plan)}\n\`\`\``,
+    `## Project manifest\n\nWhat finished tasks produced. Trust it for paths, names and interfaces. Stagerow keeps \`${STAGEROW_MANIFEST_PATH}\` up to date, so ${HANDS_OFF}.${buildsOnEarlier ? " Tasks marked `earlierVersion` were done before this plan and their files may have changed since, so check those before you build on them." : ""}\n\n\`\`\`json\n${manifestForPrompt(manifest, plan)}\n\`\`\``,
     `## Reporting back\n\n${REPORT_INSTRUCTIONS}`,
   ]
     .filter((section) => section !== null)
@@ -201,7 +238,7 @@ export function buildFixPrompt(output: string): string {
 ${output}
 \`\`\`
 
-Find the cause and fix it. Read \`${STAGEROW_MANIFEST_PATH}\` if it exists, which records what the team made, and do not edit anything in \`.stagerow/\`. Change only what the fix needs. If Xcode is available, build the app again with \`xcodebuild\` to check the fix. Finish by saying what was wrong in plain English.`;
+Find the cause and fix it. Read \`${STAGEROW_MANIFEST_PATH}\` if it exists, which records what the team made, and ${HANDS_OFF}. Change only what the fix needs. If Xcode is available, build the app again with \`xcodebuild\` to check the fix. Finish by saying what was wrong in plain English.`;
 }
 
 /** For a web project with no page that opens as a plain file, which is what the Test view shows. */
@@ -214,7 +251,7 @@ Make a version that opens from plain files:
 - If it needs a server for its data, let the page run on sample data and say so on the page.
 - Page addresses must not depend on the server, so use hash routing if there is a router.
 
-Keep the project's own way of running working. Read \`${STAGEROW_MANIFEST_PATH}\` if it exists, which records what the team made, and do not edit anything in \`.stagerow/\`. Check the page in a browser if you have one. Do not leave a server running. Finish by saying in plain English what works and what does not.`;
+Keep the project's own way of running working. Read \`${STAGEROW_MANIFEST_PATH}\` if it exists, which records what the team made, and ${HANDS_OFF}. Check the page in a browser if you have one. Do not leave a server running. Finish by saying in plain English what works and what does not.`;
 
 export function changeRequestPrompt(feedback: string): string {
   return `The project lead reviewed your work and wants changes before it is approved:

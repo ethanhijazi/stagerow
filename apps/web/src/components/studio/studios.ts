@@ -3,6 +3,7 @@ import {
   type StagerowController,
   type StagerowState,
 } from "@t3tools/client-runtime/stagerow/controller";
+import type { NotesState } from "@t3tools/client-runtime/stagerow/notes";
 import { type BoardChange, isRunOpen } from "@t3tools/client-runtime/stagerow/engine";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import type { StagerowBoard } from "@t3tools/contracts/stagerow";
@@ -105,6 +106,16 @@ export const useOpenedBoard = (key: string): StagerowBoard | null =>
 
 export const useStudioState = (controller: StagerowController): StagerowState =>
   useSyncExternalStore(controller.subscribe, controller.getState);
+
+const noNotes = () => null;
+const neverChanges = () => () => {};
+
+/** The sticky notes of the version being worked on, or null without a controller to change them. */
+export const useStudioNotes = (controller: StagerowController | null): NotesState | null =>
+  useSyncExternalStore(
+    controller?.notes.subscribe ?? neverChanges,
+    controller?.notes.getState ?? noNotes,
+  );
 
 /** A failed save shows as the studio's error, so callers have nothing to handle. */
 export const applyChange = (controller: StagerowController, change: BoardChange) =>

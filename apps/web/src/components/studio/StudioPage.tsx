@@ -586,6 +586,8 @@ function Studio({
             />
           ) : plan ? (
             <StudioBoard
+              id={studioKey(project)}
+              version={version.number}
               plan={plan}
               board={board}
               controller={controller}
