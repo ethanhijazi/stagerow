@@ -46,6 +46,8 @@ See the [install guide](docs/user/install.md) for Windows, Linux, Intel Macs and
 ## How a run behaves
 
 - **Shared notes.** Every agent reads and adds to `.stagerow/manifest.json` in your project: files, asset names, interface contracts and key decisions.
+- **Whiteboard.** Drag, scroll or pinch to move around the board and zoom, and put sticky notes anywhere on it. A note is for you alone until you turn on **Share with orchestrator**, which gives it to the orchestrator for this version and every later one. Finished versions keep their notes, to read but not to change.
+- **Where notes are kept.** In `.stagerow/notes/` in your project, so you see them from any device. Agents are told to stay out of that folder, but one with access to the project could still open it, and committing `.stagerow` to Git commits your notes with it. Do not write passwords or keys on them.
 - **Approval gates.** A gated task's finished work waits for you. Approve it or ask that agent for changes. Nothing after it starts until you approve.
 - **Failed tasks.** Retry with the same model or another one, accept the work as it is, or ask for changes. Only the tasks that depend on it wait.
 - **Pausing.** Agents already working finish, and nothing new starts.

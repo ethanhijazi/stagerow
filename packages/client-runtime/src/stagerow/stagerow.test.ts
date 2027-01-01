@@ -3,8 +3,11 @@ import { ProviderInstanceId } from "@t3tools/contracts/providerInstance";
 import {
   STAGEROW_BOARD_PATH,
   STAGEROW_MANIFEST_PATH,
+  STAGEROW_SHARED_NOTES_PATH,
   isStagerowAgentThreadId,
   type StagerowManifest,
+  type StagerowNote,
+  stagerowNotesPath,
   stagerowVersionPath,
 } from "@t3tools/contracts/stagerow";
 import { describe, expect, it, vi } from "vite-plus/test";
@@ -20,6 +23,7 @@ import {
   taskStatus,
 } from "./engine.ts";
 import { parseTaskReport, workspacePath } from "./manifest.ts";
+import { addNote, editNote, parseNotes, removeNote } from "./notes.ts";
 import { findOutputs } from "./outputs.ts";
 import { unmarkedBoardThreads } from "./agentThreads.ts";
 import { parsePlan } from "./plan.ts";
@@ -520,6 +524,94 @@ describe("versions", () => {
     expect(projectHistory(past).length).toBeLessThan(40_000);
     expect(history).toContain(stagerowVersionPath(1));
     expect(history).toContain("record can't be read");
+  });
+});
+
+describe("sticky notes", () => {
+  const model = { instanceId: ProviderInstanceId.make("codex"), model: "m" };
+  const note = (id: string, text: string, shared = false): StagerowNote => ({
+    id,
+    x: 0,
+    y: 0,
+    text,
+    color: "yellow",
+    shared,
+    createdAt: "2026-01-01T00:00:00.000Z",
+  });
+  const saved = (world: ReturnType<typeof setup>, version = 1) =>
+    parseNotes(world.files.get(stagerowNotesPath(version)) ?? "")?.map(({ text }) => text);
+
+  it("gives the orchestrators the shared ones and never says a private one", async () => {
+    const world = setup();
+    const studio = await world.plan();
+    studio.notes.change(
+      addNote(note("a", "Prices are in Canadian dollars.\nNo exceptions.", true)),
+    );
+    studio.notes.change(addNote(note("b", "I am not sure about Dave", false)));
+    studio.notes.change(addNote(note("c", "Changed my mind on this", true)));
+    studio.notes.change(editNote("c", { shared: false }));
+    // The one that is planning reads the file; a new one is told.
+    await vi.waitFor(() =>
+      expect(world.files.get(STAGEROW_SHARED_NOTES_PATH)).toContain(
+        "- (Version 1) Prices are in Canadian dollars.\n  No exceptions.",
+      ),
+    );
+    await studio.startPlanning("A better game", model);
+    await studio.change((board) => ({
+      ...board,
+      run: { id: "r", status: "completed", startedAt: "", endedAt: "", tasks: {} },
+    }));
+    await studio.startNextVersion("Add a boss", model);
+    // A new version starts with an empty board of its own.
+    expect(studio.notes.getState().notes).toEqual([]);
+    studio.notes.change(addNote(note("d", "The boss is a trailer", true)));
+    await vi.waitFor(() => expect(saved(world, 2)).toEqual(["The boss is a trailer"]));
+    expect(saved(world)).toHaveLength(3);
+
+    const [first, again, next] = world.byTitle("Orchestrator").map(({ text }) => text);
+    for (const text of [first, again, next]) expect(text).toContain(STAGEROW_SHARED_NOTES_PATH);
+    expect(first).not.toContain("# Notes from the user");
+    for (const text of [again, next]) expect(text).toContain("Prices are in Canadian dollars.");
+    await vi.waitFor(() =>
+      expect(world.files.get(STAGEROW_SHARED_NOTES_PATH)).toContain("(Version 2) The boss"),
+    );
+    const records = [...world.files].filter(([path]) => !path.startsWith(".stagerow/notes/"));
+    for (const secret of ["Dave", "Changed my mind"])
+      expect(JSON.stringify([records, world.byTitle("Orchestrator")])).not.toContain(secret);
+  });
+
+  it("keeps both windows' notes, and what was written while the server was away", async () => {
+    const world = setup();
+    const first = createStagerowController(world.ports);
+    const second = createStagerowController(world.ports);
+    await Promise.all([first.refresh(), second.refresh()]);
+    first.notes.change(addNote(note("a", "one")));
+    await vi.waitFor(() => expect(saved(world)).toEqual(["one"]));
+    await second.refresh();
+    first.notes.change(addNote(note("b", "two")));
+    second.notes.change(addNote(note("c", "three")));
+    await vi.waitFor(() => expect(saved(world)?.toSorted()).toEqual(["one", "three", "two"]));
+
+    vi.useFakeTimers();
+    try {
+      world.net.down = true;
+      first.notes.change(editNote("a", { text: "one, offline" }));
+      await vi.advanceTimersByTimeAsync(500);
+      expect(first.notes.getState().error).not.toBeNull();
+      expect(first.notes.getState().notes[0]?.text).toBe("one, offline");
+      world.net.down = false;
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect(first.notes.getState().error).toBeNull();
+      expect(saved(world)?.toSorted()).toEqual(["one, offline", "three", "two"]);
+    } finally {
+      vi.useRealTimers();
+    }
+
+    world.files.set(stagerowNotesPath(1), "{ broken");
+    await second.refresh();
+    second.notes.change(removeNote("a"));
+    expect(second.notes.getState().phase).toBe("unreadable");
+    expect(world.files.get(stagerowNotesPath(1))).toBe("{ broken");
   });
 });
 

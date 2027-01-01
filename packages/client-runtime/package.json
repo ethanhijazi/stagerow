@@ -85,6 +85,7 @@
     "./stagerow/controller": "./src/stagerow/controller.ts",
     "./stagerow/engine": "./src/stagerow/engine.ts",
     "./stagerow/manifest": "./src/stagerow/manifest.ts",
+    "./stagerow/notes": "./src/stagerow/notes.ts",
     "./stagerow/outputs": "./src/stagerow/outputs.ts",
     "./stagerow/plan": "./src/stagerow/plan.ts",
     "./stagerow/prompts": "./src/stagerow/prompts.ts",

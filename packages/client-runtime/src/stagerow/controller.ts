@@ -3,12 +3,14 @@ import type { ModelSelection } from "@t3tools/contracts/modelSelection";
 import {
   STAGEROW_BOARD_PATH,
   STAGEROW_MANIFEST_PATH,
+  STAGEROW_SHARED_NOTES_PATH,
   StagerowBoard,
   StagerowManifest,
   type StagerowPlan,
   type StagerowSnapshot,
   type StagerowTask,
   type StagerowTaskRun,
+  stagerowNotesPath,
   stagerowOrchestratorThreadId,
   stagerowTaskThreadId,
   StagerowVersionRecord,
@@ -46,6 +48,7 @@ import {
   manifestForRun,
   putManifestEntry,
 } from "./manifest.ts";
+import { createStagerowNotes, type NotesChange, parseNotes, sharedNotes } from "./notes.ts";
 import { parsePlan } from "./plan.ts";
 import {
   buildFixPrompt,
@@ -53,6 +56,7 @@ import {
   nextVersionPrompt,
   openablePagePrompt,
   orchestratorPrompt,
+  sharedNotesFile,
   taskPrompt,
 } from "./prompts.ts";
 import { type ThreadResult, type ThreadResultSource, readThreadResult } from "./threadResult.ts";
@@ -164,6 +168,51 @@ export function createStagerowController(ports: StagerowPorts) {
   let watched = "";
   let unwatch = () => {};
   let planReadAt = "";
+  const notesListeners = new Set<() => void>();
+  let sharedWrites: Promise<unknown> = Promise.resolve();
+
+  /** What the user shared in every version up to the one on the board, oldest first. */
+  const readSharedNotes = async () =>
+    sharedNotes(
+      await Promise.all(
+        confirmed.board.versions.map(async ({ number }) => {
+          const contents = await ports.readFile(stagerowNotesPath(number));
+          return { version: number, notes: (contents && parseNotes(contents)) || [] };
+        }),
+      ),
+    );
+
+  /** Brings the orchestrator's copy up to date and returns what is in it. */
+  const writeSharedNotes = (): Promise<ReadonlyArray<string>> => {
+    const written = sharedWrites.then(async () => {
+      const shared = await readSharedNotes();
+      const current = await ports.readFile(STAGEROW_SHARED_NOTES_PATH);
+      const contents = sharedNotesFile(shared);
+      if (contents !== current && (current !== null || shared.length > 0))
+        await ports.writeFile(STAGEROW_SHARED_NOTES_PATH, contents, null);
+      return shared;
+    });
+    sharedWrites = written.catch(() => undefined);
+    return written;
+  };
+
+  const openNotes = (version: number) => ({
+    version,
+    file: createStagerowNotes(ports, stagerowNotesPath(version), {
+      onChange: () => {
+        for (const listener of notesListeners) listener();
+      },
+      onShared: writeSharedNotes,
+    }),
+  });
+  let notes = openNotes(1);
+
+  /** Each version has its own notes. What is still unsaved in the last one's saves itself. */
+  const showNotes = async () => {
+    const { number } = currentVersion(confirmed.board);
+    if (notes.version !== number) notes = openNotes(number);
+    await notes.file.refresh();
+  };
 
   const publish = () => {
     if (disposed) return;
@@ -479,6 +528,7 @@ export function createStagerowController(ports: StagerowPorts) {
   const load = async () => {
     try {
       await readBoard();
+      await showNotes();
       manifest = (await readManifest()).parsed;
       error = null;
       publish();
@@ -519,6 +569,8 @@ export function createStagerowController(ports: StagerowPorts) {
     version: number,
     past: ReadonlyArray<PastVersion>,
   ) => {
+    await notes.file.save();
+    const shared = await writeSharedNotes();
     const threadId = stagerowOrchestratorThreadId(ports.newId());
     const sent = await ports.launch({
       threadId,
@@ -526,8 +578,8 @@ export function createStagerowController(ports: StagerowPorts) {
       messageId: MessageId.make(ports.newId()),
       text:
         past.length === 0
-          ? orchestratorPrompt(request)
-          : nextVersionPrompt({ request, version, history: projectHistory(past), notes: [] }),
+          ? orchestratorPrompt(request, shared)
+          : nextVersionPrompt({ request, version, history: projectHistory(past), notes: shared }),
       modelSelection,
       runtimeMode: confirmed.board.runtimeMode,
       // oxlint-disable-next-line t3code/no-untranslated-copy -- a thread title, stored on the server
@@ -574,6 +626,16 @@ export function createStagerowController(ports: StagerowPorts) {
     },
     refresh,
     change,
+    /** The sticky notes of the version on the board. Apart from the state, for typing changes them. */
+    notes: {
+      getState: () => notes.file.getState(),
+      subscribe: (listener: () => void) => {
+        notesListeners.add(listener);
+        return () => void notesListeners.delete(listener);
+      },
+      /** Shows at once and is saved shortly after. */
+      change: (next: NotesChange) => notes.file.change(next),
+    },
     /** Opens a planning thread on the brief. */
     startPlanning: async (brief: string, modelSelection: ModelSelection): Promise<SendResult> => {
       const { board } = confirmed;
@@ -629,6 +691,7 @@ export function createStagerowController(ports: StagerowPorts) {
         }),
       );
       if (!started) throw new Error("This version changed meanwhile. Look at the board first.");
+      await showNotes();
       return sent;
     },
     messageOrchestrator: async (text: string): Promise<SendResult | null> => {
@@ -701,6 +764,8 @@ export function createStagerowController(ports: StagerowPorts) {
     },
     dispose: () => {
       disposed = true;
+      notes.file.dispose();
+      notesListeners.clear();
       if (retryTimer !== null) clearTimeout(retryTimer);
       unwatch();
       listeners.clear();
