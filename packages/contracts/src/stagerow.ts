@@ -197,6 +197,22 @@ export type StagerowSnapshot = typeof StagerowSnapshot.Type;
 export const StagerowSnapshotInput = Schema.Struct({ projectId: ProjectId, version: PositiveInt });
 export type StagerowSnapshotInput = typeof StagerowSnapshotInput.Type;
 
+/** A copy of a finished version's files, apart from the project, to look at and test. */
+export const StagerowSnapshotFiles = Schema.Union([
+  Schema.Struct({
+    opened: Schema.Literal(true),
+    /** Stands in for the project folder. The server removes it in time; asking again remakes it. */
+    root: TrimmedNonEmptyString,
+    /** An iPhone or Mac app is among the files. It cannot be built from here. */
+    hasAppleApp: Schema.Boolean,
+  }),
+  Schema.Struct({
+    opened: Schema.Literal(false),
+    reason: Schema.Literals(["missing", "too_large", "failed"]),
+  }),
+]);
+export type StagerowSnapshotFiles = typeof StagerowSnapshotFiles.Type;
+
 export const StagerowVersion = Schema.Struct({
   number: PositiveInt,
   /** What the user calls it. Null reads as "Version 1". */

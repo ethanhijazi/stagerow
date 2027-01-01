@@ -402,7 +402,7 @@ import {
   DeviceShutdownInput,
 } from "./device.ts";
 import { AppTestError, AppTestInput, AppTestStartInput, AppTestState } from "./appTest.ts";
-import { StagerowSnapshot, StagerowSnapshotInput } from "./stagerow.ts";
+import { StagerowSnapshot, StagerowSnapshotFiles, StagerowSnapshotInput } from "./stagerow.ts";
 import {
   ServerConfigStreamEvent,
   DesktopUpdateCommitInput,
@@ -655,6 +655,7 @@ export const WS_METHODS = {
   appTestStart: "appTest.start",
   appTestCancel: "appTest.cancel",
   stagerowSaveSnapshot: "stagerow.saveSnapshot",
+  stagerowOpenSnapshot: "stagerow.openSnapshot",
 
   serverProbe: "server.probe",
   serverGetConfig: "server.getConfig",
@@ -2414,6 +2415,12 @@ const WsStagerowSaveSnapshotRpc = Rpc.make(WS_METHODS.stagerowSaveSnapshot, {
   error: EnvironmentAuthorizationError,
 });
 
+const WsStagerowOpenSnapshotRpc = Rpc.make(WS_METHODS.stagerowOpenSnapshot, {
+  payload: StagerowSnapshotInput,
+  success: StagerowSnapshotFiles,
+  error: EnvironmentAuthorizationError,
+});
+
 const WsSubscribeAppTestRpc = Rpc.make(WS_METHODS.subscribeAppTest, {
   payload: AppTestInput,
   success: AppTestState,
@@ -3110,6 +3117,7 @@ export const WsRpcGroup = RpcGroup.make(
   WsAppTestStartRpc,
   WsAppTestCancelRpc,
   WsStagerowSaveSnapshotRpc,
+  WsStagerowOpenSnapshotRpc,
   WsSubscribeAppTestRpc,
   WsSubscribeServerConfigRpc,
   WsSubscribeServerLifecycleRpc,

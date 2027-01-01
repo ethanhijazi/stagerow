@@ -45,6 +45,7 @@ export function TestPane({
   environmentLabel,
   state,
   controller,
+  copy = null,
   page: wantedPage,
   onPage,
 }: {
@@ -52,20 +53,27 @@ export function TestPane({
   readonly environmentLabel: string;
   readonly state: Pick<StagerowState, "board" | "manifest">;
   readonly controller: StagerowController;
+  /** An earlier version's files, to look at in place of the project's own. */
+  readonly copy?: {
+    readonly root: string;
+    /** Asks for the copy again, as the server may have removed it. */
+    readonly reopen: () => void;
+  } | null;
   /** The page to show, when one was asked for. */
   readonly page: string | undefined;
   readonly onPage: (path: string) => void;
 }) {
   const gt = useGT();
   const m = useMessages();
-  const { environmentId, workspaceRoot } = project;
+  const { environmentId } = project;
+  const workspaceRoot = copy?.root ?? project.workspaceRoot;
   const target = { environmentId, input: { projectId: project.id } };
-  const app = useEnvironmentQuery(appTestEnvironment.state(target), m);
+  const app = useEnvironmentQuery(copy === null ? appTestEnvironment.state(target) : null, m);
   const checkApp = useAtomCommand(appTestEnvironment.check);
   const [picked, setPicked] = useState<TestTab | null>(null);
   const [asking, setAsking] = useState(false);
   const key = studioKey(project);
-  const [helper, setHelper] = useState(() => helpers.get(key) ?? null);
+  const [helper, setHelper] = useState(() => (copy === null ? helpers.get(key) : null) ?? null);
   const showHelper = (next: Helper | null) => {
     if (next === null) helpers.delete(key);
     else helpers.set(key, next);
@@ -75,8 +83,8 @@ export function TestPane({
     helper === null ? null : scopeThreadRef(environmentId, helper.threadId),
   )?.latestRun;
   const outputs = useStudioOutputs(
-    project,
-    reportedPaths(state, workspaceRoot),
+    { environmentId, workspaceRoot },
+    reportedPaths(state, project.workspaceRoot),
     // A task or a helper that finished may have made new files.
     `${state.manifest?.updatedAt}:${helperRun?.runId}:${helperRun?.status}`,
   );
@@ -100,7 +108,8 @@ export function TestPane({
       disabled={outputs.isPending}
       onClick={() => {
         outputs.refresh();
-        void checkApp(target);
+        if (copy === null) void checkApp(target);
+        else copy.reopen();
       }}
     >
       {outputs.isPending ? <T>Checking…</T> : <T>Check again</T>}
@@ -128,7 +137,7 @@ export function TestPane({
   // Which one to show first depends on both, unless a page is there to open.
   const looking =
     (outputs.data === null && outputs.error === null) ||
-    (app.data === null && app.error === null && suggested !== "page");
+    (copy === null && app.data === null && app.error === null && suggested !== "page");
 
   const picker =
     tabs.length < 2 ? null : (
@@ -173,14 +182,21 @@ export function TestPane({
         </TestNotice>
       ) : (
         <TestNotice
-          title={gt`Nothing to test yet`}
+          title={copy === null ? gt`Nothing to test yet` : gt`Nothing to test`}
           body={
-            <T>
-              Web pages, iPhone and Mac apps, and every other file your team makes show up here.
-            </T>
+            copy !== null ? (
+              <T>
+                None of the files this version's team reported are in the copy. Files that Git
+                ignores, such as built web pages, are never copied.
+              </T>
+            ) : (
+              <T>
+                Web pages, iPhone and Mac apps, and every other file your team makes show up here.
+              </T>
+            )
           }
         >
-          {checkAgain}
+          {copy === null ? checkAgain : null}
         </TestNotice>
       );
   else if (tab === "page")
@@ -201,12 +217,20 @@ export function TestPane({
             path={page?.path ?? null}
             asked={helper?.kind === "page" && !helperRun?.completedAt}
             asking={asking}
-            onAsk={() =>
-              void ask(async () => ({ kind: "page", threadId: await controller.makeOpenable() }))
+            onAsk={
+              copy !== null
+                ? null
+                : () =>
+                    void ask(async () => ({
+                      kind: "page",
+                      threadId: await controller.makeOpenable(),
+                    }))
             }
           >
             {pages[0] === undefined ? (
-              checkAgain
+              copy === null ? (
+                checkAgain
+              ) : null
             ) : (
               <Button variant="outline" onClick={() => onPage(pages[0]!.path)}>
                 <T>Show the page that opens</T>

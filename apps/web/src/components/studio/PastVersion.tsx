@@ -7,17 +7,20 @@ import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
 import {
   type StagerowBoard,
   stagerowNotesPath,
+  type StagerowSnapshotFiles,
   type StagerowVersion,
   stagerowVersionPath,
 } from "@t3tools/contracts/stagerow";
 import { T, useGT } from "gt-react";
 import { ArchiveIcon } from "lucide-react";
+import type { ReactNode } from "react";
 
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import { projectEnvironment } from "../../state/projects";
 import { useEnvironmentQuery } from "../../state/query";
 import { Button } from "../ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "../ui/empty";
+import { pastFiles } from "./pastFiles";
 import { RunPanel } from "./RunPanel";
 import { StudioBoard } from "./StudioBoard";
 import { StudioThread } from "./StudioThread";
@@ -25,6 +28,7 @@ import { studioKey } from "./studios";
 import type { StudioView } from "./studioSearch";
 import { useVersionDate, useVersionTitle } from "./StudioVersions";
 import { TaskDrawer } from "./TaskDrawer";
+import { TestNotice } from "./TestNotice";
 import { TestPane } from "./TestPane";
 
 /** A finished version as its team left it. Nothing in here changes it. */
@@ -102,6 +106,19 @@ export function PastVersion({
     version.number === current.number - 1 &&
     board.run === null &&
     versionActivity(board).length === 0;
+  // After that they come from the copy kept in Git, made into a folder of its own when looked at.
+  const wantsCopy = !filesUntouched && version.snapshot?.saved === true;
+  const files = useEnvironmentQuery(
+    wantsCopy && (view === "test" || openTask !== null)
+      ? pastFiles({
+          environmentId: project.environmentId,
+          input: { projectId: project.id, version: version.number },
+        })
+      : null,
+  );
+  const copy = files.data?.opened === true ? files.data : null;
+  const opening = wantsCopy && files.data === null && files.error === null;
+  const testing = view === "test" && copy !== null;
 
   return (
     <>
@@ -112,16 +129,38 @@ export function PastVersion({
         <ArchiveIcon aria-hidden className="size-5 shrink-0 text-muted-foreground max-md:hidden" />
         <div className="min-w-0 flex-1 basis-72">
           <h2 dir="auto" className="text-sm font-semibold">
-            {gt`You are looking back at ${{ version: titleOf(version) }}`}
+            {testing
+              ? gt`Testing the files of ${{ version: titleOf(version) }}`
+              : gt`You are looking back at ${{ version: titleOf(version) }}`}
           </h2>
           <p className="max-w-[78ch] text-sm text-pretty text-muted-foreground">
             {version.finishedAt === null
               ? null
               : gt`Finished ${{ date: dateOf(version.finishedAt) }}.`}{" "}
-            <T>It is kept as your team left it, so nothing here can be changed.</T>{" "}
-            <SnapshotNote version={version} />
+            {testing ? (
+              <>
+                <T>
+                  This is a copy of its files from when it finished, so nothing you do here changes
+                  your project.
+                </T>{" "}
+                {copy.hasAppleApp ? (
+                  <T>Its iPhone or Mac app can't be opened from a copy, only its other files.</T>
+                ) : null}
+              </>
+            ) : (
+              <>
+                <T>It is kept as your team left it, so nothing here can be changed.</T>{" "}
+                {/* Test says more about the files itself. */}
+                {view === "test" && !filesUntouched ? null : <SnapshotNote version={version} />}
+              </>
+            )}
           </p>
         </div>
+        {testing ? (
+          <Button variant="ghost" className="max-md:hidden" onClick={() => onTestNow()}>
+            <T>Test the project as it is now</T>
+          </Button>
+        ) : null}
         <Button variant="outline" className="max-md:w-full" onClick={onLeave}>
           {gt`Go to ${{ version: titleOf(current) }}`}
         </Button>
@@ -164,31 +203,50 @@ export function PastVersion({
             </section>
           ) : null}
           {view === "test" ? (
-            filesUntouched ? (
+            filesUntouched || copy !== null ? (
               <TestPane
                 project={project}
                 environmentLabel={environmentLabel}
                 state={{ board: past, manifest: record?.manifest ?? null }}
                 controller={controller}
+                copy={copy && { root: copy.root, reopen: files.refresh }}
                 page={page}
                 onPage={onPage}
               />
+            ) : opening ? (
+              <p role="status" className="p-6 text-sm text-muted-foreground">
+                <T>Opening this version's files…</T>
+              </p>
             ) : (
-              <Empty>
-                <EmptyHeader>
-                  <EmptyTitle>{gt`The project has moved on from ${{ version: titleOf(version) }}`}</EmptyTitle>
-                  <EmptyDescription>
+              <TestNotice
+                title={gt`The files of ${{ version: titleOf(version) }} can't be opened`}
+                body={
+                  <>
+                    {files.data?.opened === false ? (
+                      <ClosedNote reason={files.data.reason} />
+                    ) : wantsCopy ? (
+                      files.error
+                    ) : version.snapshot === null ? (
+                      <T>No copy of its files was kept.</T>
+                    ) : (
+                      <SnapshotNote version={version} />
+                    )}{" "}
                     <T>
-                      Test opens the project as it is now, with the work of later versions in it.
+                      You can still test the project as it is now, with the work of later versions
+                      in it.
                     </T>
-                  </EmptyDescription>
-                </EmptyHeader>
-                <EmptyContent>
-                  <Button onClick={() => onTestNow(page)}>
-                    <T>Test the project as it is now</T>
+                  </>
+                }
+              >
+                {wantsCopy ? (
+                  <Button variant="outline" disabled={files.isPending} onClick={files.refresh}>
+                    <T>Try again</T>
                   </Button>
-                </EmptyContent>
-              </Empty>
+                ) : null}
+                <Button onClick={() => onTestNow(page)}>
+                  <T>Test the project as it is now</T>
+                </Button>
+              </TestNotice>
             )
           ) : notes.data === null && notes.error === null ? (
             // The board opens on all there is, so it waits to know what that is.
@@ -232,14 +290,41 @@ export function PastVersion({
               workspaceRoot={project.workspaceRoot}
               entries={entries}
               onClose={() => onOpenTask(undefined)}
-              onOpenPage={filesUntouched ? onPage : onTestNow}
-              movedOn={!filesUntouched}
+              onOpenPage={filesUntouched || copy !== null ? onPage : onTestNow}
+              filesRoot={opening ? null : (copy?.root ?? project.workspaceRoot)}
+              filesNote={
+                filesUntouched ? undefined : opening ? (
+                  <T>Opening this version's files…</T>
+                ) : copy !== null ? (
+                  <T>Files open as they were when this version finished.</T>
+                ) : (
+                  <T>
+                    Files open as they are in the project now, with the work of later versions in
+                    them.
+                  </T>
+                )
+              }
             />
           ) : null}
         </div>
       )}
     </>
   );
+}
+
+function ClosedNote({
+  reason,
+}: {
+  readonly reason: Extract<StagerowSnapshotFiles, { opened: false }>["reason"];
+}): ReactNode {
+  switch (reason) {
+    case "missing":
+      return <T>The copy of its files is no longer in the project's Git data.</T>;
+    case "too_large":
+      return <T>The copy of its files is too large to open here.</T>;
+    case "failed":
+      return <T>The copy of its files could not be read.</T>;
+  }
 }
 
 /** Whether the files were kept too, and why not. */

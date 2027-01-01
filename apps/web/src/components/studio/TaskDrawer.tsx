@@ -53,7 +53,8 @@ export function TaskDrawer({
   entries,
   onClose,
   onOpenPage,
-  movedOn = false,
+  filesRoot = workspaceRoot,
+  filesNote,
 }: {
   readonly task: StagerowTask;
   readonly state: Pick<StagerowState, "board" | "manifest">;
@@ -65,8 +66,10 @@ export function TaskDrawer({
   readonly onClose: () => void;
   /** Shows a web page in the Test view. */
   readonly onOpenPage: (path: string) => void;
-  /** The project has had later work, so its files may no longer be what this task left. */
-  readonly movedOn?: boolean;
+  /** The folder the files are opened from, when not the project's own. Null while that is made. */
+  readonly filesRoot?: string | null;
+  /** What to know about the files listed. */
+  readonly filesNote?: ReactNode;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -90,15 +93,15 @@ export function TaskDrawer({
   const assets = result?.assets.map((asset) => workspacePath(asset, workspaceRoot) ?? asset) ?? [];
   const present =
     useStudioOutputs(
-      { environmentId, workspaceRoot },
-      tab === "files" ? [...files, ...assets] : null,
+      { environmentId, workspaceRoot: filesRoot ?? workspaceRoot },
+      tab === "files" && filesRoot !== null ? [...files, ...assets] : null,
     ).data?.files ?? [];
   const fileList = (paths: ReadonlyArray<string>) => (
     <OutputFiles
       environmentId={environmentId}
-      workspaceRoot={workspaceRoot}
+      workspaceRoot={filesRoot ?? workspaceRoot}
       paths={paths}
-      present={present}
+      present={filesRoot === null ? [] : present}
       onOpenPage={onOpenPage}
     />
   );
@@ -248,13 +251,8 @@ export function TaskDrawer({
           {tab === "files" ? (
             <div className="flex flex-col gap-6">
               {result?.summary ? <Prose>{result.summary}</Prose> : null}
-              {movedOn && files.length + assets.length > 0 ? (
-                <p className="max-w-prose text-sm text-pretty text-muted-foreground">
-                  <T>
-                    Files open as they are in the project now, with the work of later versions in
-                    them.
-                  </T>
-                </p>
+              {filesNote !== undefined && files.length + assets.length > 0 ? (
+                <p className="max-w-prose text-sm text-pretty text-muted-foreground">{filesNote}</p>
               ) : null}
               <Section title={gt`Modified files`}>
                 {files.length === 0 ? (
