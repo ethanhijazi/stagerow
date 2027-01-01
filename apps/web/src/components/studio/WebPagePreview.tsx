@@ -171,7 +171,8 @@ export function PageNotReady({
   /** An agent is on it already. */
   readonly asked: boolean;
   readonly asking: boolean;
-  readonly onAsk: () => void;
+  /** Null where no agent can change the files, as in a copy of an earlier version's. */
+  readonly onAsk: (() => void) | null;
   readonly children: ReactNode;
 }) {
   const gt = useGT();
@@ -180,7 +181,12 @@ export function PageNotReady({
       title={gt`This web project can't open by itself yet`}
       body={
         <>
-          {asked ? (
+          {onAsk === null ? (
+            <T>
+              Its pages have to be put together by a program first, and what that program makes is
+              not part of this copy.
+            </T>
+          ) : asked ? (
             <T>An agent is making a version that opens right here. It shows up when it is done.</T>
           ) : (
             <T>
@@ -196,7 +202,7 @@ export function PageNotReady({
         </>
       }
     >
-      {asked ? null : (
+      {asked || onAsk === null ? null : (
         <Button disabled={asking} onClick={onAsk}>
           <T>Ask an agent to do it</T>
         </Button>

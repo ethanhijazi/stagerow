@@ -301,6 +301,7 @@ const RPC_AGGREGATES = {
   [WS_METHODS.appTestCancel]: "app-test",
   [WS_METHODS.subscribeAppTest]: "app-test",
   [WS_METHODS.stagerowSaveSnapshot]: "workspace",
+  [WS_METHODS.stagerowOpenSnapshot]: "workspace",
   [WS_METHODS.subscribeServerConfig]: "server",
   [WS_METHODS.subscribeServerLifecycle]: "server",
   [WS_METHODS.subscribeAuthAccess]: "auth",

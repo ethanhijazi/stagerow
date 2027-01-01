@@ -5154,6 +5154,11 @@ const layerWsRpc = (
               Effect.flatMap((root) => versionSnapshots.save(root, input)),
               Effect.orElseSucceed(() => ({ saved: false as const, reason: "failed" as const })),
             ),
+          [WS_METHODS.stagerowOpenSnapshot]: (input) =>
+            appTestRoot(input).pipe(
+              Effect.flatMap((root) => versionSnapshots.open(root, input)),
+              Effect.orElseSucceed(() => ({ opened: false as const, reason: "failed" as const })),
+            ),
           [WS_METHODS.subscribeAppTest]: (input) =>
             Stream.unwrap(appTestRoot(input).pipe(Effect.map(appTests.watch))),
           [WS_METHODS.previewStopLocalServer]: (input) => portDiscovery.stopServer(input),
