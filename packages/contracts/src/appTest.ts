@@ -27,6 +27,32 @@ export const AppTestReadiness = Schema.Literals([
 ]);
 export type AppTestReadiness = typeof AppTestReadiness.Type;
 
+export const AppTestDevice = Schema.Literals(["simulator", "phone"]);
+export type AppTestDevice = typeof AppTestDevice.Type;
+
+/** The iPhone on a cable to the environment's Mac. */
+export const AppTestPhone = Schema.Struct({
+  /** Empty when there is none, and possibly before the phone trusts the Mac. */
+  name: Schema.String,
+  status: Schema.Literals(["not_connected", "not_trusted", "developer_mode_off", "ready"]),
+});
+export type AppTestPhone = typeof AppTestPhone.Type;
+
+export const AppTestFailureStep = Schema.Literals([
+  "project",
+  "build",
+  "simulator",
+  "open",
+  // Only on an iPhone, each with something the user can do about it.
+  "no_team",
+  "app_id_taken",
+  "ios_missing",
+  "app_limit",
+  "locked",
+  "developer_not_trusted",
+]);
+export type AppTestFailureStep = typeof AppTestFailureStep.Type;
+
 export const AppTestRun = Schema.Struct({
   /** `open`: the app was started. `failed` and `cancelled` end a run too. */
   phase: Schema.Literals([
@@ -43,9 +69,11 @@ export const AppTestRun = Schema.Struct({
   appName: Schema.NullOr(Schema.String),
   platform: Schema.NullOr(AppTestPlatform),
   simulator: Schema.NullOr(Schema.Struct({ id: Schema.String, name: Schema.String })),
+  /** Set when the app goes to an iPhone instead. */
+  phone: Schema.optional(Schema.Struct({ name: Schema.String })),
   failure: Schema.NullOr(
     Schema.Struct({
-      step: Schema.Literals(["project", "build", "simulator", "open"]),
+      step: AppTestFailureStep,
       /** The useful part of what the tools printed, untranslated. */
       output: Schema.String,
     }),
@@ -59,12 +87,21 @@ export const AppTestState = Schema.Struct({
   readiness: AppTestReadiness,
   /** Where an Xcode that is not selected was found. */
   xcodePath: Schema.NullOr(Schema.String),
+  /** Left out when an iPhone is no choice: another kind of app, or tools that are not ready. */
+  phone: Schema.optional(AppTestPhone),
   run: Schema.NullOr(AppTestRun),
 });
 export type AppTestState = typeof AppTestState.Type;
 
 export const AppTestInput = Schema.Struct({ projectId: ProjectId });
 export type AppTestInput = typeof AppTestInput.Type;
+
+export const AppTestStartInput = Schema.Struct({
+  projectId: ProjectId,
+  /** Where an iPhone app opens. Left out, a simulator. */
+  device: Schema.optional(AppTestDevice),
+});
+export type AppTestStartInput = typeof AppTestStartInput.Type;
 
 export class AppTestError extends Schema.TaggedError<AppTestError>()("AppTestError", {
   projectId: ProjectId,

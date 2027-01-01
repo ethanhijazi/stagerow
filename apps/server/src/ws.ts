@@ -5146,7 +5146,7 @@ const layerWsRpc = (
           [WS_METHODS.appTestCheck]: (input) =>
             appTestRoot(input).pipe(Effect.flatMap(appTests.check)),
           [WS_METHODS.appTestStart]: (input) =>
-            appTestRoot(input).pipe(Effect.flatMap(appTests.start)),
+            appTestRoot(input).pipe(Effect.flatMap((root) => appTests.start(root, input.device))),
           [WS_METHODS.appTestCancel]: (input) =>
             appTestRoot(input).pipe(Effect.flatMap(appTests.cancel)),
           [WS_METHODS.stagerowSaveSnapshot]: (input) =>

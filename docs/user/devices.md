@@ -21,11 +21,26 @@ Open **Studio → Test** in a project that holds an Xcode project, a workspace o
 - If the build fails, **Ask an agent to fix it** starts an agent with the error.
 - Builds go to Xcode's usual `~/Library/Developer/Xcode/DerivedData` folder, which is safe to delete to free space.
 
+### Put it on your own iPhone
+
+For an iPhone app, choose **My iPhone** instead of **Simulator**, then press **Test**. The iPhone has to be on a cable to the Mac the project is on, which may not be the computer you are using. You don't need an iOS simulator for this.
+
+1. Plug the iPhone in, unlock it and tap **Trust**.
+2. Turn on **Settings → Privacy & Security → Developer Mode** on the iPhone. It restarts.
+3. Pick a signing team once in Xcode, under **Signing & Capabilities**. A free Apple account works.
+
+Test names the step that is missing. When an app opens for the first time, the iPhone may also ask you to trust its developer under **Settings → General → VPN & Device Management**.
+
+- With a free Apple account, the app stops opening after about 7 days and an iPhone holds 3 such apps. Press **Test again** to renew it.
+- Xcode signs the app with your account and registers the iPhone and the app there. When the project names no team, Stagerow uses the one on your Mac and leaves the project's files alone.
+- The Mac may ask for its password the first time Xcode signs. Answer it on that Mac.
+
 ## Host prerequisites
 
 Devices run on the environment's server machine (or an SSH/Simlock device host):
 
 - **iOS Simulators**: macOS with Xcode.
+- **Your own iPhone** (Studio only): macOS with Xcode 15 or later and iOS 17 or later.
 - **Android Emulators**: Android SDK Platform-Tools, Android Emulator, Command-line Tools (latest), an AVD created in Android Studio, and `ffmpeg` with `libx264` on `PATH` (or `SERVE_EMU_FFMPEG`). Set `ANDROID_HOME` for custom SDK paths.
 - **Physical Android devices**: SDK Platform-Tools only (no `ffmpeg`). Enable **USB debugging** (and **USB debugging (Security settings)** on Xiaomi devices), or pair wirelessly via `adb pair <addr>:<pairing-port>` then `adb connect <addr>:<port>`.
 

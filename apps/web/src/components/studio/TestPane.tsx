@@ -217,24 +217,22 @@ export function TestPane({
       );
   else if (tab === "app" && app.data !== null && appProject !== null)
     content = (
-      <>
-        {picker === null ? null : <TestToolbar tabs={picker} />}
-        <AppTestPane
-          project={project}
-          environmentLabel={environmentLabel}
-          board={state.board}
-          state={app.data}
-          app={appProject}
-          fixing={helper?.kind === "build" ? helper.testedAt : null}
-          onAskAgent={(output, testedAt) =>
-            ask(async () => ({
-              kind: "build",
-              threadId: await controller.fixBuild(output),
-              testedAt,
-            }))
-          }
-        />
-      </>
+      <AppTestPane
+        project={project}
+        tabs={picker}
+        environmentLabel={environmentLabel}
+        board={state.board}
+        state={app.data}
+        app={appProject}
+        fixing={helper?.kind === "build" ? helper.testedAt : null}
+        onAskAgent={(output, testedAt) =>
+          ask(async () => ({
+            kind: "build",
+            threadId: await controller.fixBuild(output),
+            testedAt,
+          }))
+        }
+      />
     );
   else
     content = (

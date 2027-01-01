@@ -401,7 +401,7 @@ import {
   DeviceSession,
   DeviceShutdownInput,
 } from "./device.ts";
-import { AppTestError, AppTestInput, AppTestState } from "./appTest.ts";
+import { AppTestError, AppTestInput, AppTestStartInput, AppTestState } from "./appTest.ts";
 import { StagerowSnapshot, StagerowSnapshotInput } from "./stagerow.ts";
 import {
   ServerConfigStreamEvent,
@@ -2399,7 +2399,7 @@ const WsAppTestCheckRpc = Rpc.make(WS_METHODS.appTestCheck, {
 });
 
 const WsAppTestStartRpc = Rpc.make(WS_METHODS.appTestStart, {
-  payload: AppTestInput,
+  payload: AppTestStartInput,
   error: Schema.Union([AppTestError, EnvironmentAuthorizationError]),
 });
 

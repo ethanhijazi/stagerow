@@ -1,9 +1,11 @@
-import type {
-  AppTestPlatform,
-  AppTestProject,
-  AppTestReadiness,
-  AppTestRun,
-  AppTestState,
+import {
+  type AppTestDevice,
+  AppTestFailureStep,
+  type AppTestPlatform,
+  type AppTestProject,
+  type AppTestReadiness,
+  type AppTestRun,
+  type AppTestState,
 } from "@t3tools/contracts/appTest";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import * as Context from "effect/Context";
@@ -25,11 +27,15 @@ import {
   appTargetIn,
   buildLog,
   isAppPackage,
+  type Phone,
+  phoneFailure,
+  phoneIn,
   pickSimulator,
   platformsIn,
   schemesIn,
   type Simulator,
   simulatorsIn,
+  teamsIn,
 } from "./xcode.ts";
 
 export class AppTestService extends Context.Service<
@@ -39,13 +45,13 @@ export class AppTestService extends Context.Service<
     readonly watch: (root: string) => Stream.Stream<AppTestState>;
     readonly check: (root: string) => Effect.Effect<void>;
     /** Builds and opens the app. Runs the project's own code, so only for someone who may do that. */
-    readonly start: (root: string) => Effect.Effect<void>;
+    readonly start: (root: string, device?: AppTestDevice) => Effect.Effect<void>;
     readonly cancel: (root: string) => Effect.Effect<void>;
   }
 >()("t3/appTest/AppTestService") {}
 
 class AppTestFailure extends Schema.TaggedError<AppTestFailure>()("AppTestFailure", {
-  step: Schema.Literals(["project", "build", "simulator", "open"]),
+  step: AppTestFailureStep,
   output: Schema.String,
 }) {}
 
@@ -57,6 +63,8 @@ const SKIPPED_FOLDERS = new Set(["node_modules", "Pods", "Carthage", "DerivedDat
 const SEARCH_DEPTH = 2;
 const SEARCH_LIMIT = 200;
 const MAX_SCHEMES = 8;
+/** The team last picked in Xcode. */
+const LAST_TEAM_KEY = "IDEProvisioningTeamManagerLastSelectedTeamID";
 
 const now = Effect.map(DateTime.now, DateTime.formatIso);
 
@@ -147,12 +155,48 @@ const make = Effect.gen(function* () {
     return ref;
   });
 
+  /** Asks the Mac what is on its cable. Never fails: no answer is no iPhone. */
+  const findPhone = Effect.fn("AppTestService.findPhone")(
+    function* () {
+      // `devicectl` mixes notes into what it prints; only its file is stable.
+      const file = path.join(
+        yield* fs.makeTempDirectoryScoped({ prefix: "stagerow-iphone-" }),
+        "devices.json",
+      );
+      yield* run("xcrun", ["devicectl", "list", "devices", "--json-output", file], {
+        timeout: "20 seconds",
+      });
+      return phoneIn(yield* fs.readFileString(file));
+    },
+    Effect.scoped,
+    Effect.orElseSucceed(() => phoneIn("")),
+  );
+
+  /** The team to sign with when the project names none. Null when only the user can say. */
+  const findTeam = Effect.fn("AppTestService.findTeam")(function* () {
+    const [certificates, identities, last] = yield* Effect.all(
+      [
+        run("security", ["find-certificate", "-a", "-p", "-c", "Apple Development"]),
+        run("security", ["find-identity", "-v", "-p", "codesigning"]),
+        run("defaults", ["read", "com.apple.dt.Xcode", LAST_TEAM_KEY]),
+      ],
+      { concurrency: "unbounded" },
+    );
+    const teams = teamsIn(certificates.stdout, identities.stdout);
+    const picked = last.stdout.trim();
+    if (teams.includes(picked)) return picked;
+    // Signing registers the app with a team, so never guess between them.
+    if (teams.length === 1) return teams[0]!;
+    // Picked, but its certificate does not exist until the first signed build.
+    return /^\w{10}$/.test(picked) ? picked : null;
+  });
+
   const inspectTools = Effect.fn("AppTestService.inspectTools")(function* (
     platforms: ReadonlyArray<AppTestPlatform>,
   ) {
     const result = (
       readiness: AppTestReadiness,
-      more: { xcodePath?: string; simulators?: ReadonlyArray<Simulator> } = {},
+      more: { xcodePath?: string; simulators?: ReadonlyArray<Simulator>; phone?: Phone } = {},
     ) => ({ readiness, xcodePath: null, simulators: [], ...more });
     if (platform !== "darwin") return result("not_mac");
     // Asked first: without any tools, macOS answers the others with an install dialog.
@@ -170,13 +214,20 @@ const make = Effect.gen(function* () {
       return result("no_xcode");
     }
     if (!(yield* run("xcodebuild", ["-checkFirstLaunchStatus"])).ok) return result("not_set_up");
-    // Also fails while the licence is not accepted.
-    const listed = yield* run("xcrun", ["simctl", "list", "devices", "available", "--json"]);
+    const [listed, phone] = yield* Effect.all(
+      [
+        // Also fails while the licence is not accepted.
+        run("xcrun", ["simctl", "list", "devices", "available", "--json"]),
+        platforms.includes("ios") ? findPhone() : Effect.undefined,
+      ],
+      { concurrency: "unbounded" },
+    );
     if (!listed.ok) return result("not_set_up");
     const simulators = simulatorsIn(listed.stdout);
     const needsSimulator = platforms.includes("ios") && !platforms.includes("macos");
     return result(needsSimulator && simulators.length === 0 ? "no_simulator" : "ready", {
       simulators,
+      ...(phone === undefined ? {} : { phone }),
     });
   });
 
@@ -185,10 +236,12 @@ const make = Effect.gen(function* () {
     const project = yield* findProject(root).pipe(Effect.provideContext(context));
     const tools =
       project === null
-        ? { readiness: "ready" as const, xcodePath: null, simulators: [] }
+        ? { readiness: "ready" as const, xcodePath: null, simulators: [], phone: undefined }
         : yield* inspectTools(project.platforms);
-    yield* SubscriptionRef.update(ref, (state) => ({
+    const { phone } = tools;
+    yield* SubscriptionRef.update(ref, ({ phone: _, ...state }) => ({
       ...state,
+      ...(phone === undefined ? {} : { phone: { name: phone.name, status: phone.status } }),
       project,
       readiness: tools.readiness,
       xcodePath: tools.xcodePath,
@@ -196,7 +249,7 @@ const make = Effect.gen(function* () {
     return { project, ...tools };
   });
 
-  const test = Effect.fn("AppTestService.test")(function* (root: string) {
+  const test = Effect.fn("AppTestService.test")(function* (root: string, device: AppTestDevice) {
     const ref = yield* stateOf(root);
     const patch = (change: Partial<AppTestRun>) =>
       SubscriptionRef.update(ref, (state) =>
@@ -214,13 +267,20 @@ const make = Effect.gen(function* () {
         appName: null,
         platform: null,
         simulator: null,
+        ...(device === "phone" ? { phone: { name: state.phone?.name ?? "" } } : {}),
         failure: null,
       },
     }));
 
     const steps = Effect.gen(function* () {
-      const { project, readiness, simulators } = yield* inspect(root);
-      if (project === null || readiness !== "ready") return yield* new NotReady();
+      const { project, readiness, simulators, phone: found } = yield* inspect(root);
+      const phone = device === "phone" ? found : undefined;
+      // An iPhone needs no simulator.
+      const usable =
+        device === "phone"
+          ? phone?.status === "ready" && (readiness === "ready" || readiness === "no_simulator")
+          : readiness === "ready";
+      if (project === null || !usable) return yield* new NotReady();
 
       const file = path.join(root, project.path);
       const cwd = path.dirname(file);
@@ -231,7 +291,7 @@ const make = Effect.gen(function* () {
       const listed = yield* xcodebuild(["-list", "-json"]);
       if (!listed.ok) return yield* fail("project", listed.stderr);
       const name = project.kind === "package" ? path.basename(cwd) : path.parse(project.path).name;
-      let found: { readonly scheme: string; readonly app: AppTarget } | null = null;
+      let choice: { readonly scheme: string; readonly app: AppTarget } | null = null;
       let lastError = "";
       for (const scheme of schemesIn(listed.stdout, name).slice(0, MAX_SCHEMES)) {
         const settings = yield* xcodebuild([
@@ -244,14 +304,80 @@ const make = Effect.gen(function* () {
         ]);
         const app = settings.ok ? appTargetIn(settings.stdout, project.kind) : null;
         if (app !== null) {
-          found = { scheme, app };
+          choice = { scheme, app };
           break;
         }
         if (!settings.ok) lastError = settings.stderr;
       }
-      if (found === null)
+      if (choice === null)
         return yield* fail("project", lastError || "No scheme in this project builds an app.");
-      const { app, scheme } = found;
+      const { app, scheme } = choice;
+
+      if (phone !== undefined) {
+        yield* patch({
+          phase: "building",
+          appName: app.name,
+          platform: "ios",
+          phone: { name: phone.name },
+        });
+        const team = app.team === "" ? yield* findTeam() : null;
+        if (app.team === "" && team === null) return yield* fail("no_team", "");
+        const target = [
+          "-scheme",
+          scheme,
+          "-configuration",
+          "Debug",
+          "-destination",
+          `platform=iOS,id=${phone.id}`,
+          // Given here so that nothing about signing is written into the project.
+          ...(team === null ? [] : [`DEVELOPMENT_TEAM=${team}`, "CODE_SIGN_STYLE=Automatic"]),
+        ];
+        const log = buildLog(root);
+        const built = yield* run(
+          "xcodebuild",
+          [
+            ...container,
+            ...target,
+            "-quiet",
+            // Without these, Xcode only signs for phones and apps it has already registered.
+            "-allowProvisioningUpdates",
+            "-allowProvisioningDeviceRegistration",
+            "build",
+          ],
+          { cwd, timeout: "60 minutes", onStdoutChunk: log.write },
+        );
+        if (!built.ok) {
+          const output = log.excerpt(built.stderr);
+          return yield* fail(phoneFailure(output) ?? "build", output);
+        }
+        const settings = yield* xcodebuild([
+          ...target,
+          "-sdk",
+          "iphoneos",
+          "-showBuildSettings",
+          "-json",
+        ]);
+        const product = appTargetIn(settings.stdout, project.kind);
+        if (product === null)
+          return yield* fail(
+            "open",
+            settings.stderr || "Xcode did not say where the built app is.",
+          );
+
+        yield* patch({ phase: "opening" });
+        for (const args of [
+          ["install", "app", "--device", phone.id, product.productPath],
+          ["process", "launch", "--device", phone.id, "--terminate-existing", product.bundleId],
+        ]) {
+          const done = yield* run("xcrun", ["devicectl", "device", ...args], {
+            timeout: "10 minutes",
+          });
+          if (done.ok) continue;
+          const output = `${done.stderr}\n${done.stdout}`;
+          return yield* fail(phoneFailure(output) ?? "open", output);
+        }
+        return;
+      }
 
       const simulator = app.platforms.includes("ios")
         ? pickSimulator(simulators, app.ipadOnly)
@@ -354,8 +480,8 @@ const make = Effect.gen(function* () {
     check: Effect.fn("AppTestService.check")(function* (root) {
       yield* inspect(root);
     }),
-    start: Effect.fn("AppTestService.start")(function* (root) {
-      yield* FiberMap.run(runs, root, test(root), { onlyIfMissing: true });
+    start: Effect.fn("AppTestService.start")(function* (root, device = "simulator") {
+      yield* FiberMap.run(runs, root, test(root, device), { onlyIfMissing: true });
     }),
     cancel: Effect.fn("AppTestService.cancel")(function* (root) {
       yield* FiberMap.remove(runs, root);

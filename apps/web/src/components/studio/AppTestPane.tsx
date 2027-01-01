@@ -1,6 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
 import type { EnvironmentProject } from "@t3tools/client-runtime/state/models";
-import type { AppTestProject, AppTestRun, AppTestState } from "@t3tools/contracts/appTest";
+import type {
+  AppTestDevice,
+  AppTestProject,
+  AppTestRun,
+  AppTestState,
+} from "@t3tools/contracts/appTest";
 import type { StagerowBoard } from "@t3tools/contracts/stagerow";
 import { T, useGT, Var } from "gt-react";
 import { CheckIcon, ExternalLinkIcon, PlayIcon, SquareIcon } from "lucide-react";
@@ -12,8 +17,10 @@ import { useAtomCommand } from "../../state/use-atom-command";
 import { CommandBlock } from "../CommandBlock";
 import { Button } from "../ui/button";
 import { Spinner } from "../ui/spinner";
+import { Toggle, ToggleGroup } from "../ui/toggle-group";
+import { PhoneFailure, PhoneSetupNotice } from "./PhoneTest";
 import { TaskClock } from "./taskStatus";
-import { TestNotice } from "./TestNotice";
+import { TestNotice, TestToolbar } from "./TestNotice";
 import { TestSimulator } from "./TestSimulator";
 
 const XCODE_URL = "https://apps.apple.com/app/xcode/id497799835?mt=12";
@@ -21,6 +28,7 @@ const XCODE_URL = "https://apps.apple.com/app/xcode/id497799835?mt=12";
 /** Builds the Apple app the team made and opens it, or says what that still needs. */
 export function AppTestPane({
   project,
+  tabs,
   environmentLabel,
   board,
   state,
@@ -29,6 +37,8 @@ export function AppTestPane({
   onAskAgent,
 }: {
   readonly project: EnvironmentProject;
+  /** The switch to the other things the team made, when there are any. */
+  readonly tabs: ReactNode;
   readonly environmentLabel: string;
   readonly board: StagerowBoard;
   readonly state: AppTestState;
@@ -47,47 +57,121 @@ export function AppTestPane({
   const [checking, setChecking] = useState(false);
   const [asking, setAsking] = useState(false);
 
-  const { run } = state;
-  const active = run !== null && run.endedAt === null;
-  if (state.readiness !== "ready" && !active)
-    return (
-      <SetupNotice state={state} environmentLabel={environmentLabel}>
-        <Button
-          variant="outline"
-          disabled={checking}
-          onClick={() => {
-            setChecking(true);
-            void check(target).finally(() => setChecking(false));
-          }}
-        >
-          {checking ? <T>Checking…</T> : <T>Check again</T>}
-        </Button>
-      </SetupNotice>
-    );
+  const [picked, setPicked] = useState<AppTestDevice | null>(null);
+
+  const { phone } = state;
+  const active = state.run !== null && state.run.endedAt === null;
+  const ranOn: AppTestDevice | null =
+    state.run === null ? null : state.run.phone === undefined ? "simulator" : "phone";
+  const suggested =
+    ranOn ??
+    (state.readiness === "no_simulator" && phone !== undefined && phone.status !== "not_connected"
+      ? "phone"
+      : "simulator");
+  const device =
+    active && ranOn !== null ? ranOn : phone === undefined ? "simulator" : (picked ?? suggested);
+  // The last test on the other one is not about this one.
+  const run = ranOn === device ? state.run : null;
+
+  const checkAgain = (
+    <Button
+      variant="outline"
+      disabled={checking}
+      onClick={() => {
+        setChecking(true);
+        void check(target).finally(() => setChecking(false));
+      }}
+    >
+      {checking ? <T>Checking…</T> : <T>Check again</T>}
+    </Button>
+  );
 
   const testButton = (label: ReactNode) => (
     <Button
       disabled={!allowed}
       title={allowed ? undefined : gt`You do not have permission to run commands here.`}
-      onClick={() => void start(target)}
+      onClick={() => {
+        setPicked(device);
+        void start({ environmentId, input: { projectId: project.id, device } });
+      }}
     >
       <PlayIcon />
       {label}
     </Button>
   );
+  const askAgent =
+    run === null || fixing === run.startedAt ? null : (
+      <Button
+        variant="outline"
+        disabled={asking}
+        onClick={() => {
+          setAsking(true);
+          void onAskAgent(run.failure?.output ?? "", run.startedAt).finally(() => setAsking(false));
+        }}
+      >
+        <T>Ask an agent to fix it</T>
+      </Button>
+    );
+
   let content: ReactNode;
-  if (run === null || run.phase === "cancelled")
+  if (
+    !active &&
+    state.readiness !== "ready" &&
+    // An iPhone needs no simulator.
+    !(device === "phone" && state.readiness === "no_simulator")
+  )
+    content = (
+      <SetupNotice state={state} environmentLabel={environmentLabel}>
+        {checkAgain}
+      </SetupNotice>
+    );
+  else if (
+    device === "phone" &&
+    phone !== undefined &&
+    phone.status !== "ready" &&
+    (run === null || run.phase === "cancelled")
+  )
+    content = (
+      <PhoneSetupNotice status={phone.status} environmentLabel={environmentLabel}>
+        {checkAgain}
+      </PhoneSetupNotice>
+    );
+  else if (run === null || run.phase === "cancelled")
     content = (
       <TestNotice
-        title={run === null ? gt`Try your app` : gt`Test cancelled`}
+        title={
+          run !== null
+            ? gt`Test cancelled`
+            : device === "phone"
+              ? gt`Try your app on your iPhone`
+              : gt`Try your app`
+        }
         body={
           <>
-            <p>
-              <T>
-                Stagerow builds the app with Xcode on <Var>{environmentLabel}</Var>, then opens it.
-                The first build can take several minutes.
-              </T>
-            </p>
+            {device === "phone" ? (
+              <>
+                <p>
+                  <T>
+                    Stagerow builds the app with Xcode on <Var>{environmentLabel}</Var>, then puts
+                    it on your iPhone. Keep the iPhone plugged in and unlocked. The first build can
+                    take several minutes.
+                  </T>
+                </p>
+                <p className="mt-2">
+                  <T>
+                    Xcode signs the app with your Apple account and registers this iPhone and the
+                    app there. With a free account, the app stops opening after about 7 days.
+                  </T>
+                </p>
+              </>
+            ) : (
+              <p>
+                <T>
+                  Stagerow builds the app with Xcode on <Var>{environmentLabel}</Var>, then opens
+                  it. The first build can take several minutes.
+                </T>
+              </p>
+            )}
             <p dir="ltr" className="mt-2 font-mono text-xs wrap-anywhere">
               {app.path}
             </p>
@@ -107,24 +191,37 @@ export function AppTestPane({
       </Progress>
     );
   else if (run.failure !== null)
+    content =
+      run.failure.step === "project" ||
+      run.failure.step === "build" ||
+      run.failure.step === "simulator" ||
+      run.failure.step === "open" ? (
+        <Failure run={run} output={run.failure.output}>
+          {testButton(<T>Test again</T>)}
+          {askAgent}
+        </Failure>
+      ) : (
+        <PhoneFailure
+          step={run.failure.step}
+          appPath={app.path}
+          environmentLabel={environmentLabel}
+          testAgain={testButton(<T>Test again</T>)}
+          askAgent={askAgent}
+        />
+      );
+  else if (run.phone !== undefined)
     content = (
-      <Failure run={run} output={run.failure.output}>
+      <TestNotice
+        title={gt`${run.appName ?? ""} is on your iPhone`}
+        body={
+          <T>
+            It is open now, and you can unplug the iPhone. With a free Apple account, the app stops
+            opening after about 7 days. Test again to put a fresh copy on.
+          </T>
+        }
+      >
         {testButton(<T>Test again</T>)}
-        {fixing !== run.startedAt ? (
-          <Button
-            variant="outline"
-            disabled={asking}
-            onClick={() => {
-              setAsking(true);
-              void onAskAgent(run.failure?.output ?? "", run.startedAt).finally(() =>
-                setAsking(false),
-              );
-            }}
-          >
-            <T>Ask an agent to fix it</T>
-          </Button>
-        ) : null}
-      </Failure>
+      </TestNotice>
     );
   else if (run.simulator !== null)
     content = (
@@ -161,7 +258,31 @@ export function AppTestPane({
       </TestNotice>
     );
 
-  return content;
+  const devices =
+    phone === undefined ? null : (
+      <ToggleGroup
+        aria-label={gt`Where to test`}
+        className="ms-auto max-md:ms-0"
+        disabled={active}
+        value={[device]}
+        onValueChange={([next]) => {
+          if (next !== undefined) setPicked(next as AppTestDevice);
+        }}
+      >
+        <Toggle value="simulator">
+          <T context="where to test an app, a simulated iPhone on the Mac">Simulator</T>
+        </Toggle>
+        <Toggle value="phone">
+          <T context="where to test an app, the user's own iPhone">My iPhone</T>
+        </Toggle>
+      </ToggleGroup>
+    );
+  return (
+    <>
+      {tabs === null && devices === null ? null : <TestToolbar tabs={tabs}>{devices}</TestToolbar>}
+      {content}
+    </>
+  );
 }
 
 /** One thing to do next. Nothing here is done for the user. */
@@ -272,10 +393,14 @@ function Progress({
   const steps = [
     { phase: "preparing", label: <T>Reading the project</T> },
     { phase: "building", label: <T>Building the app</T> },
-    ...(run.platform === "macos"
+    ...(run.platform === "macos" || run.phone !== undefined
       ? []
       : [{ phase: "starting_simulator", label: <T>Starting the simulator</T> }]),
-    { phase: "opening", label: <T>Opening the app</T> },
+    {
+      phase: "opening",
+      label:
+        run.phone === undefined ? <T>Opening the app</T> : <T>Putting the app on your iPhone</T>,
+    },
   ];
   const current = steps.findIndex(({ phase }) => phase === run.phase);
   return (
@@ -313,6 +438,14 @@ function Progress({
           This runs on <Var>{environmentLabel}</Var> and goes on if you leave this page.
         </T>
       </p>
+      {run.phone === undefined ? null : (
+        <p className="text-xs text-muted-foreground text-pretty">
+          <T>
+            Keep your iPhone plugged in and unlocked. If <Var>{environmentLabel}</Var> asks for its
+            password so Xcode can sign the app, type it there.
+          </T>
+        </p>
+      )}
       <div>{children}</div>
     </div>
   );

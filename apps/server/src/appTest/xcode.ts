@@ -1,4 +1,12 @@
-import type { AppTestPlatform, AppTestProject } from "@t3tools/contracts/appTest";
+// oxlint-disable-next-line effecttsgo/node-builtin-import -- Effect has no X.509 parser.
+import * as NodeCrypto from "node:crypto";
+
+import type {
+  AppTestFailureStep,
+  AppTestPhone,
+  AppTestPlatform,
+  AppTestProject,
+} from "@t3tools/contracts/appTest";
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 
@@ -67,6 +75,8 @@ export interface AppTarget {
   readonly bundleId: string;
   readonly productPath: string;
   readonly ipadOnly: boolean;
+  /** The Apple team the project itself signs with, empty when it names none. */
+  readonly team: string;
 }
 
 /** The app a scheme builds. A command-line program counts only for a package, which makes no `.app`. */
@@ -90,6 +100,7 @@ export function appTargetIn(output: string, kind: AppTestProject["kind"]): AppTa
         bundleId: settings.PRODUCT_BUNDLE_IDENTIFIER ?? "",
         productPath: `${settings.TARGET_BUILD_DIR ?? ""}/${settings.FULL_PRODUCT_NAME ?? ""}`,
         ipadOnly: settings.TARGETED_DEVICE_FAMILY === "2",
+        team: (settings.DEVELOPMENT_TEAM ?? "").trim(),
       };
     }
   return null;
@@ -140,6 +151,111 @@ export function pickSimulator(
   const candidates = fitting.length > 0 || ipadOnly ? fitting : simulators;
   return candidates.find(({ booted }) => booted) ?? candidates[0] ?? null;
 }
+
+const decodeDevices = Schema.decodeUnknownOption(
+  Schema.fromJsonString(
+    Schema.Struct({
+      result: Schema.Struct({
+        devices: Schema.Array(
+          Schema.Struct({
+            connectionProperties: Schema.optional(
+              Schema.Struct({
+                pairingState: Schema.optional(Schema.String),
+                transportType: Schema.optional(Schema.String),
+              }),
+            ),
+            deviceProperties: Schema.optional(
+              Schema.Struct({
+                name: Schema.optional(Schema.String),
+                developerModeStatus: Schema.optional(Schema.String),
+              }),
+            ),
+            hardwareProperties: Schema.optional(
+              Schema.Struct({
+                deviceType: Schema.optional(Schema.String),
+                udid: Schema.optional(Schema.String),
+              }),
+            ),
+          }),
+        ),
+      }),
+    }),
+  ),
+);
+
+export type Phone = AppTestPhone & { readonly id: string };
+
+const NO_PHONE: Phone = { id: "", name: "", status: "not_connected" };
+
+/**
+ * The iPhone on a cable, the one furthest along when there are several. `devicectl` also lists
+ * phones it only remembers, which have no transport, and ones on the same Wi-Fi.
+ */
+export function phoneIn(output: string): Phone {
+  const phones = Option.match(decodeDevices(output), {
+    onNone: () => [],
+    onSome: ({ result }) =>
+      result.devices.flatMap((device): Phone[] => {
+        const { deviceType, udid } = device.hardwareProperties ?? {};
+        const { pairingState, transportType } = device.connectionProperties ?? {};
+        if (deviceType !== "iPhone" || transportType !== "wired" || udid === undefined) return [];
+        const { name = "", developerModeStatus } = device.deviceProperties ?? {};
+        return [
+          {
+            id: udid,
+            name,
+            status:
+              pairingState !== "paired"
+                ? "not_trusted"
+                : developerModeStatus === "disabled"
+                  ? "developer_mode_off"
+                  : "ready",
+          },
+        ];
+      }),
+  });
+  return (
+    phones.find(({ status }) => status === "ready") ??
+    phones.find(({ status }) => status === "developer_mode_off") ??
+    phones[0] ??
+    NO_PHONE
+  );
+}
+
+/** Teams this Mac can sign for: a certificate's organizational unit is its team's id. */
+export function teamsIn(certificates: string, identities: string): ReadonlyArray<string> {
+  // Only identities that still work are listed there, by fingerprint.
+  const usable = new Set(identities.match(/\b[0-9A-F]{40}\b/g));
+  const teams = new Set<string>();
+  for (const pem of certificates.match(
+    /-----BEGIN CERTIFICATE-----[\s\S]+?-----END CERTIFICATE-----/g,
+  ) ?? []) {
+    try {
+      const { fingerprint, subject } = new NodeCrypto.X509Certificate(pem);
+      const team = /^OU=(\w+)$/m.exec(subject)?.[1];
+      if (team !== undefined && usable.has(fingerprint.replaceAll(":", ""))) teams.add(team);
+    } catch {
+      // One unreadable certificate says nothing about the others.
+    }
+  }
+  return [...teams];
+}
+
+/** What Apple's tools say for problems the user can fix. A taken id also reports a missing profile. */
+const PHONE_FAILURES: ReadonlyArray<readonly [AppTestFailureStep, RegExp]> = [
+  ["app_id_taken", /cannot be registered to your development team/i],
+  ["app_limit", /maximum number of (?:installed )?apps/i],
+  ["ios_missing", /iOS [\d.]+ is not installed/i],
+  ["locked", /could not be, unlocked|device (?:is|was) (?:passcode )?(?:locked|protected)/i],
+  ["developer_not_trusted", /not been explicitly trusted/i],
+  [
+    "no_team",
+    /requires a development team|No Accounts?(?: for Team|: )|No signing certificate|Unable to log in with account/i,
+  ],
+];
+
+export const phoneFailure = (output: string): AppTestFailureStep | null =>
+  PHONE_FAILURES.find(([, pattern]) => pattern.test(output))?.[0] ?? null;
 
 const MAX_ERRORS = 20;
 const TAIL_LINES = 30;
